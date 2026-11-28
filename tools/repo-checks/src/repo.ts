@@ -30,17 +30,36 @@ export function readPackageName(dir: string): string {
 }
 
 /** Every source file under `dir`, skipping dependencies, build output and fixtures. */
-export function sourceFiles(dir: string): string[] {
+export function sourceFiles(dir: string, extensions: RegExp = SOURCE_EXT): string[] {
   const out: string[] = [];
   const walk = (current: string) => {
     for (const entry of readdirSync(current, { withFileTypes: true })) {
       if (entry.isDirectory()) {
         if (!SKIP_DIRS.has(entry.name)) walk(path.join(current, entry.name));
-      } else if (SOURCE_EXT.test(entry.name) && !entry.name.endsWith(".d.ts")) {
+      } else if (extensions.test(entry.name) && !entry.name.endsWith(".d.ts")) {
         out.push(path.join(current, entry.name));
       }
     }
   };
   walk(dir);
   return out;
+}
+
+/** Top-level folders that hold workspace code. */
+export function workspaceRoots(): string[] {
+  return ["packages", "products", "services", "tools"]
+    .map((name) => path.join(repoRoot, name))
+    .filter((p) => existsSync(p));
+}
+
+/** Package names of everything under tools/ and services/ (never importable by kit or products). */
+export function toolAndServicePackageNames(): string[] {
+  return ["tools", "services"].flatMap((group) => {
+    const dir = path.join(repoRoot, group);
+    if (!existsSync(dir)) return [];
+    return readdirSync(dir)
+      .map((name) => path.join(dir, name))
+      .filter((p) => existsSync(path.join(p, "package.json")))
+      .map(readPackageName);
+  });
 }

@@ -1,6 +1,11 @@
-/**
- * @kit/testing: Synthetic document generators, fake LLM, test helpers.
- *
- * Placeholder. Built in Phase 2 (docs/BUILD_SPEC.md, section 14).
- */
-export {};
+export {
+  createScriptedDriver,
+  fileHashes,
+  matchStep,
+  objectAnswer,
+  type ScriptedAnswer,
+  type ScriptedDriver,
+  type ScriptRule,
+  textAnswer,
+  textOf,
+} from "./fake-llm";

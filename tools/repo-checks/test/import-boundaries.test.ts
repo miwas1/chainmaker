@@ -2,7 +2,14 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkImports, importSpecifiers } from "../src/imports";
-import { packageDirs, productDirs, readPackageName, repoRoot, sourceFiles } from "../src/repo";
+import {
+  packageDirs,
+  productDirs,
+  readPackageName,
+  repoRoot,
+  sourceFiles,
+  toolAndServicePackageNames,
+} from "../src/repo";
 
 describe("importSpecifiers", () => {
   it("finds static, type, side-effect, re-export, dynamic and require imports", () => {
@@ -37,7 +44,7 @@ describe("importSpecifiers", () => {
 
 const products = productDirs();
 const productNames = new Set(products.map(readPackageName));
-const toolAndServiceNames = new Set(["@tools/repo-checks", "@tools/replay"]);
+const toolAndServiceNames = new Set(toolAndServicePackageNames());
 
 describe("packages/* never import from products/*", () => {
   for (const dir of packageDirs()) {

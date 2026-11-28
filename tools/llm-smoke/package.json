@@ -1,0 +1,18 @@
+{
+  "name": "@tools/llm-smoke",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Opt-in live smoke test of every provider and transport combination (needs keys).",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@kit/llm": "workspace:*",
+    "@kit/testing": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0"
+  }
+}

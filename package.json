@@ -14,7 +14,8 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "check": "pnpm lint && turbo run typecheck test build",
-    "replay": "tsx tools/replay/src/cli.ts"
+    "replay": "tsx tools/replay/src/cli.ts",
+    "llm:smoke": "tsx tools/llm-smoke/src/smoke.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

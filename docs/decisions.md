@@ -101,3 +101,69 @@ choice, reason.
   because the spec says vendor docs win on conflicts.
 - The Cloudflare plugin for Claude Code (section 2.3) is not installed in this cloud session.
   Docs were read directly from developers.cloudflare.com (Markdown via `index.md`).
+
+## 2026-11-28: AI SDK v7 call shape
+
+- Context: AI SDK v7 (`ai` 7.0) replaced `generateObject` with `generateText` plus
+  `Output.object()`, and `@ai-sdk/google` now exports `createGoogle`.
+- Choice: the AI SDK driver calls `generateText` with `Output.object({ schema: jsonSchema(...) })`
+  for extraction and plain `generateText` for text. Images and PDFs are `file` parts.
+- Reason: current documented API (bundled docs in `node_modules/ai/docs`).
+
+## 2026-11-28: Our own retries, fallback and repair under a driver interface
+
+- Context: the AI SDK can retry internally, but fallback across providers, schema repair and
+  the recording cache need to see every attempt.
+- Choice: `@kit/llm` calls a `ModelDriver` (one call to one model) with SDK `maxRetries: 0`.
+  `createLlm` does backoff retries (2 by default), falls back to the other provider, repairs
+  once, and emits one usage record per attempt. Only classified provider errors
+  (`LlmCallError`) are retried or trigger fallback; anything else surfaces immediately.
+- Reason: one place for reliability logic, testable with a scripted driver.
+
+## 2026-11-28: AI Gateway request details
+
+- Context: section 6.4 asks to verify header names and URL construction.
+- Choice: base URLs `.../{account}/{gateway}/anthropic/v1` and `.../google-ai-studio/v1beta`
+  (the gateway path plus the version path each SDK expects; tested). Stored-key mode passes a
+  placeholder key to the SDK and strips `x-api-key` / `x-goog-api-key` / `authorization` in a
+  custom fetch. Per request: `cf-aig-metadata` (step, orgId, runId, product; the gateway keeps
+  at most five entries), `cf-aig-collect-log-payload` (false unless GATEWAY_LOG_PAYLOADS=true),
+  and `cf-aig-skip-cache: true` unless caching is on, in which case `cf-aig-cache-key` and
+  `cf-aig-cache-ttl` opt the request in.
+- Reason: Cloudflare's provider, authentication, caching, logging and metadata pages (Nov 2026).
+- Vendor note: Cloudflare now recommends the REST API at api.cloudflare.com for new
+  integrations; provider-native endpoints "continue to work", so section 3 stands.
+- Verify: the gateway log ID is read from a `cf-aig-log-id` response header. The pages read
+  did not name this header; confirm on the first live call.
+
+## 2026-11-28: Cost as integer micro-USD with dated prices
+
+- Context: the price table must survive announced price changes (Gemini 4 Argon doubles on
+  1 Dec 2026; Gemini 3.8 Flash on 1 Jan 2027).
+- Choice: prices are USD per million tokens with a `from` date; cost is stored as integer
+  micro-USD (USD per MTok equals micro-USD per token). Claude Haiku 5.5's long-prompt prices
+  apply above 100k input tokens.
+- Reason: no floats in stored amounts, and costs stay right across price changes.
+
+## 2026-11-28: Model IDs not yet confirmed via list endpoints
+
+- Context: section 6.3 asks to confirm IDs against the providers' model-list endpoints.
+- Choice: IDs match the vendors' model pages (checked today). `pnpm llm:smoke` checks them
+  against `/v1/models` (Anthropic) and `/v1beta/models` (Gemini) once keys exist.
+- Reason: the list endpoints need API keys, which have not been supplied yet.
+
+## 2026-11-28: Smoke test lives in tools/llm-smoke
+
+- Context: the smoke test needs synthetic PDF and image fixtures from `@kit/testing`, which
+  depends on `@kit/llm`.
+- Choice: `tools/llm-smoke` (run by `pnpm llm:smoke`). It reads model IDs from
+  `DEFAULT_TIERS`, so no model ID appears outside `packages/llm`.
+- Reason: avoids a dependency cycle and keeps the model-ID rule intact.
+
+## 2026-11-28: Recording replay with fallback
+
+- Context: when a recording was made, the primary model may have failed and the fallback
+  answered, so only the fallback's response is in the cache.
+- Choice: in replay mode a miss on the primary tries the fallback's recording; the call fails
+  with `RecordingMissError` only when every candidate misses.
+- Reason: replay reproduces what happened when recording, and still fails on a real miss.

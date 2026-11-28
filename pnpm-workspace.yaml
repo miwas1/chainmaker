@@ -9,6 +9,11 @@ allowBuilds:
   esbuild: true
   workerd: true
   sharp: true
+  # The ai package's install script installs agent skills; not needed.
+  ai: false
 
 minimumReleaseAgeExclude:
   - "@cloudflare/workers-types@5.20261128.1"
+  - "@ai-sdk/anthropic@4.0.111"
+  - "@ai-sdk/gateway@4.0.157"
+  - ai@7.0.184
