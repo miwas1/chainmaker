@@ -6,6 +6,7 @@ export const registry: ProductRegistry = {
     "slug": "email-order-desk",
     "name": "Order Desk",
     "domains": {
+      "staging": "orders-staging.example.com",
       "production": "orders.example.com"
     },
     "billing": {
@@ -70,7 +71,10 @@ export const registry: ProductRegistry = {
   "quote-comparison": {
     "slug": "quote-comparison",
     "name": "Quote Compare",
-    "domains": {},
+    "domains": {
+      "staging": "quotes-staging.example.com",
+      "production": "quotes.example.com"
+    },
     "billing": {
       "trial": {
         "days": 14,
@@ -133,7 +137,10 @@ export const registry: ProductRegistry = {
   "statement-reconciler": {
     "slug": "statement-reconciler",
     "name": "Statement Reconciler",
-    "domains": {},
+    "domains": {
+      "staging": "reconcile-staging.example.com",
+      "production": "reconcile.example.com"
+    },
     "billing": {
       "trial": {
         "days": 14,

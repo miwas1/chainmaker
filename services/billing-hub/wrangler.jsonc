@@ -23,5 +23,67 @@
     "FAKE_PROVIDER": "true",
     "PRODUCT_URLS": "{\"statement-reconciler\":\"http://localhost:5173\",\"quote-comparison\":\"http://localhost:5174\",\"email-order-desk\":\"http://localhost:5175\"}"
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Deployed environments (docs/runbook.md). Workers become "billing-hub-<env>"; products in
+  // an environment bind to the hub of the same environment. Keys and event secrets are Worker
+  // secrets per environment, never in this file.
+  "env": {
+    // A sandbox on workers.dev with the fake provider.
+    "dev": {
+      "workers_dev": true,
+      "d1_databases": [
+        {
+          "binding": "HUB_DB",
+          "database_name": "billing-hub-dev",
+          "database_id": "REPLACE_WITH_DEV_D1_ID",
+          "migrations_dir": "./migrations"
+        }
+      ],
+      "vars": {
+        "HUB_ENV": "dev",
+        "HUB_URL": "https://billing-hub-dev.REPLACE_WITH_WORKERS_SUBDOMAIN.workers.dev",
+        "FAKE_PROVIDER": "true",
+        "PRODUCT_URLS": "{\"statement-reconciler\":\"https://statement-reconciler-dev.REPLACE_WITH_WORKERS_SUBDOMAIN.workers.dev\",\"quote-comparison\":\"https://quote-comparison-dev.REPLACE_WITH_WORKERS_SUBDOMAIN.workers.dev\",\"email-order-desk\":\"https://email-order-desk-dev.REPLACE_WITH_WORKERS_SUBDOMAIN.workers.dev\"}"
+      }
+    },
+    "staging": {
+      "routes": [{ "pattern": "billing-staging.example.com", "custom_domain": true }],
+      "workers_dev": false,
+      "d1_databases": [
+        {
+          "binding": "HUB_DB",
+          "database_name": "billing-hub-staging",
+          "database_id": "REPLACE_WITH_STAGING_D1_ID",
+          "migrations_dir": "./migrations"
+        }
+      ],
+      // Real providers in test mode until the owner approves live mode.
+      "vars": {
+        "HUB_ENV": "staging",
+        "HUB_URL": "https://billing-staging.example.com",
+        "FAKE_PROVIDER": "false",
+        "PRODUCT_URLS": "{}"
+      }
+    },
+    "production": {
+      "routes": [{ "pattern": "billing.example.com", "custom_domain": true }],
+      "workers_dev": false,
+      "preview_urls": false,
+      "d1_databases": [
+        {
+          "binding": "HUB_DB",
+          "database_name": "billing-hub-production",
+          "database_id": "REPLACE_WITH_PRODUCTION_D1_ID",
+          "migrations_dir": "./migrations"
+        }
+      ],
+      // Real providers in test mode until the owner approves live mode.
+      "vars": {
+        "HUB_ENV": "production",
+        "HUB_URL": "https://billing.example.com",
+        "FAKE_PROVIDER": "false",
+        "PRODUCT_URLS": "{}"
+      }
+    }
+  }
 }

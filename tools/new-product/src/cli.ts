@@ -5,6 +5,7 @@
  * records its sample replay case. Creates no cloud resources.
  */
 import { spawnSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { scaffoldProduct } from "./scaffold";
@@ -38,6 +39,14 @@ try {
   process.exit(1);
 }
 console.log(`Created products/${slug}`);
+
+// The product's deploy workflow, from the same template as the others.
+const workflow = readFileSync(path.join(import.meta.dirname, "../workflow.yml"), "utf8").replace(
+  /__SLUG__/g,
+  slug,
+);
+writeFileSync(path.join(root, ".github", "workflows", `deploy-${slug}.yml`), workflow);
+console.log(`Created .github/workflows/deploy-${slug}.yml`);
 
 function run(command: string, args: string[]) {
   console.log(`> ${command} ${args.join(" ")}`);

@@ -5,7 +5,8 @@ export default defineProductConfig({
   slug: "email-order-desk",
   name: "Order Desk",
   signup: "open",
-  domains: { production: "orders.example.com" },
+  // Placeholders: replace with your own hostnames (and in wrangler.jsonc) before deploying.
+  domains: { staging: "orders-staging.example.com", production: "orders.example.com" },
   // Placeholder prices (minor units). Replace with real ones before going live.
   billing: {
     trial: { days: 14, limits: { runsPerPeriod: 50, pagesPerPeriod: 500, seats: 3 } },

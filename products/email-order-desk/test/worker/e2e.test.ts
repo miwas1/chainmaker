@@ -7,6 +7,7 @@ import o02Pdf from "../../fixtures/cases/o02-northgate-pdf-clean/inputs/po-ng-77
 import aliases from "../../fixtures/cases/o02-northgate-pdf-clean/reference/aliases.csv?raw";
 import catalog from "../../fixtures/cases/o02-northgate-pdf-clean/reference/catalog.csv?raw";
 import customers from "../../fixtures/cases/o02-northgate-pdf-clean/reference/customers.csv?raw";
+import o23Expected from "../../fixtures/cases/o23-new-part-number-wrong-sku/expected.json";
 import o23Body from "../../fixtures/cases/o23-new-part-number-wrong-sku/inputs/email.txt?raw";
 import worker from "./entry";
 
@@ -313,5 +314,55 @@ describe("draft order export", () => {
     const lines = (await file.text()).replace(/^﻿/, "").trim().split(/\r?\n/);
     expect(lines[0]).toBe("ItemCode,OrderQty,UOM,Required by");
     expect(lines).toContain("CND-20,40,each,2027-01-08");
+  });
+});
+
+interface EvalBody {
+  result: { status: string; passed: boolean | null };
+  report: { cases: { id: string; counts: Record<string, number> }[] } | null;
+}
+
+describe("in-app replay sets", () => {
+  it("replays an uploaded historical case and serves the report", async () => {
+    await setup([]);
+    const created = await client.call("/eval-sets", client.json({ name: "Customer history" }));
+    expect(created.status).toBe(201);
+    const { id } = (await created.json()) as { id: string };
+
+    const badForm = new FormData();
+    badForm.append("order", new File([o23Body], "email.txt", { type: "text/plain" }));
+    badForm.append("expected", new File(['{"not":"the format"}'], "expected.json"));
+    expect(
+      (await client.call(`/eval-sets/${id}/cases`, { method: "POST", body: badForm })).status,
+    ).toBe(422);
+
+    const form = new FormData();
+    form.append("name", "KS-2263");
+    form.append("order", new File([o23Body], "email.txt", { type: "text/plain" }));
+    form.append(
+      "expected",
+      new File([JSON.stringify(o23Expected)], "expected.json", { type: "application/json" }),
+    );
+    expect(
+      (await client.call(`/eval-sets/${id}/cases`, { method: "POST", body: form })).status,
+    ).toBe(201);
+
+    const run = await client.call(`/eval-sets/${id}/run`, client.json({}));
+    expect(run.status).toBe(201);
+    const resultId = ((await run.json()) as { id: string }).id;
+    let body: EvalBody | null = null;
+    for (let i = 0; i < 60; i++) {
+      body = (await (await client.call(`/eval-results/${resultId}`)).json()) as EvalBody;
+      if (body?.result.status === "done" || body?.result.status === "failed") break;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    expect(body?.result).toMatchObject({ status: "done", passed: true });
+    expect(body?.report?.cases[0]).toMatchObject({
+      id: "KS-2263",
+      counts: { wrong_unflagged: 0, missed_unflagged: 0 },
+    });
+    const html = await client.call(`/eval-results/${resultId}/report`);
+    expect(html.headers.get("content-type")).toContain("text/html");
+    expect(await html.text()).toContain("KS-2263");
   });
 });

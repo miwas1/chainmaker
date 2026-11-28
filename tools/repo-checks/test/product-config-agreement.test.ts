@@ -15,6 +15,13 @@ const baseWrangler: WranglerConfig = {
   },
 };
 
+/** The bindings every named environment must repeat. */
+const envBindings = {
+  d1_databases: [{ binding: "DB" }],
+  r2_buckets: [{ binding: "FILES" }],
+  workflows: [{ binding: "RUN_WORKFLOW" }],
+};
+
 describe("wranglerDisagreements", () => {
   const config = defineProductConfig({ slug: "demo", name: "Demo", signup: "open" });
 
@@ -43,16 +50,59 @@ describe("wranglerDisagreements", () => {
           production: {
             routes: [{ pattern: "demo.example.com", custom_domain: true }],
             workers_dev: false,
+            ...envBindings,
           },
         },
       }),
     ).toEqual([]);
   });
 
+  it("requires every environment to repeat its bindings and bind the hub of the same environment", () => {
+    const billed = defineProductConfig({
+      slug: "demo",
+      name: "Demo",
+      signup: "open",
+      billing: {
+        trial: { days: 14, limits: {} },
+        graceDays: 7,
+        plans: [
+          {
+            key: "basic",
+            name: "Basic",
+            interval: "monthly",
+            limits: {},
+            prices: [{ currency: "USD", amountMinor: 100, provider: "stripe" }],
+          },
+        ],
+      },
+    });
+    const billing = (service: string) => ({
+      services: [
+        { binding: "BILLING", service, entrypoint: "BillingApi", props: { product: "demo" } },
+      ],
+    });
+    const problems = wranglerDisagreements(billed, {
+      ...baseWrangler,
+      ...billing("billing-hub"),
+      env: {
+        dev: { ...billing("billing-hub") },
+        staging: { ...envBindings, ...billing("billing-hub-staging") },
+      },
+    });
+    expect(problems).toEqual([
+      "env.dev needs its own DB binding (d1_databases)",
+      "env.dev needs its own FILES binding (r2_buckets)",
+      "env.dev needs its own RUN_WORKFLOW binding (workflows)",
+      'env.dev\'s BILLING binding must target "billing-hub-dev", not "billing-hub"',
+    ]);
+  });
+
   it("reports routes for an environment that has no domain in product.config.ts", () => {
     const problems = wranglerDisagreements(config, {
       ...baseWrangler,
-      env: { staging: { routes: [{ pattern: "x.example.com", custom_domain: true }] } },
+      env: {
+        staging: { routes: [{ pattern: "x.example.com", custom_domain: true }], ...envBindings },
+      },
     });
     expect(problems).toEqual([
       "env.staging has routes but product.config.ts has no staging domain",

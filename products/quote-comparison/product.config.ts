@@ -4,7 +4,8 @@ export default defineProductConfig({
   slug: "quote-comparison",
   name: "Quote Compare",
   signup: "open",
-  domains: {},
+  // Placeholders: replace with your own hostnames (and in wrangler.jsonc) before deploying.
+  domains: { staging: "quotes-staging.example.com", production: "quotes.example.com" },
   // Placeholder prices (minor units). Replace with real ones before going live.
   billing: {
     trial: { days: 14, limits: { runsPerPeriod: 15, pagesPerPeriod: 300, seats: 3 } },

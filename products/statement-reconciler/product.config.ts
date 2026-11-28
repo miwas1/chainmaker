@@ -50,6 +50,6 @@ export default defineProductConfig({
       "Proves the statement balance minus the ledger balance is fully explained before you approve.",
     ],
   },
-  // Set the real domains before deploying (docs/runbook.md, Phase 9).
-  domains: {},
+  // Placeholders: replace with your own hostnames (and in wrangler.jsonc) before deploying.
+  domains: { staging: "reconcile-staging.example.com", production: "reconcile.example.com" },
 });

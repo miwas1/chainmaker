@@ -18,6 +18,7 @@
     "@better-auth/drizzle-adapter": "^1.7.29",
     "@kit/billing": "workspace:*",
     "@kit/core": "workspace:*",
+    "@kit/evals": "workspace:*",
     "@kit/exports": "workspace:*",
     "@kit/llm": "workspace:*",
     "@kit/pipeline": "workspace:*",

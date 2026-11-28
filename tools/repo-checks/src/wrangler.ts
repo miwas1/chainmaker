@@ -20,6 +20,9 @@ export interface WranglerEnvConfig {
   routes?: Array<string | WranglerRoute>;
   workers_dev?: boolean;
   services?: WranglerService[];
+  d1_databases?: { binding: string; database_name?: string }[];
+  r2_buckets?: { binding: string }[];
+  workflows?: { binding: string; class_name?: string }[];
 }
 
 export interface WranglerConfig extends WranglerEnvConfig {
@@ -99,6 +102,25 @@ export function wranglerDisagreements(config: ProductConfig, wrangler: WranglerC
     problems.push(
       'product.config.ts has billing but wrangler has no "BILLING" service binding to billing-hub',
     );
+  // Bindings are not inherited: every named environment needs its own, and its BILLING
+  // binding must point at the hub of the same environment.
+  const required = [
+    ["d1_databases", "DB"],
+    ["r2_buckets", "FILES"],
+    ["workflows", "RUN_WORKFLOW"],
+  ] as const;
+  for (const [envName, e] of Object.entries(wrangler.env ?? {})) {
+    for (const [key, binding] of required)
+      if (!(e[key] ?? []).some((b) => b.binding === binding))
+        problems.push(`env.${envName} needs its own ${binding} binding (${key})`);
+    const billing = (e.services ?? []).find((s) => s.binding === "BILLING");
+    if (config.billing && !billing)
+      problems.push(`env.${envName} needs its own BILLING service binding`);
+    if (billing && billing.service !== `billing-hub-${envName}`)
+      problems.push(
+        `env.${envName}'s BILLING binding must target "billing-hub-${envName}", not "${billing.service}"`,
+      );
+  }
   for (const b of bindings) {
     if (b.entrypoint !== "BillingApi")
       problems.push('the BILLING binding must use entrypoint "BillingApi"');

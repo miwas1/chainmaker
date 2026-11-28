@@ -1,0 +1,18 @@
+{
+  "name": "@tools/deploy-check",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CLI: refuse to deploy an environment that still holds placeholders.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "jsonc-parser": "^3.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "vitest": "^5.1.2"
+  }
+}

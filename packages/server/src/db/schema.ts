@@ -305,3 +305,53 @@ export const billingEvents = sqliteTable(
   },
   (t) => [uniqueIndex("billing_events_org_id").on(t.orgId, t.id)],
 );
+
+/** In-app replay sets (Phase 9): a customer's historical cases with the answers they keyed. */
+export const evalSets = sqliteTable(
+  "eval_sets",
+  {
+    id: id(),
+    orgId: orgId(),
+    name: text("name").notNull(),
+    createdBy: text("created_by").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("eval_sets_org").on(t.orgId, t.createdAt)],
+);
+
+export const evalCases = sqliteTable(
+  "eval_cases",
+  {
+    id: id(),
+    orgId: orgId(),
+    setId: text("set_id").notNull(),
+    name: text("name").notNull(),
+    /** Input files in R2: kind, filename, content type, key, size. */
+    files: json("files").notNull(),
+    /** The expected answer, validated against the product's scorer. */
+    expected: json("expected").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("eval_cases_org_set").on(t.orgId, t.setId)],
+);
+
+export const evalResults = sqliteTable(
+  "eval_results",
+  {
+    id: id(),
+    orgId: orgId(),
+    setId: text("set_id").notNull(),
+    status: text("status").notNull(),
+    mode: text("mode").notNull(),
+    caseCount: integer("case_count").notNull(),
+    passed: integer("passed", { mode: "boolean" }),
+    /** Totals per bucket; the full report lives in R2. */
+    totals: json("totals"),
+    reportKey: text("report_key"),
+    error: text("error"),
+    createdBy: text("created_by").notNull(),
+    createdAt: createdAt(),
+    finishedAt: text("finished_at"),
+  },
+  (t) => [index("eval_results_org_set").on(t.orgId, t.setId, t.createdAt)],
+);

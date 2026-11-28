@@ -15,6 +15,7 @@ import {
   setPath,
   UiOverridesSchema,
 } from "@kit/core";
+import { type ReplayReport, renderHtmlReport, type Scorer } from "@kit/evals";
 import { exportableItems, renderExport } from "@kit/exports";
 import { detectDocType, importReference, prepareDocument } from "@kit/pipeline";
 import { type Context, Hono } from "hono";
@@ -45,6 +46,8 @@ export interface ApiOptions {
   maxUploadBytes?: number;
   /** Product billing (created from the config when omitted). */
   billing?: Billing;
+  /** Enables in-app replay sets. */
+  scorer?: Scorer;
 }
 
 type Vars = { identity: Identity; data: OrgData };
@@ -162,7 +165,16 @@ const SettingsPatch = z
 function withBillingNav<M extends { nav: { view: string; label?: string; roles?: Role[] }[] }>(
   manifest: M,
   show: boolean,
+  replay = false,
 ): M {
+  if (replay && !manifest.nav.some((n) => n.view === "replay"))
+    manifest = {
+      ...manifest,
+      nav: [
+        ...manifest.nav,
+        { view: "replay" as const, label: "Replay sets", roles: ["owner" as Role] },
+      ],
+    };
   if (!show || manifest.nav.some((n) => n.view === "billing")) return manifest;
   return {
     ...manifest,
@@ -344,6 +356,7 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
           log.warn("ui_overrides.invalid", { orgId: identity.orgId, problems: problems.length }),
         ),
         billing.enabled && identity.role === "owner",
+        Boolean(options.scorer) && identity.role === "owner",
       ),
       ...(await (async () => {
         const e = await billing.entitlementFor(c.env, data);
@@ -1222,6 +1235,181 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
         "Billing is not connected yet. Try again later.",
       );
     return c.json(await hub.getManageLink(c.get("identity").orgId));
+  });
+
+  // ---------- in-app replay sets (owners) ----------
+
+  const ownerWithScorer = (c: Context<AppEnv>) =>
+    !requireRole(c, "owner")
+      ? jsonError(c, 403, "forbidden", "Only owners can manage replay sets.")
+      : !options.scorer
+        ? jsonError(c, 404, "not_supported", "This product has no replay scorer.")
+        : null;
+
+  app.get("/eval-sets", async (c) => {
+    const denied = ownerWithScorer(c);
+    if (denied) return denied;
+    const data = c.get("data");
+    const sets = await data.evals.listSets();
+    return c.json({
+      sets: await Promise.all(
+        sets.map(async (s) => ({
+          id: s.id,
+          name: s.name,
+          createdAt: s.createdAt,
+          cases: (await data.evals.listCases(s.id)).map((k) => ({
+            id: k.id,
+            name: k.name,
+            files: k.files.map((f) => ({ kind: f.kind, filename: f.filename, size: f.size })),
+            createdAt: k.createdAt,
+          })),
+          results: (await data.evals.listResults(s.id)).map(
+            ({ orgId: _o, reportKey: _k, ...r }) => r,
+          ),
+        })),
+      ),
+    });
+  });
+
+  app.post("/eval-sets", async (c) => {
+    const denied = ownerWithScorer(c);
+    if (denied) return denied;
+    const parsed = z
+      .object({ name: z.string().trim().min(1).max(120) })
+      .safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return jsonError(c, 400, "invalid", "Give the set a name.");
+    const set = await c.get("data").evals.createSet(parsed.data.name, c.get("identity").userId);
+    await c.get("data").audit.write({
+      userId: c.get("identity").userId,
+      action: "eval_set.created",
+      targetType: "eval_set",
+      targetId: set.id,
+    });
+    return c.json({ id: set.id }, 201);
+  });
+
+  // A case: the documents (fields named after input kinds) and `expected`, the answer the
+  // customer's team keyed, in the same format as the product's fixtures' expected.json.
+  app.post("/eval-sets/:id/cases", async (c) => {
+    const denied = ownerWithScorer(c);
+    if (denied) return denied;
+    const data = c.get("data");
+    const set = await data.evals.getSet(c.req.param("id"));
+    if (!set) return jsonError(c, 404, "not_found", "Replay set not found.");
+    const body = await c.req.parseBody({ all: true });
+    const expectedRaw =
+      body.expected instanceof File
+        ? await body.expected.text()
+        : typeof body.expected === "string"
+          ? body.expected
+          : "";
+    let expected: unknown;
+    try {
+      expected = options.scorer?.expectedSchema.parse(JSON.parse(expectedRaw));
+    } catch {
+      return jsonError(
+        c,
+        422,
+        "invalid_expected",
+        "The expected answer is not valid JSON in this product's expected.json format.",
+      );
+    }
+    const files: { kind: string; file: File }[] = [];
+    for (const [field, value] of Object.entries(body))
+      if (pack.inputs[field])
+        for (const v of Array.isArray(value) ? value : [value])
+          if (v instanceof File) files.push({ kind: field, file: v });
+    if (files.length === 0) return jsonError(c, 400, "no_files", "Attach the case's documents.");
+    const caseId = crypto.randomUUID();
+    const stored = [];
+    for (const { kind, file } of files) {
+      if (file.size > maxUpload)
+        return jsonError(c, 413, "too_large", `${file.name} is larger than the upload limit.`);
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const contentType = file.type || "application/octet-stream";
+      const r2Key = await data.files.put(
+        `evals/sets/${set.id}/${caseId}/${crypto.randomUUID()}`,
+        bytes,
+        contentType,
+      );
+      stored.push({ kind, filename: file.name, contentType, r2Key, size: bytes.byteLength });
+    }
+    const name =
+      typeof body.name === "string" && body.name.trim()
+        ? body.name.trim().slice(0, 120)
+        : (files[0]?.file.name ?? "case");
+    const row = await data.evals.addCase({ setId: set.id, name, files: stored, expected });
+    return c.json({ id: row.id }, 201);
+  });
+
+  app.delete("/eval-sets/:id/cases/:caseId", async (c) => {
+    const denied = ownerWithScorer(c);
+    if (denied) return denied;
+    await c.get("data").evals.deleteCase(c.req.param("id"), c.req.param("caseId"));
+    return c.json({ ok: true });
+  });
+
+  app.post("/eval-sets/:id/run", async (c) => {
+    const denied = ownerWithScorer(c);
+    if (denied) return denied;
+    const data = c.get("data");
+    const set = await data.evals.getSet(c.req.param("id"));
+    if (!set) return jsonError(c, 404, "not_found", "Replay set not found.");
+    const blocked = await billing.blockedReason(c.env, data, "run");
+    if (blocked) return jsonError(c, 402, "plan_required", blocked);
+    const cases = await data.evals.listCases(set.id);
+    if (cases.length === 0) return jsonError(c, 400, "no_cases", "Add at least one case first.");
+    const result = await data.evals.createResult({
+      setId: set.id,
+      mode: c.env.LLM_MODE === "replay" ? "replay" : "live",
+      caseCount: cases.length,
+      createdBy: c.get("identity").userId,
+    });
+    await c.env.RUN_WORKFLOW.create({
+      id: `eval-${result.id}`,
+      params: { orgId: data.orgId, runId: "", evalResultId: result.id },
+    });
+    await data.audit.write({
+      userId: c.get("identity").userId,
+      action: "eval_set.run",
+      targetType: "eval_result",
+      targetId: result.id,
+      detail: { cases: cases.length },
+    });
+    return c.json({ id: result.id }, 201);
+  });
+
+  app.get("/eval-results/:id", async (c) => {
+    const denied = ownerWithScorer(c);
+    if (denied) return denied;
+    const data = c.get("data");
+    const result = await data.evals.getResult(c.req.param("id"));
+    if (!result) return jsonError(c, 404, "not_found", "Result not found.");
+    const report = result.reportKey
+      ? await data.files.getJson<ReplayReport>(result.reportKey)
+      : null;
+    const { orgId: _o, reportKey: _k, ...rest } = result;
+    return c.json({ result: rest, report });
+  });
+
+  // The same self-contained HTML report as `pnpm replay`, served only to the org's owners.
+  app.get("/eval-results/:id/report", async (c) => {
+    const denied = ownerWithScorer(c);
+    if (denied) return denied;
+    const data = c.get("data");
+    const result = await data.evals.getResult(c.req.param("id"));
+    const report = result?.reportKey
+      ? await data.files.getJson<ReplayReport>(result.reportKey)
+      : null;
+    if (!report) return jsonError(c, 404, "not_found", "The report is not ready yet.");
+    return new Response(renderHtmlReport(report), {
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:",
+      },
+    });
   });
 
   // ---------- email intake ----------

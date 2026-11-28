@@ -44,10 +44,89 @@
   "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true },
   "upload_source_maps": true,
+  // Deployed environments (docs/runbook.md). Bindings and vars are not inherited, so each
+  // environment lists its own. Worker names become "email-order-desk-<env>".
   "env": {
+    // A sandbox on workers.dev: no custom domain, talks to billing-hub-dev (fake provider).
+    "dev": {
+      "workers_dev": true,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "email-order-desk-dev",
+          "database_id": "REPLACE_WITH_DEV_D1_ID",
+          "migrations_dir": "../../packages/server/migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "email-order-desk-dev-files" }],
+      "workflows": [
+        {
+          "name": "email-order-desk-dev-run",
+          "binding": "RUN_WORKFLOW",
+          "class_name": "RunWorkflow"
+        }
+      ],
+      "services": [
+        {
+          "binding": "BILLING",
+          "service": "billing-hub-dev",
+          "entrypoint": "BillingApi",
+          "props": { "product": "email-order-desk" }
+        }
+      ],
+      "vars": {
+        "LLM_MODE": "live",
+        "EMAIL_REQUIRE_DMARC": "true",
+        "APP_URL": "https://email-order-desk-dev.REPLACE_WITH_WORKERS_SUBDOMAIN.workers.dev",
+        "DEV_CURRENCY": "USD",
+        "LLM_TRANSPORT": "direct"
+      }
+    },
+    "staging": {
+      "routes": [{ "pattern": "orders-staging.example.com", "custom_domain": true }],
+      "workers_dev": false,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "email-order-desk-staging",
+          "database_id": "REPLACE_WITH_STAGING_D1_ID",
+          "migrations_dir": "../../packages/server/migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "email-order-desk-staging-files" }],
+      "workflows": [
+        {
+          "name": "email-order-desk-staging-run",
+          "binding": "RUN_WORKFLOW",
+          "class_name": "RunWorkflow"
+        }
+      ],
+      "services": [
+        {
+          "binding": "BILLING",
+          "service": "billing-hub-staging",
+          "entrypoint": "BillingApi",
+          "props": { "product": "email-order-desk" }
+        }
+      ],
+      "send_email": [{ "name": "EMAIL" }],
+      "vars": {
+        "LLM_MODE": "live",
+        "EMAIL_REQUIRE_DMARC": "true",
+        "APP_URL": "https://orders-staging.example.com",
+        "MAIL_FROM": "no-reply@orders-staging.example.com",
+        "DEV_CURRENCY": "USD",
+        "LLM_TRANSPORT": "gateway",
+        "LLM_GATEWAY_KEYS": "stored",
+        "CF_ACCOUNT_ID": "REPLACE_WITH_ACCOUNT_ID",
+        "AI_GATEWAY_ID": "email-order-desk-staging",
+        "EMAIL_INTAKE_DOMAIN": "in.orders-staging.example.com"
+      }
+    },
     "production": {
       "routes": [{ "pattern": "orders.example.com", "custom_domain": true }],
       "workers_dev": false,
+      "preview_urls": false,
       "d1_databases": [
         {
           "binding": "DB",
@@ -64,11 +143,26 @@
           "class_name": "RunWorkflow"
         }
       ],
+      "services": [
+        {
+          "binding": "BILLING",
+          "service": "billing-hub-production",
+          "entrypoint": "BillingApi",
+          "props": { "product": "email-order-desk" }
+        }
+      ],
+      "send_email": [{ "name": "EMAIL" }],
       "vars": {
+        "LLM_MODE": "live",
+        "EMAIL_REQUIRE_DMARC": "true",
         "APP_URL": "https://orders.example.com",
         "MAIL_FROM": "no-reply@orders.example.com",
+        "DEV_CURRENCY": "USD",
         "LLM_TRANSPORT": "gateway",
-        "LLM_GATEWAY_KEYS": "stored"
+        "LLM_GATEWAY_KEYS": "stored",
+        "CF_ACCOUNT_ID": "REPLACE_WITH_ACCOUNT_ID",
+        "AI_GATEWAY_ID": "email-order-desk-production",
+        "EMAIL_INTAKE_DOMAIN": "in.orders.example.com"
       }
     }
   }

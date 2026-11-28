@@ -4,13 +4,16 @@ Monorepo for building document-in, reviewed-draft-out AI products on Cloudflare 
 It is a development framework, not a shared platform: each product deploys on its own
 domain with its own Worker, database and bucket. Products share code and one billing hub.
 Full brief: docs/BUILD_SPEC.md. Status: docs/PROGRESS.md. Decisions: docs/decisions.md.
+Deploying: docs/runbook.md. New products: docs/new-product.md.
 
 ## Commands
 - pnpm check                        lint + typecheck + test (must pass before every commit)
 - pnpm --filter <product> dev       run one product locally
 - pnpm replay --product <slug>      run replay tests for a product
-- pnpm new-product <slug> --domain <domain>   scaffold a product (after Phase 6)
-- pnpm admin <command>              plan:set, billing:sync, undelivered events (after Phase 8)
+- pnpm new-product <slug> --domain <domain>   scaffold a product (docs/new-product.md)
+- pnpm admin <command>              plan:set, billing:sync, undelivered events
+- pnpm deploy-check (--product <slug> | --hub) --env <env>   refuse placeholders before a deploy
+- pnpm smoke --product <slug> --url <base>   end-to-end smoke test (docs/runbook.md)
 
 ## Layout
 - packages/*   shared kit (@kit/core, llm, pipeline, server, ui, exports, billing, evals, testing)

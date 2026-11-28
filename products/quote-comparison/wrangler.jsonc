@@ -41,5 +41,122 @@
   // Daily billing job: trial and grace transitions, notices, reconciliation (UTC).
   "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true },
-  "upload_source_maps": true
+  "upload_source_maps": true,
+  // Deployed environments (docs/runbook.md). Bindings and vars are not inherited, so each
+  // environment lists its own. Worker names become "quote-comparison-<env>".
+  "env": {
+    // A sandbox on workers.dev: no custom domain, talks to billing-hub-dev (fake provider).
+    "dev": {
+      "workers_dev": true,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "quote-comparison-dev",
+          "database_id": "REPLACE_WITH_DEV_D1_ID",
+          "migrations_dir": "../../packages/server/migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "quote-comparison-dev-files" }],
+      "workflows": [
+        {
+          "name": "quote-comparison-dev-run",
+          "binding": "RUN_WORKFLOW",
+          "class_name": "RunWorkflow"
+        }
+      ],
+      "services": [
+        {
+          "binding": "BILLING",
+          "service": "billing-hub-dev",
+          "entrypoint": "BillingApi",
+          "props": { "product": "quote-comparison" }
+        }
+      ],
+      "vars": {
+        "LLM_MODE": "live",
+        "APP_URL": "https://quote-comparison-dev.REPLACE_WITH_WORKERS_SUBDOMAIN.workers.dev",
+        "DEV_CURRENCY": "NGN",
+        "LLM_TRANSPORT": "direct"
+      }
+    },
+    "staging": {
+      "routes": [{ "pattern": "quotes-staging.example.com", "custom_domain": true }],
+      "workers_dev": false,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "quote-comparison-staging",
+          "database_id": "REPLACE_WITH_STAGING_D1_ID",
+          "migrations_dir": "../../packages/server/migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "quote-comparison-staging-files" }],
+      "workflows": [
+        {
+          "name": "quote-comparison-staging-run",
+          "binding": "RUN_WORKFLOW",
+          "class_name": "RunWorkflow"
+        }
+      ],
+      "services": [
+        {
+          "binding": "BILLING",
+          "service": "billing-hub-staging",
+          "entrypoint": "BillingApi",
+          "props": { "product": "quote-comparison" }
+        }
+      ],
+      "send_email": [{ "name": "EMAIL" }],
+      "vars": {
+        "LLM_MODE": "live",
+        "APP_URL": "https://quotes-staging.example.com",
+        "MAIL_FROM": "no-reply@quotes-staging.example.com",
+        "DEV_CURRENCY": "NGN",
+        "LLM_TRANSPORT": "gateway",
+        "LLM_GATEWAY_KEYS": "stored",
+        "CF_ACCOUNT_ID": "REPLACE_WITH_ACCOUNT_ID",
+        "AI_GATEWAY_ID": "quote-comparison-staging"
+      }
+    },
+    "production": {
+      "routes": [{ "pattern": "quotes.example.com", "custom_domain": true }],
+      "workers_dev": false,
+      "preview_urls": false,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "quote-comparison-production",
+          "database_id": "REPLACE_WITH_PRODUCTION_D1_ID",
+          "migrations_dir": "../../packages/server/migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "quote-comparison-production-files" }],
+      "workflows": [
+        {
+          "name": "quote-comparison-production-run",
+          "binding": "RUN_WORKFLOW",
+          "class_name": "RunWorkflow"
+        }
+      ],
+      "services": [
+        {
+          "binding": "BILLING",
+          "service": "billing-hub-production",
+          "entrypoint": "BillingApi",
+          "props": { "product": "quote-comparison" }
+        }
+      ],
+      "send_email": [{ "name": "EMAIL" }],
+      "vars": {
+        "LLM_MODE": "live",
+        "APP_URL": "https://quotes.example.com",
+        "MAIL_FROM": "no-reply@quotes.example.com",
+        "DEV_CURRENCY": "NGN",
+        "LLM_TRANSPORT": "gateway",
+        "LLM_GATEWAY_KEYS": "stored",
+        "CF_ACCOUNT_ID": "REPLACE_WITH_ACCOUNT_ID",
+        "AI_GATEWAY_ID": "quote-comparison-production"
+      }
+    }
+  }
 }

@@ -2,6 +2,7 @@ import { createProductWorker, type KitEnv, memoryMailer } from "@kit/server";
 import { createFakeHub, createTestClock } from "@kit/testing";
 import pack from "../../pack";
 import config from "../../product.config";
+import scorer from "../../scorer";
 
 // Test entry: the same product Worker, with recorded model responses, an in-memory mailbox,
 // a stand-in billing hub and a clock tests can move.
@@ -14,6 +15,7 @@ const recordings = import.meta.glob("../../fixtures/llm-cache/*.json", {
 });
 const product = createProductWorker(pack, {
   config,
+  scorer,
   recordings: recordings as never,
   mailer: () => mailbox,
   billing: { hub: () => fakeHub.client, now: clock.now },

@@ -47,4 +47,6 @@ export type HubBinding = import("@kit/billing").HubClient;
 export interface RunParams {
   orgId: string;
   runId: string;
+  /** Set for an in-app replay set run instead of a document run. */
+  evalResultId?: string;
 }

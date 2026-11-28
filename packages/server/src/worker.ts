@@ -1,4 +1,5 @@
 import type { AnyPack, ProductConfig } from "@kit/core";
+import type { Scorer } from "@kit/evals";
 import { type ApiOptions, createApi, type ResolveIdentity } from "./api";
 import { cloudflareMailer, consoleMailer } from "./auth/mailer";
 import { type BillingOptions, createBilling } from "./billing";
@@ -15,6 +16,8 @@ export interface ProductWorkerOptions extends LlmOptions {
   maxUploadBytes?: ApiOptions["maxUploadBytes"];
   email?: EmailIntakeOptions;
   billing?: BillingOptions;
+  /** The product's replay scorer; enables in-app replay sets. */
+  scorer?: Scorer;
 }
 
 /**
@@ -44,11 +47,13 @@ export function createProductWorker(pack: AnyPack, options: ProductWorkerOptions
     mailer: mailerFor,
     maxUploadBytes: options.maxUploadBytes,
     billing,
+    scorer: options.scorer,
   });
-  const Workflow = createRunWorkflow(pack, {
-    recordings: options.recordings,
-    driver: options.driver,
-  });
+  const Workflow = createRunWorkflow(
+    pack,
+    { recordings: options.recordings, driver: options.driver },
+    options.scorer,
+  );
   const fetch = async (request: Request, env: KitEnv, ctx: ExecutionContext): Promise<Response> => {
     const { pathname } = new URL(request.url);
     if (pathname === "/api" || pathname.startsWith("/api/")) return api.fetch(request, env, ctx);

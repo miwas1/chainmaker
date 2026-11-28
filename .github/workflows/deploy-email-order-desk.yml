@@ -1,0 +1,91 @@
+# Deploys email-order-desk (docs/runbook.md). Nothing runs until the repository variable DEPLOY_ENABLED
+# is "true". Staging deploys on pushes to main that touch this product or the kit; production
+# deploys only from a manual run, through the "production" environment (add required reviewers
+# there: that is the approval step).
+name: deploy email-order-desk
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "products/email-order-desk/**"
+      - "packages/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/deploy-email-order-desk.yml"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Where to deploy (production goes through staging first)"
+        type: choice
+        options: [staging, production]
+        default: staging
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-email-order-desk
+  cancel-in-progress: false
+
+jobs:
+  staging:
+    name: deploy to staging
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    env:
+      TURBO_TELEMETRY_DISABLED: "1"
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm deploy-check --product email-order-desk --env staging
+      - name: Apply database migrations
+        working-directory: products/email-order-desk
+        run: pnpm exec wrangler d1 migrations apply email-order-desk-staging --remote --env staging
+      - name: Build for staging
+        run: pnpm --filter email-order-desk build
+        env:
+          CLOUDFLARE_ENV: staging
+      - name: Deploy
+        working-directory: products/email-order-desk
+        run: pnpm exec wrangler deploy
+
+  production:
+    name: deploy to production
+    needs: staging
+    if: vars.DEPLOY_ENABLED == 'true' && github.event_name == 'workflow_dispatch' && inputs.environment == 'production'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      TURBO_TELEMETRY_DISABLED: "1"
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm deploy-check --product email-order-desk --env production
+      - name: Apply database migrations
+        working-directory: products/email-order-desk
+        run: pnpm exec wrangler d1 migrations apply email-order-desk-production --remote --env production
+      - name: Build for production
+        run: pnpm --filter email-order-desk build
+        env:
+          CLOUDFLARE_ENV: production
+      - name: Deploy
+        working-directory: products/email-order-desk
+        run: pnpm exec wrangler deploy

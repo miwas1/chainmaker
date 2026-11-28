@@ -42,10 +42,80 @@
   "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true },
   "upload_source_maps": true,
+  // Deployed environments (docs/runbook.md). Bindings and vars are not inherited, so each
+  // environment lists its own. Worker names become "__SLUG__-<env>".
   "env": {
+    // A sandbox on workers.dev: no custom domain, talks to billing-hub-dev (fake provider).
+    "dev": {
+      "workers_dev": true,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "__SLUG__-dev",
+          "database_id": "REPLACE_WITH_DEV_D1_ID",
+          "migrations_dir": "../../packages/server/migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "__SLUG__-dev-files" }],
+      "workflows": [
+        { "name": "__SLUG__-dev-run", "binding": "RUN_WORKFLOW", "class_name": "RunWorkflow" }
+      ],
+      "services": [
+        {
+          "binding": "BILLING",
+          "service": "billing-hub-dev",
+          "entrypoint": "BillingApi",
+          "props": { "product": "__SLUG__" }
+        }
+      ],
+      "vars": {
+        "LLM_MODE": "live",
+        "EMAIL_REQUIRE_DMARC": "true",
+        "APP_URL": "https://__SLUG__-dev.REPLACE_WITH_WORKERS_SUBDOMAIN.workers.dev",
+        "DEV_CURRENCY": "USD",
+        "LLM_TRANSPORT": "direct"
+      }
+    },
+    "staging": {
+      "routes": [{ "pattern": "__STAGING_DOMAIN__", "custom_domain": true }],
+      "workers_dev": false,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "__SLUG__-staging",
+          "database_id": "REPLACE_WITH_STAGING_D1_ID",
+          "migrations_dir": "../../packages/server/migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "__SLUG__-staging-files" }],
+      "workflows": [
+        { "name": "__SLUG__-staging-run", "binding": "RUN_WORKFLOW", "class_name": "RunWorkflow" }
+      ],
+      "services": [
+        {
+          "binding": "BILLING",
+          "service": "billing-hub-staging",
+          "entrypoint": "BillingApi",
+          "props": { "product": "__SLUG__" }
+        }
+      ],
+      "send_email": [{ "name": "EMAIL" }],
+      "vars": {
+        "LLM_MODE": "live",
+        "EMAIL_REQUIRE_DMARC": "true",
+        "APP_URL": "https://__STAGING_DOMAIN__",
+        "MAIL_FROM": "no-reply@__STAGING_DOMAIN__",
+        "DEV_CURRENCY": "USD",
+        "LLM_TRANSPORT": "gateway",
+        "LLM_GATEWAY_KEYS": "stored",
+        "CF_ACCOUNT_ID": "REPLACE_WITH_ACCOUNT_ID",
+        "AI_GATEWAY_ID": "__SLUG__-staging"
+      }
+    },
     "production": {
       "routes": [{ "pattern": "__DOMAIN__", "custom_domain": true }],
       "workers_dev": false,
+      "preview_urls": false,
       "d1_databases": [
         {
           "binding": "DB",
@@ -62,11 +132,25 @@
           "class_name": "RunWorkflow"
         }
       ],
+      "services": [
+        {
+          "binding": "BILLING",
+          "service": "billing-hub-production",
+          "entrypoint": "BillingApi",
+          "props": { "product": "__SLUG__" }
+        }
+      ],
+      "send_email": [{ "name": "EMAIL" }],
       "vars": {
+        "LLM_MODE": "live",
+        "EMAIL_REQUIRE_DMARC": "true",
         "APP_URL": "https://__DOMAIN__",
         "MAIL_FROM": "no-reply@__DOMAIN__",
+        "DEV_CURRENCY": "USD",
         "LLM_TRANSPORT": "gateway",
-        "LLM_GATEWAY_KEYS": "stored"
+        "LLM_GATEWAY_KEYS": "stored",
+        "CF_ACCOUNT_ID": "REPLACE_WITH_ACCOUNT_ID",
+        "AI_GATEWAY_ID": "__SLUG__-production"
       }
     }
   }

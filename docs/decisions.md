@@ -637,3 +637,44 @@ choice, reason.
   dev`, port 8787). Products return customers to the host they came from (the request
   origin), so several products on different local ports work side by side.
 - Reason: one way to run every Worker locally, and service bindings connect.
+
+## 2026-11-28: Three deployed environments, each self-contained
+
+- Context: Cloudflare's docs (read today): named environments inherit settings such as
+  `main`, `routes`, `triggers` and `observability` but not bindings or vars; a service
+  binding in an environment must target the suffixed Worker name.
+- Choice: `dev` (workers.dev, fake payments), `staging` and `production` (Custom Domains;
+  production also turns off workers.dev and preview URLs). Every environment lists its own
+  D1, R2, Workflow, `send_email` and `BILLING` (→ `billing-hub-<env>`) bindings and its own
+  vars, with deployed settings stated explicitly. Worker names are `<name>-<env>`.
+- Reason: no environment can silently use another's data, and nothing local leaks into a
+  deploy.
+
+## 2026-11-28: Build per environment, deploy the build
+
+- Context: the Vite plugin selects the Wrangler environment at build time with
+  `CLOUDFLARE_ENV` and writes a flattened config that plain `wrangler deploy` uses
+  (confirmed locally with `--dry-run`).
+- Choice: products deploy with `CLOUDFLARE_ENV=<env> vite build` then `wrangler deploy`;
+  migrations run against the source config with `--env`. The hub has no client, so it deploys
+  with `wrangler deploy --env <env>` directly.
+- Reason: one build path for local, CI and manual deploys.
+
+## 2026-11-28: Deploys are opt-in and guarded
+
+- Choice: deploy workflows exist but do nothing until `DEPLOY_ENABLED=true`; production
+  needs a manual run and the `production` environment's reviewers; every deploy runs
+  `pnpm check` and `pnpm deploy-check` (no placeholder IDs, hostnames or account ID).
+- Reason: the working agreement: never deploy without the owner's go-ahead, and the owner
+  runs the first deploys.
+
+## 2026-11-28: In-app replay sets run through the pipeline Workflow
+
+- Choice: a replay set run is a pipeline Workflow instance with an `evalResultId`: one
+  step per case (the same `runPipelineInMemory` and scorer as the CLI), then a combined
+  report in the org's R2 prefix. Cases are checked against the org's active reference data,
+  the expected answer is validated against the product's scorer on upload, model calls are
+  recorded in `llm_calls` under `eval:<result id>`, and runs need an entitled plan. The
+  HTML report is served with a restrictive Content-Security-Policy, to owners only.
+- Reason: no new bindings, real model behaviour on the customer's own history, and the same
+  report format the team already reads.

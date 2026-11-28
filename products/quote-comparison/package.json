@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@kit/core": "workspace:*",
+    "@kit/evals": "workspace:*",
     "@kit/server": "workspace:*",
     "@kit/ui": "workspace:*",
     "react": "^19.3.1",
@@ -35,7 +36,6 @@
     "vite": "^8.4.0",
     "vitest": "^5.1.2",
     "wrangler": "^4.169.0",
-    "@kit/evals": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "tailwindcss": "^4.3.5",
     "@kit/exports": "workspace:*",

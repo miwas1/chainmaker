@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@kit/core": "workspace:*",
+    "@kit/evals": "workspace:*",
     "@kit/server": "workspace:*",
     "@kit/ui": "workspace:*",
     "react": "^19.3.1",
@@ -26,7 +27,6 @@
     "@cloudflare/vite-plugin": "^1.70.2",
     "@cloudflare/vitest-plugin": "^1.10.0",
     "@cloudflare/workers-types": "^5.20261128.1",
-    "@kit/evals": "workspace:*",
     "@kit/exports": "workspace:*",
     "@kit/llm": "workspace:*",
     "@kit/pipeline": "workspace:*",

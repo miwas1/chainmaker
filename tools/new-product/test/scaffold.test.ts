@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { scaffoldProduct, titleCase, validateOptions } from "../src/scaffold";
+import { scaffoldProduct, stagingDomainFor, titleCase, validateOptions } from "../src/scaffold";
 
 function tempRoot(): string {
   const root = mkdtempSync(path.join(tmpdir(), "new-product-"));
@@ -60,6 +60,11 @@ describe("scaffoldProduct", () => {
     expect(() =>
       scaffoldProduct({ root: tempRoot(), slug: "existing", domain: "x.example" }),
     ).toThrow(/already exists/);
+  });
+
+  it("derives a staging hostname on the same zone", () => {
+    expect(stagingDomainFor("orders.example.com")).toBe("orders-staging.example.com");
+    expect(stagingDomainFor("demo.example")).toBe("staging.demo.example");
   });
 
   it("title-cases slugs", () => {

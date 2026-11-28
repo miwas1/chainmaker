@@ -41,5 +41,124 @@
   // Daily billing job: trial and grace transitions, notices, reconciliation (UTC).
   "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true },
-  "upload_source_maps": true
+  "upload_source_maps": true,
+  // Deployed environments (docs/runbook.md). Bindings and vars are not inherited, so each
+  // environment lists its own. Worker names become "statement-reconciler-<env>".
+  "env": {
+    // A sandbox on workers.dev: no custom domain, talks to billing-hub-dev (fake provider).
+    "dev": {
+      "workers_dev": true,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "statement-reconciler-dev",
+          "database_id": "REPLACE_WITH_DEV_D1_ID",
+          "migrations_dir": "../../packages/server/migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "statement-reconciler-dev-files" }],
+      "workflows": [
+        {
+          "name": "statement-reconciler-dev-run",
+          "binding": "RUN_WORKFLOW",
+          "class_name": "RunWorkflow"
+        }
+      ],
+      "services": [
+        {
+          "binding": "BILLING",
+          "service": "billing-hub-dev",
+          "entrypoint": "BillingApi",
+          "props": { "product": "statement-reconciler" }
+        }
+      ],
+      "vars": {
+        "LLM_MODE": "live",
+        "APP_URL": "https://statement-reconciler-dev.REPLACE_WITH_WORKERS_SUBDOMAIN.workers.dev",
+        "DEV_CURRENCY": "NGN",
+        "LLM_TRANSPORT": "direct"
+      }
+    },
+    "staging": {
+      "routes": [{ "pattern": "reconcile-staging.example.com", "custom_domain": true }],
+      "workers_dev": false,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "statement-reconciler-staging",
+          "database_id": "REPLACE_WITH_STAGING_D1_ID",
+          "migrations_dir": "../../packages/server/migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "statement-reconciler-staging-files" }],
+      "workflows": [
+        {
+          "name": "statement-reconciler-staging-run",
+          "binding": "RUN_WORKFLOW",
+          "class_name": "RunWorkflow"
+        }
+      ],
+      "services": [
+        {
+          "binding": "BILLING",
+          "service": "billing-hub-staging",
+          "entrypoint": "BillingApi",
+          "props": { "product": "statement-reconciler" }
+        }
+      ],
+      "send_email": [{ "name": "EMAIL" }],
+      "vars": {
+        "LLM_MODE": "live",
+        "APP_URL": "https://reconcile-staging.example.com",
+        "MAIL_FROM": "no-reply@reconcile-staging.example.com",
+        "DEV_CURRENCY": "NGN",
+        "LLM_TRANSPORT": "gateway",
+        "LLM_GATEWAY_KEYS": "stored",
+        "CF_ACCOUNT_ID": "REPLACE_WITH_ACCOUNT_ID",
+        "AI_GATEWAY_ID": "statement-reconciler-staging"
+      }
+    },
+    "production": {
+      "routes": [{ "pattern": "reconcile.example.com", "custom_domain": true }],
+      "workers_dev": false,
+      "preview_urls": false,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "statement-reconciler-production",
+          "database_id": "REPLACE_WITH_PRODUCTION_D1_ID",
+          "migrations_dir": "../../packages/server/migrations"
+        }
+      ],
+      "r2_buckets": [
+        { "binding": "FILES", "bucket_name": "statement-reconciler-production-files" }
+      ],
+      "workflows": [
+        {
+          "name": "statement-reconciler-production-run",
+          "binding": "RUN_WORKFLOW",
+          "class_name": "RunWorkflow"
+        }
+      ],
+      "services": [
+        {
+          "binding": "BILLING",
+          "service": "billing-hub-production",
+          "entrypoint": "BillingApi",
+          "props": { "product": "statement-reconciler" }
+        }
+      ],
+      "send_email": [{ "name": "EMAIL" }],
+      "vars": {
+        "LLM_MODE": "live",
+        "APP_URL": "https://reconcile.example.com",
+        "MAIL_FROM": "no-reply@reconcile.example.com",
+        "DEV_CURRENCY": "NGN",
+        "LLM_TRANSPORT": "gateway",
+        "LLM_GATEWAY_KEYS": "stored",
+        "CF_ACCOUNT_ID": "REPLACE_WITH_ACCOUNT_ID",
+        "AI_GATEWAY_ID": "statement-reconciler-production"
+      }
+    }
+  }
 }

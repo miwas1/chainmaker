@@ -5,7 +5,7 @@ export default defineProductConfig({
   slug: "__SLUG__",
   name: "__NAME__",
   signup: "open",
-  domains: { production: "__DOMAIN__" },
+  domains: { staging: "__STAGING_DOMAIN__", production: "__DOMAIN__" },
   // Placeholder plan and prices (minor units). Replace them before going live.
   billing: {
     trial: { days: 14, limits: { runsPerPeriod: 20, pagesPerPeriod: 400, seats: 3 } },

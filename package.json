@@ -17,7 +17,9 @@
     "replay": "tsx tools/replay/src/cli.ts",
     "llm:smoke": "tsx tools/llm-smoke/src/smoke.ts",
     "new-product": "tsx tools/new-product/src/cli.ts",
-    "admin": "tsx tools/admin/src/cli.ts"
+    "admin": "tsx tools/admin/src/cli.ts",
+    "deploy-check": "tsx tools/deploy-check/src/cli.ts",
+    "smoke": "tsx tools/smoke/src/cli.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

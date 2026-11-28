@@ -312,6 +312,9 @@ importers:
       '@kit/core':
         specifier: workspace:*
         version: link:../core
+      '@kit/evals':
+        specifier: workspace:*
+        version: link:../evals
       '@kit/exports':
         specifier: workspace:*
         version: link:../exports
@@ -453,6 +456,9 @@ importers:
       '@kit/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@kit/evals':
+        specifier: workspace:*
+        version: link:../../packages/evals
       '@kit/server':
         specifier: workspace:*
         version: link:../../packages/server
@@ -478,9 +484,6 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^5.20261128.1
         version: 5.20261128.1
-      '@kit/evals':
-        specifier: workspace:*
-        version: link:../../packages/evals
       '@kit/testing':
         specifier: workspace:*
         version: link:../../packages/testing
@@ -520,6 +523,9 @@ importers:
       '@kit/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@kit/evals':
+        specifier: workspace:*
+        version: link:../../packages/evals
       '@kit/server':
         specifier: workspace:*
         version: link:../../packages/server
@@ -545,9 +551,6 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^5.20261128.1
         version: 5.20261128.1
-      '@kit/evals':
-        specifier: workspace:*
-        version: link:../../packages/evals
       '@kit/exports':
         specifier: workspace:*
         version: link:../../packages/exports
@@ -596,6 +599,9 @@ importers:
       '@kit/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@kit/evals':
+        specifier: workspace:*
+        version: link:../../packages/evals
       '@kit/server':
         specifier: workspace:*
         version: link:../../packages/server
@@ -621,9 +627,6 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^5.20261128.1
         version: 5.20261128.1
-      '@kit/evals':
-        specifier: workspace:*
-        version: link:../../packages/evals
       '@kit/exports':
         specifier: workspace:*
         version: link:../../packages/exports
@@ -722,6 +725,19 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.7)(jsdom@31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0))(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
 
+  tools/deploy-check:
+    dependencies:
+      jsonc-parser:
+        specifier: ^3.3.1
+        version: 3.3.1
+    devDependencies:
+      '@types/node':
+        specifier: ^22.19.0
+        version: 22.20.7
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.7)(jsdom@31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0))(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+
   tools/llm-smoke:
     dependencies:
       '@kit/llm':
@@ -783,6 +799,22 @@ importers:
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.7)(jsdom@31.0.1(@napi-rs/canvas@1.2.1)(@noble/hashes@2.4.0))(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+
+  tools/smoke:
+    dependencies:
+      '@kit/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@kit/evals':
+        specifier: workspace:*
+        version: link:../../packages/evals
+      '@kit/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+    devDependencies:
+      '@types/node':
+        specifier: ^22.19.0
+        version: 22.20.7
 
 packages:
 

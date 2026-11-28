@@ -1,0 +1,18 @@
+{
+  "name": "@tools/smoke",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CLI: end-to-end smoke test against a running product (staging or local).",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@kit/core": "workspace:*",
+    "@kit/evals": "workspace:*",
+    "@kit/testing": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0"
+  }
+}

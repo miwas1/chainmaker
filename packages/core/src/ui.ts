@@ -88,7 +88,7 @@ export const UiManifestSchema = z.object({
   nav: z
     .array(
       z.object({
-        view: z.enum(["runs", "intake", "reference", "usage", "settings", "billing"]),
+        view: z.enum(["runs", "intake", "reference", "usage", "settings", "billing", "replay"]),
         set: z.string().optional(),
         label: z.string().optional(),
         roles: z.array(Role).optional(),

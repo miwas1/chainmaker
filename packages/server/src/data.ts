@@ -61,6 +61,14 @@ export interface RunIntake {
   skippedAttachments: number;
 }
 
+export interface EvalCaseFile {
+  kind: string;
+  filename: string;
+  contentType: string;
+  r2Key: string;
+  size: number;
+}
+
 export interface IntakeSettings {
   localPart: string;
   allowlist: string[];
@@ -715,6 +723,97 @@ export function createOrgData(storage: Storage, orgId: string) {
           .onConflictDoNothing()
           .returning({ id: t.billingEvents.id });
         return rows.length > 0;
+      },
+    },
+
+    evals: {
+      async createSet(name: string, createdBy: string) {
+        const [row] = await db
+          .insert(t.evalSets)
+          .values({ id: newId(), orgId, name, createdBy, createdAt: now() })
+          .returning();
+        if (!row) throw new Error("eval set insert failed");
+        return row;
+      },
+      async listSets() {
+        return db
+          .select()
+          .from(t.evalSets)
+          .where(eq(t.evalSets.orgId, orgId))
+          .orderBy(desc(t.evalSets.createdAt));
+      },
+      async getSet(id: string) {
+        const [row] = await db
+          .select()
+          .from(t.evalSets)
+          .where(and(eq(t.evalSets.orgId, orgId), eq(t.evalSets.id, id)))
+          .limit(1);
+        return row ?? null;
+      },
+      async addCase(c: { setId: string; name: string; files: EvalCaseFile[]; expected: unknown }) {
+        const [row] = await db
+          .insert(t.evalCases)
+          .values({ id: newId(), orgId, ...c, createdAt: now() })
+          .returning();
+        if (!row) throw new Error("eval case insert failed");
+        return row;
+      },
+      async listCases(setId: string) {
+        const rows = await db
+          .select()
+          .from(t.evalCases)
+          .where(and(eq(t.evalCases.orgId, orgId), eq(t.evalCases.setId, setId)))
+          .orderBy(asc(t.evalCases.createdAt));
+        return rows.map((r) => ({ ...r, files: r.files as EvalCaseFile[] }));
+      },
+      async deleteCase(setId: string, caseId: string) {
+        await db
+          .delete(t.evalCases)
+          .where(
+            and(
+              eq(t.evalCases.orgId, orgId),
+              eq(t.evalCases.setId, setId),
+              eq(t.evalCases.id, caseId),
+            ),
+          );
+      },
+      async createResult(r: { setId: string; mode: string; caseCount: number; createdBy: string }) {
+        const [row] = await db
+          .insert(t.evalResults)
+          .values({ id: newId(), orgId, status: "queued", ...r, createdAt: now() })
+          .returning();
+        if (!row) throw new Error("eval result insert failed");
+        return row;
+      },
+      async updateResult(
+        id: string,
+        patch: Partial<
+          Pick<
+            typeof t.evalResults.$inferSelect,
+            "status" | "passed" | "totals" | "reportKey" | "error" | "finishedAt"
+          >
+        >,
+      ) {
+        await db
+          .update(t.evalResults)
+          .set(patch)
+          .where(and(eq(t.evalResults.orgId, orgId), eq(t.evalResults.id, id)));
+      },
+      async getResult(id: string) {
+        const [row] = await db
+          .select()
+          .from(t.evalResults)
+          .where(and(eq(t.evalResults.orgId, orgId), eq(t.evalResults.id, id)))
+          .limit(1);
+        return row ?? null;
+      },
+      async listResults(setId: string) {
+        return db
+          .select()
+          .from(t.evalResults)
+          .where(and(eq(t.evalResults.orgId, orgId), eq(t.evalResults.setId, setId)))
+          .orderBy(desc(t.evalResults.createdAt))
+          .limit(20);
       },
     },
 

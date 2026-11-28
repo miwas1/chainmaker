@@ -10,6 +10,14 @@ export interface ScaffoldOptions {
   name?: string;
   /** Wrangler compatibility date. Defaults to the one the existing products use. */
   compatibilityDate?: string;
+  /** Staging hostname. Defaults to "<first label>-staging.<rest>". */
+  stagingDomain?: string;
+}
+
+/** orders.example.com → orders-staging.example.com (same zone, one level deep). */
+export function stagingDomainFor(domain: string): string {
+  const [first, ...rest] = domain.split(".");
+  return rest.length > 1 ? `${first}-staging.${rest.join(".")}` : `staging.${domain}`;
 }
 
 // Slugs become Worker, D1 and R2 names ("<slug>-production-files" must stay within 63 chars).
@@ -81,6 +89,7 @@ export function scaffoldProduct(options: ScaffoldOptions): { productDir: string;
     __SLUG__: options.slug,
     __NAME__: options.name?.trim() ?? titleCase(options.slug),
     __DOMAIN__: options.domain,
+    __STAGING_DOMAIN__: options.stagingDomain ?? stagingDomainFor(options.domain),
     __DATE__: options.compatibilityDate ?? currentCompatibilityDate(options.root),
   };
   cpSync(TEMPLATE_DIR, productDir, { recursive: true });
@@ -88,7 +97,10 @@ export function scaffoldProduct(options: ScaffoldOptions): { productDir: string;
   for (const file of files) {
     if (file.endsWith(".gitkeep")) continue;
     const text = readFileSync(file, "utf8");
-    const filled = text.replace(/__(SLUG|NAME|DOMAIN|DATE)__/g, (token) => values[token] ?? token);
+    const filled = text.replace(
+      /__(SLUG|NAME|STAGING_DOMAIN|DOMAIN|DATE)__/g,
+      (token) => values[token] ?? token,
+    );
     if (filled !== text) writeFileSync(file, filled);
   }
   return { productDir, files: files.map((f) => path.relative(productDir, f)).sort() };

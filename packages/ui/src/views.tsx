@@ -39,6 +39,7 @@ const DEFAULT_LABEL: Record<string, string> = {
   usage: "Usage",
   settings: "Settings",
   billing: "Billing",
+  replay: "Replay sets",
 };
 
 export function Shell({ app, children }: { app: AppInfo; children: ReactNode }) {

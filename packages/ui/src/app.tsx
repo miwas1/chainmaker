@@ -25,6 +25,7 @@ import {
   SignUpPage,
   usePublicInfo,
 } from "./public";
+import { ReplayView } from "./replay";
 import { ReviewView } from "./review";
 import { SettingsView } from "./settings";
 import type { AppInfo } from "./types";
@@ -139,6 +140,7 @@ function AcceptRoute() {
 const IntakeRoute = () => <AppOnly view="intake" render={(app) => <IntakeView app={app} />} />;
 const UsageRoute = () => <AppOnly view="usage" render={() => <UsageView />} />;
 const BillingRoute = () => <AppOnly view="billing" render={(app) => <BillingView app={app} />} />;
+const ReplayRoute = () => <AppOnly view="replay" render={(app) => <ReplayView app={app} />} />;
 const SettingsRoute = () => (
   <AppOnly view="settings" render={(app) => <SettingsView app={app} />} />
 );
@@ -167,6 +169,7 @@ const routes = [
   route("/usage", UsageRoute),
   route("/settings", SettingsRoute),
   route("/billing", BillingRoute),
+  route("/replay", ReplayRoute),
   route("/sign-in", SignInRoute),
   route("/sign-up", SignUpRoute),
   route("/forgot-password", ForgotPasswordPage),

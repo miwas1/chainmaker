@@ -35,6 +35,7 @@ export {
   SignUpPage,
   usePublicInfo,
 } from "./public";
+export { ReplayView } from "./replay";
 export { ReviewView, SHORTCUTS } from "./review";
 export { SettingsView } from "./settings";
 export { SourceChip, SourceViewer, sourceLabel } from "./source";
