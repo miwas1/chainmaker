@@ -47,8 +47,18 @@ export const keys = {
   usage: ["usage"] as const,
 };
 
+/** The signed-in user's app info, or null when signed out (401) or without an organisation (403). */
 export const useAppInfo = () =>
-  useQuery({ queryKey: keys.app, queryFn: () => api<AppInfo>("/app"), staleTime: 60_000 });
+  useQuery({
+    queryKey: keys.app,
+    queryFn: () =>
+      api<AppInfo>("/app").catch((error: unknown) => {
+        if (error instanceof ApiError && (error.status === 401 || error.status === 403))
+          return null;
+        throw error;
+      }),
+    staleTime: 60_000,
+  });
 
 export const useRuns = () =>
   useQuery({

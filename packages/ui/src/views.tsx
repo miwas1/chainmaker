@@ -1,12 +1,12 @@
 import { getPath } from "@kit/core";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, type ReactNode, useState } from "react";
-import { api, keys, useReference, useRuns, useUsage } from "./api";
+import { api, keys, useReference, useRuns } from "./api";
 import { Badge, Button, Card, cx, EmptyState, ErrorState, Spinner } from "./components/primitives";
 import { FieldValue } from "./fields";
 import { relativeTime, STATUS_LABEL } from "./format";
-import type { AppInfo, Run } from "./types";
+import type { AppInfo, Run, UsageInfo } from "./types";
 
 const STATUS_TONE: Record<string, "neutral" | "good" | "warn" | "bad" | "accent"> = {
   received: "neutral",
@@ -66,11 +66,55 @@ export function Shell({ app, children }: { app: AppInfo; children: ReactNode }) 
             </Link>
           ))}
         </nav>
-        <span className="ml-auto text-sm text-[var(--muted)]">
-          {app.user.name ?? app.user.email} · {app.user.role}
+        <span className="ml-auto flex items-center gap-3 text-sm text-[var(--muted)]">
+          <span>
+            {app.user.name ?? app.user.email} · {app.org.name ? `${app.org.name} · ` : ""}
+            {app.user.role}
+          </span>
+          <SignOut />
         </span>
       </header>
+      <QuotaBanner app={app} />
       <main>{children}</main>
+    </div>
+  );
+}
+
+function SignOut() {
+  const qc = useQueryClient();
+  const signOut = async () => {
+    await api("/auth/sign-out", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{}",
+    }).catch(() => {});
+    qc.removeQueries();
+    window.location.assign("/");
+  };
+  return (
+    <Button size="sm" variant="ghost" onClick={() => void signOut()}>
+      Sign out
+    </Button>
+  );
+}
+
+/** Notice at 80% of a limit; at 100% new runs are blocked by the server. */
+function QuotaBanner({ app }: { app: AppInfo }) {
+  const q = app.quota;
+  if (!q || (!q.nearLimit && !q.overLimit)) return null;
+  const parts = [
+    q.runsLimit !== null ? `${q.runsUsed} of ${q.runsLimit} runs` : null,
+    q.pagesLimit !== null ? `${q.pagesUsed} of ${q.pagesLimit} pages` : null,
+  ].filter(Boolean);
+  const tone = q.overLimit
+    ? "border-[var(--bad)] bg-[var(--bad-soft)] text-[var(--bad)]"
+    : "border-[var(--warn)] bg-[var(--warn-soft)] text-[var(--warn)]";
+  return (
+    <div role="status" className={cx("border-b px-4 py-2 text-sm", tone)}>
+      {q.overLimit
+        ? "This month's allowance is used up: new runs are paused until it resets."
+        : "You have used most of this month's allowance."}{" "}
+      ({parts.join(", ")})
     </div>
   );
 }
@@ -403,11 +447,46 @@ export function ReferenceView({ app, set }: { app: AppInfo; set: string }) {
   );
 }
 
+function monthRange(offset: number): { from: string; to: string } {
+  const now = new Date();
+  const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offset, 1));
+  const to = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offset + 1, 1) - 1);
+  return { from: from.toISOString(), to: to.toISOString() };
+}
+
 export function UsageView() {
-  const usage = useUsage();
+  const [period, setPeriod] = useState<"this" | "last" | "30d">("this");
+  const range =
+    period === "this"
+      ? monthRange(0)
+      : period === "last"
+        ? monthRange(-1)
+        : {
+            from: new Date(Date.now() - 30 * 86400_000).toISOString(),
+            to: new Date().toISOString(),
+          };
+  const usage = useQuery({
+    queryKey: ["usage", range.from, range.to],
+    queryFn: () =>
+      api<UsageInfo>(
+        `/usage?from=${encodeURIComponent(range.from)}&to=${encodeURIComponent(range.to)}`,
+      ),
+  });
   return (
     <div className="mx-auto max-w-4xl p-6">
-      <h1 className="mb-4 text-xl font-semibold">Usage (last 30 days)</h1>
+      <div className="mb-4 flex items-center justify-between">
+        <h1 className="text-xl font-semibold">Usage</h1>
+        <select
+          aria-label="Period"
+          value={period}
+          onChange={(e) => setPeriod(e.target.value as typeof period)}
+          className="h-9 rounded-md border border-[var(--line)] bg-[var(--bg)] px-2 text-sm"
+        >
+          <option value="this">This month</option>
+          <option value="last">Last month</option>
+          <option value="30d">Last 30 days</option>
+        </select>
+      </div>
       {usage.isLoading && <Spinner />}
       {usage.error && <ErrorState title="Not available" message={(usage.error as Error).message} />}
       {usage.data && (
@@ -425,24 +504,6 @@ export function UsageView() {
           ))}
         </div>
       )}
-    </div>
-  );
-}
-
-export function SettingsView({ app }: { app: AppInfo }) {
-  return (
-    <div className="mx-auto max-w-2xl p-6">
-      <h1 className="mb-4 text-xl font-semibold">Settings</h1>
-      <Card title="Organisation">
-        <dl className="grid grid-cols-[160px_1fr] gap-y-2 text-sm">
-          <dt className="text-[var(--muted)]">Organisation</dt>
-          <dd>{app.org.name ?? app.org.id}</dd>
-          <dt className="text-[var(--muted)]">Your role</dt>
-          <dd>{app.user.role}</dd>
-          <dt className="text-[var(--muted)]">Product version</dt>
-          <dd>{app.pack.version}</dd>
-        </dl>
-      </Card>
     </div>
   );
 }

@@ -68,6 +68,8 @@ export interface OrgSettings {
   timezone: string;
   dateOrder: "dmy" | "mdy" | "ymd" | null;
   gatewayLogPayloads: boolean;
+  /** Per-period limits set by the operator (Phase 8 takes them from the org's plan). */
+  quotas?: { runsPerPeriod?: number | null; pagesPerPeriod?: number | null } | null;
 }
 
 const D1_MAX_PARAMS = 100;
@@ -153,6 +155,7 @@ export function createOrgData(storage: Storage, orgId: string) {
           timezone: row.timezone,
           dateOrder: (row.dateOrder ?? null) as OrgSettings["dateOrder"],
           gatewayLogPayloads: row.gatewayLogPayloads,
+          quotas: (row.quotas ?? null) as OrgSettings["quotas"],
         };
       },
       async upsert(settings: OrgSettings): Promise<void> {
@@ -597,6 +600,44 @@ export function createOrgData(storage: Storage, orgId: string) {
           outputTokens: r?.outputTokens ?? 0,
           costMicroUsd: r?.costMicroUsd ?? 0,
         };
+      },
+    },
+
+    uiOverrides: {
+      async get(): Promise<unknown | null> {
+        const [row] = await db
+          .select()
+          .from(t.uiOverrides)
+          .where(eq(t.uiOverrides.orgId, orgId))
+          .limit(1);
+        return row?.overrides ?? null;
+      },
+      async put(overrides: unknown, userId: string): Promise<void> {
+        const values = { orgId, overrides, updatedBy: userId, updatedAt: now() };
+        await db
+          .insert(t.uiOverrides)
+          .values(values)
+          .onConflictDoUpdate({ target: t.uiOverrides.orgId, set: values });
+      },
+    },
+
+    limits: {
+      /** Fixed-window counter. Returns false when this hit exceeds `max` in the window. */
+      async hit(name: string, windowSeconds: number, max: number): Promise<boolean> {
+        const key = `${orgId}:${name}`;
+        const windowStart = Math.floor(Date.now() / 1000 / windowSeconds) * windowSeconds;
+        const [row] = await db
+          .insert(t.rateLimits)
+          .values({ key, windowStart, count: 1 })
+          .onConflictDoUpdate({
+            target: t.rateLimits.key,
+            set: {
+              count: sql`case when ${t.rateLimits.windowStart} = ${windowStart} then ${t.rateLimits.count} + 1 else 1 end`,
+              windowStart,
+            },
+          })
+          .returning({ count: t.rateLimits.count });
+        return (row?.count ?? 1) <= max;
       },
     },
 

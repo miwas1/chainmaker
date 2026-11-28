@@ -16,6 +16,13 @@ export interface KitEnv extends LlmEnv {
   DEV_AUTH?: string;
   /** Default currency for the seeded development org. */
   DEV_CURRENCY?: string;
+  /** Session signing secret (Better Auth). */
+  AUTH_SECRET?: string;
+  /** "off" disables auth rate limits (tests only). */
+  AUTH_RATE_LIMIT?: string;
+  /** Outbound mail from the product's domain (Cloudflare Email Service). */
+  EMAIL?: SendEmail;
+  MAIL_FROM?: string;
 }
 
 export interface RunParams {

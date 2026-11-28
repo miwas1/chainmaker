@@ -10,6 +10,11 @@ export default defineConfig({
       main: "./test/worker/entry.ts",
       miniflare: {
         bindings: {
+          AUTH_SECRET: "test-secret-0123456789abcdef0123456789abcdef",
+          AUTH_RATE_LIMIT: "off",
+          // The upload-to-export tests use the localhost development sign-in.
+          DEV_AUTH: "true",
+          APP_URL: "https://app.test",
           TEST_MIGRATIONS: await readD1Migrations(
             path.join(import.meta.dirname, "../../packages/server/migrations"),
           ),

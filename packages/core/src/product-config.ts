@@ -53,6 +53,14 @@ export const ProductConfigSchema = z
       .default({ fromLocalPart: "no-reply", intakeSubdomain: "in" }),
     /** `open`: anyone can create an org and start a trial. `invite`: the operator creates orgs. */
     signup: z.enum(["open", "invite"]),
+    /** Public home page copy (section 10.6). */
+    marketing: z
+      .object({
+        pitch: z.string().min(1).max(200),
+        benefits: z.array(z.string().min(1).max(160)).min(3).max(5),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 

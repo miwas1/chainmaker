@@ -1,13 +1,18 @@
-import { createProductWorker } from "@kit/server";
+import { createProductWorker, memoryMailer } from "@kit/server";
 import pack from "../../pack";
 import config from "../../product.config";
 
-// Test entry: same product Worker, with the recorded model responses bundled in.
+// Test entry: the same product Worker, with recorded model responses and an in-memory mailbox.
+export const mailbox = memoryMailer();
 const recordings = import.meta.glob("../../fixtures/llm-cache/*.json", {
   eager: true,
   import: "default",
 });
-const product = createProductWorker(pack, { config, recordings: recordings as never });
+const product = createProductWorker(pack, {
+  config,
+  recordings: recordings as never,
+  mailer: () => mailbox,
+});
 
 export default { fetch: product.fetch };
 export const RunWorkflow = product.Workflow;

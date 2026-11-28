@@ -85,6 +85,7 @@ export {
   type Verified,
 } from "./sources";
 export {
+  applyUiOverrides,
   defineUi,
   describeFields,
   type FieldFormat,
@@ -100,4 +101,6 @@ export {
   type UiManifest,
   type UiManifestInput,
   UiManifestSchema,
+  type UiOverrides,
+  UiOverridesSchema,
 } from "./ui";

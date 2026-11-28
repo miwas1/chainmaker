@@ -7,6 +7,7 @@ import { createRunWorkflow } from "./workflow";
 export interface ProductWorkerOptions extends LlmOptions {
   config: ProductConfig;
   resolveIdentity?: ResolveIdentity;
+  mailer?: ApiOptions["mailer"];
   maxUploadBytes?: ApiOptions["maxUploadBytes"];
 }
 
@@ -22,9 +23,9 @@ export interface ProductWorkerOptions extends LlmOptions {
  */
 export function createProductWorker(pack: AnyPack, options: ProductWorkerOptions) {
   const api = createApi(pack, {
-    productName: options.config.name,
-    productSlug: options.config.slug,
+    config: options.config,
     resolveIdentity: options.resolveIdentity,
+    mailer: options.mailer,
     maxUploadBytes: options.maxUploadBytes,
   });
   const Workflow = createRunWorkflow(pack, {

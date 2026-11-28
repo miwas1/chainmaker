@@ -24,7 +24,6 @@
   ],
   // Local development only. Named environments (staging, production) do not inherit vars.
   "vars": {
-    "DEV_AUTH": "true",
     "DEV_CURRENCY": "NGN",
     "LLM_MODE": "replay",
     "LLM_TRANSPORT": "direct",

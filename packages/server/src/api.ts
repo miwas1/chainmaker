@@ -1,5 +1,6 @@
 import {
   type AnyPack,
+  applyUiOverrides,
   describeFields,
   exportColumns,
   type Flag,
@@ -7,34 +8,34 @@ import {
   hasUnresolvedBlock,
   humanize,
   type Item,
+  manifestProblems,
+  type ProductConfig,
   setPath,
+  UiOverridesSchema,
 } from "@kit/core";
 import { exportableItems, renderExport } from "@kit/exports";
 import { detectDocType, importReference, prepareDocument, sha256Hex } from "@kit/pipeline";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
-import { createOrgData, type OrgData, type RunRecord } from "./data";
+import { type Auth, createAuth } from "./auth/auth";
+import { type Identity, organizationName, type Role, sessionIdentity } from "./auth/identity";
+import { cloudflareMailer, consoleMailer, type Mailer } from "./auth/mailer";
+import { createOrgData, type OrgData, type OrgSettings, type RunRecord } from "./data";
 import type { KitEnv } from "./env";
 import { createLogger } from "./logger";
 
-export type Role = "owner" | "reviewer" | "viewer";
-
-export interface Identity {
-  userId: string;
-  orgId: string;
-  role: Role;
-  email?: string;
-  name?: string;
-}
+export type { Identity, Role };
 
 export type ResolveIdentity = (
   c: Context<{ Bindings: KitEnv }>,
 ) => Promise<Identity | null> | Identity | null;
 
 export interface ApiOptions {
-  productName: string;
-  productSlug: string;
+  config: ProductConfig;
+  /** Replaces session sign-in (tests). By default: session, then the localhost dev identity. */
   resolveIdentity?: ResolveIdentity;
+  /** Outbound mail. Default: Cloudflare Email Service when EMAIL is bound, else the console. */
+  mailer?: (env: KitEnv) => Mailer;
   /** Largest accepted upload per file, in bytes. Default 25 MiB. */
   maxUploadBytes?: number;
 }
@@ -63,7 +64,7 @@ const ROLE_RANK: Record<Role, number> = { viewer: 0, reviewer: 1, owner: 2 };
 
 function jsonError(
   c: Context,
-  status: 400 | 401 | 403 | 404 | 409 | 413 | 422,
+  status: 400 | 401 | 403 | 404 | 409 | 413 | 422 | 429,
   error: string,
   message: string,
 ) {
@@ -95,24 +96,120 @@ function runView(run: RunRecord) {
  * The manifest served to a user: the pack's manifest with nav entries their role may not see
  * removed. Per-org overrides are merged here from Phase 5.
  */
-export function resolveManifest(pack: AnyPack, role: Role) {
-  const manifest = structuredClone(pack.ui);
+export function resolveManifest(
+  pack: AnyPack,
+  role: Role,
+  overrides?: unknown,
+  onInvalid?: (problems: string[]) => void,
+) {
+  let manifest = structuredClone(pack.ui);
+  if (overrides) {
+    const parsed = UiOverridesSchema.safeParse(overrides);
+    const candidate = parsed.success ? applyUiOverrides(manifest, parsed.data) : null;
+    const problems =
+      parsed.success && candidate
+        ? manifestProblems(candidate, {
+            inputs: Object.keys(pack.inputs),
+            reference: Object.keys(pack.reference),
+            kinds: pack.result.kinds,
+            itemSchema: pack.result.itemSchema,
+            summarySchema: pack.result.summarySchema,
+          })
+        : parsed.success
+          ? []
+          : parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`);
+    if (candidate && problems.length === 0) manifest = candidate;
+    else onInvalid?.(problems);
+  }
   manifest.nav = manifest.nav.filter((n) => !n.roles || n.roles.includes(role));
   return manifest;
 }
 
+/** Start and end of the current quota period (calendar month, UTC). */
+export function currentPeriod(now = new Date()): { from: string; to: string } {
+  const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const to = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1) - 1);
+  return { from: from.toISOString(), to: to.toISOString() };
+}
+
+const SettingsPatch = z
+  .object({
+    currency: z
+      .string()
+      .regex(/^[A-Z]{3}$/)
+      .optional(),
+    locale: z.string().min(2).max(20).optional(),
+    timezone: z
+      .string()
+      .refine((tz) => {
+        try {
+          new Intl.DateTimeFormat("en", { timeZone: tz });
+          return true;
+        } catch {
+          return false;
+        }
+      }, "unknown time zone")
+      .optional(),
+    dateOrder: z.enum(["dmy", "mdy", "ymd"]).nullable().optional(),
+    gatewayLogPayloads: z.boolean().optional(),
+  })
+  .strict();
+
 /** Builds the `/api` routes for a pack. All routes are org-scoped and validated. */
 export function createApi(pack: AnyPack, options: ApiOptions) {
-  const resolve = options.resolveIdentity ?? devIdentity;
+  const productName = options.config.name;
+  const productSlug = options.config.slug;
+  const mailerFor =
+    options.mailer ??
+    ((env: KitEnv) =>
+      env.EMAIL && env.MAIL_FROM
+        ? cloudflareMailer(env.EMAIL, env.MAIL_FROM, productName)
+        : consoleMailer());
+  const authCache = new WeakMap<object, Auth>();
+  const authFor = (env: KitEnv): Auth => {
+    let auth = authCache.get(env.DB);
+    if (!auth) {
+      auth = createAuth(env, { config: options.config, mailer: mailerFor(env) });
+      authCache.set(env.DB, auth);
+    }
+    return auth;
+  };
   const maxUpload = options.maxUploadBytes ?? 25 * 1024 * 1024;
-  const log = createLogger({ product: options.productSlug });
+  const log = createLogger({ product: productSlug });
   const app = new Hono<AppEnv>();
 
-  app.get("/health", (c) => c.json({ ok: true as const, product: options.productSlug }));
+  app.get("/health", (c) => c.json({ ok: true as const, product: productSlug }));
+
+  // Better Auth: sign-up, sign-in, sessions, organisations, members and invitations.
+  app.on(["GET", "POST"], "/auth/*", (c) => authFor(c.env).handler(c.req.raw));
+
+  // Public product information for the home, sign-up and sign-in pages.
+  app.get("/public", (c) =>
+    c.json({
+      product: { slug: productSlug, name: productName },
+      branding: pack.ui.branding,
+      signup: options.config.signup,
+      marketing: options.config.marketing ?? null,
+    }),
+  );
 
   // Everything below needs a signed-in member of an org.
   app.use("*", async (c, next) => {
-    const identity = await resolve(c as unknown as Context<{ Bindings: KitEnv }>);
+    let identity: Identity | null = null;
+    if (options.resolveIdentity) {
+      identity = await options.resolveIdentity(c as unknown as Context<{ Bindings: KitEnv }>);
+    } else {
+      const session = await sessionIdentity(authFor(c.env), c.env, c);
+      if (session.kind === "member") identity = session.identity;
+      else if (session.kind === "no_org")
+        return jsonError(
+          c,
+          403,
+          "no_organization",
+          "Your account is not a member of an organisation yet.",
+        );
+      else identity = await devIdentity(c as unknown as Context<{ Bindings: KitEnv }>);
+    }
     if (!identity) return jsonError(c, 401, "unauthenticated", "Sign in to continue.");
     c.set("identity", identity);
     const data = createOrgData(c.env, identity.orgId);
@@ -132,11 +229,40 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
   const requireRole = (c: Context<AppEnv>, role: Role) =>
     ROLE_RANK[c.get("identity").role] >= ROLE_RANK[role];
 
-  app.get("/app", (c) => {
+  async function quotaStatus(data: OrgData, settings: OrgSettings | null) {
+    const period = currentPeriod();
+    const used = await data.runs.countSince(period.from, period.to);
+    const runsLimit = settings?.quotas?.runsPerPeriod ?? null;
+    const pagesLimit = settings?.quotas?.pagesPerPeriod ?? null;
+    const near = (u: number, l: number | null) => l !== null && l > 0 && u / l >= 0.8;
+    const over = (u: number, l: number | null) => l !== null && u >= l;
+    return {
+      periodStart: period.from,
+      periodEnd: period.to,
+      runsUsed: used.runs,
+      runsLimit,
+      pagesUsed: used.pages,
+      pagesLimit,
+      nearLimit: near(used.runs, runsLimit) || near(used.pages, pagesLimit),
+      overLimit: over(used.runs, runsLimit) || over(used.pages, pagesLimit),
+    };
+  }
+
+  app.get("/app", async (c) => {
     const identity = c.get("identity");
+    const data = c.get("data");
+    const [overrides, settings, orgName] = await Promise.all([
+      data.uiOverrides.get(),
+      data.settings.get(),
+      organizationName(c.env, identity.orgId),
+    ]);
     return c.json({
-      product: { slug: options.productSlug, name: options.productName },
-      manifest: resolveManifest(pack, identity.role),
+      product: { slug: productSlug, name: productName },
+      manifest: resolveManifest(pack, identity.role, overrides, (problems) =>
+        log.warn("ui_overrides.invalid", { orgId: identity.orgId, problems: problems.length }),
+      ),
+      quota: await quotaStatus(data, settings),
+      settings,
       fields: {
         item: describeFields(pack.result.itemSchema, pack.ui.fields),
         summary: describeFields(pack.result.summarySchema, pack.ui.fields),
@@ -167,8 +293,84 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
         name: identity.name,
         role: identity.role,
       },
-      org: { id: identity.orgId },
+      org: { id: identity.orgId, name: orgName },
     });
+  });
+
+  // ---------- settings, overrides, audit ----------
+
+  app.get("/settings", async (c) => c.json({ settings: await c.get("data").settings.get() }));
+
+  app.patch("/settings", async (c) => {
+    if (!requireRole(c, "owner"))
+      return jsonError(c, 403, "forbidden", "Only owners can change settings.");
+    const parsed = SettingsPatch.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) {
+      return jsonError(
+        c,
+        400,
+        "invalid",
+        parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "),
+      );
+    }
+    const data = c.get("data");
+    const current = await data.settings.get();
+    if (!current) return jsonError(c, 404, "not_found", "Settings not found.");
+    const next = { ...current, ...parsed.data };
+    await data.settings.upsert(next);
+    await data.audit.write({
+      userId: c.get("identity").userId,
+      action: "settings.updated",
+      targetType: "org_settings",
+      targetId: c.get("identity").orgId,
+      detail: { fields: Object.keys(parsed.data) },
+    });
+    return c.json({ settings: next });
+  });
+
+  app.get("/ui-overrides", async (c) => {
+    if (!requireRole(c, "owner"))
+      return jsonError(c, 403, "forbidden", "Only owners can change the interface.");
+    return c.json({ overrides: (await c.get("data").uiOverrides.get()) ?? {} });
+  });
+
+  app.put("/ui-overrides", async (c) => {
+    if (!requireRole(c, "owner"))
+      return jsonError(c, 403, "forbidden", "Only owners can change the interface.");
+    const parsed = UiOverridesSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) {
+      return jsonError(
+        c,
+        422,
+        "invalid",
+        parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "),
+      );
+    }
+    const problems = manifestProblems(applyUiOverrides(pack.ui, parsed.data), {
+      inputs: Object.keys(pack.inputs),
+      reference: Object.keys(pack.reference),
+      kinds: pack.result.kinds,
+      itemSchema: pack.result.itemSchema,
+      summarySchema: pack.result.summarySchema,
+    });
+    if (problems.length) return jsonError(c, 422, "invalid", problems.join("; "));
+    await c.get("data").uiOverrides.put(parsed.data, c.get("identity").userId);
+    await c.get("data").audit.write({
+      userId: c.get("identity").userId,
+      action: "ui_overrides.updated",
+      targetType: "ui_overrides",
+      targetId: c.get("identity").orgId,
+    });
+    return c.json({ overrides: parsed.data });
+  });
+
+  app.get("/audit", async (c) => {
+    if (!requireRole(c, "owner"))
+      return jsonError(c, 403, "forbidden", "Only owners can see the audit log.");
+    const entries = await c
+      .get("data")
+      .audit.list(Math.min(Number(c.req.query("limit") ?? 100), 500));
+    return c.json({ entries: entries.map(({ orgId: _o, ...e }) => e) });
   });
 
   // ---------- reference data ----------
@@ -221,6 +423,14 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
     const set = c.req.param("set");
     const def = pack.reference[set];
     if (!def) return jsonError(c, 404, "not_found", "Unknown reference set.");
+    if (!(await c.get("data").limits.hit("upload", 60, 30))) {
+      return jsonError(
+        c,
+        429,
+        "rate_limited",
+        "Too many uploads in a minute. Wait a moment and try again.",
+      );
+    }
     const body = await c.req.parseBody();
     const file = body.file;
     if (!(file instanceof File))
@@ -269,6 +479,23 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
       return jsonError(c, 403, "forbidden", "Your role cannot start runs.");
     const data = c.get("data");
     const identity = c.get("identity");
+    if (!(await data.limits.hit("upload", 60, 30))) {
+      return jsonError(
+        c,
+        429,
+        "rate_limited",
+        "Too many uploads in a minute. Wait a moment and try again.",
+      );
+    }
+    const quota = await quotaStatus(data, await data.settings.get());
+    if (quota.overLimit) {
+      return jsonError(
+        c,
+        429,
+        "quota_exceeded",
+        "This period's run or page allowance is used up. It resets at the start of next month.",
+      );
+    }
     const body = await c.req.parseBody({ all: true });
     const files: { kind: string; file: File }[] = [];
     for (const [field, value] of Object.entries(body)) {
@@ -400,12 +627,12 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
   async function reviewableRun(c: Context<AppEnv>) {
     const run = await c.get("data").runs.get(c.req.param("id") ?? "");
     if (!run) return { error: jsonError(c, 404, "not_found", "Run not found.") };
+    if (!requireRole(c, "reviewer"))
+      return { error: jsonError(c, 403, "forbidden", "Your role cannot review runs.") };
     if (!REVIEWABLE.has(run.status))
       return {
         error: jsonError(c, 409, "not_reviewable", `The run is ${run.status.replace(/_/g, " ")}.`),
       };
-    if (!requireRole(c, "reviewer"))
-      return { error: jsonError(c, 403, "forbidden", "Your role cannot review runs.") };
     return { run };
   }
 
@@ -628,7 +855,7 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
     if (!def) return jsonError(c, 404, "not_found", "This product has no exports.");
     const items = await data.items.listByRun(run.id);
     const rendered = renderExport(def, items, exportColumns(pack, def));
-    const filename = `${options.productSlug}-${run.id.slice(0, 8)}-${def.id}.${rendered.extension}`;
+    const filename = `${productSlug}-${run.id.slice(0, 8)}-${def.id}.${rendered.extension}`;
     const r2Key = await data.files.put(
       `runs/${run.id}/exports/${crypto.randomUUID()}.${rendered.extension}`,
       rendered.bytes,

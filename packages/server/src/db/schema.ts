@@ -220,3 +220,18 @@ export const orgSettings = sqliteTable("org_settings", {
   gatewayLogPayloads: integer("gateway_log_payloads", { mode: "boolean" }).notNull().default(false),
   updatedAt: text("updated_at").notNull(),
 });
+
+/** Per-org adjustments to the UI manifest (section 10.4). Validated when served. */
+export const uiOverrides = sqliteTable("ui_overrides", {
+  orgId: text("org_id").primaryKey(),
+  overrides: json("overrides").notNull(),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: text("updated_at").notNull(),
+});
+
+/** Fixed-window counters for rate limits on upload routes (auth routes use Better Auth's). */
+export const rateLimits = sqliteTable("rate_limits", {
+  key: text("key").primaryKey(),
+  windowStart: integer("window_start").notNull(),
+  count: integer("count").notNull(),
+});

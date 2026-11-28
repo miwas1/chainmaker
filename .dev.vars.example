@@ -18,8 +18,10 @@ GATEWAY_LOG_PAYLOADS=false
 
 # --- App (Phase 2 onwards) ---
 APP_URL=http://localhost:5173
-# Phase 5
+# Session signing secret (any long random string; required off localhost)
 AUTH_SECRET=
+# Optional, local only: "true" signs every localhost request in as a seeded development org
+DEV_AUTH=false
 # Phase 5, for example no-reply@<domain>
 MAIL_FROM=
 

@@ -1,6 +1,7 @@
 export {
   type ApiOptions,
   createApi,
+  currentPeriod,
   DEV_IDENTITY,
   devIdentity,
   type Identity,
@@ -8,6 +9,16 @@ export {
   type Role,
   resolveManifest,
 } from "./api";
+export { type Auth, type AuthOptions, createAuth } from "./auth/auth";
+export { type SessionResult, sessionIdentity, strongestRole } from "./auth/identity";
+export {
+  cloudflareMailer,
+  consoleMailer,
+  type Mailer,
+  type MailMessage,
+  memoryMailer,
+} from "./auth/mailer";
+export { ac, roles } from "./auth/permissions";
 export {
   createOrgData,
   type DocumentRecord,

@@ -21,6 +21,22 @@ export interface AppInfo {
   };
   user: { id: string; email?: string; name?: string; role: Role };
   org: { id: string; name?: string };
+  quota?: {
+    periodStart: string;
+    periodEnd: string;
+    runsUsed: number;
+    runsLimit: number | null;
+    pagesUsed: number;
+    pagesLimit: number | null;
+    nearLimit: boolean;
+    overLimit: boolean;
+  };
+  settings?: {
+    currency: string;
+    locale: string;
+    timezone: string;
+    dateOrder: string | null;
+  } | null;
 }
 
 export type RunStatus =

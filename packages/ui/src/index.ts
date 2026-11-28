@@ -26,6 +26,15 @@ export {
   useReview,
 } from "./panels";
 export { findQuoteItems } from "./pdf";
+export {
+  HomePage,
+  type PublicInfo,
+  PublicShell,
+  SignInPage,
+  SignUpPage,
+  usePublicInfo,
+} from "./public";
 export { ReviewView, SHORTCUTS } from "./review";
+export { SettingsView } from "./settings";
 export { SourceChip, SourceViewer, sourceLabel } from "./source";
 export type * from "./types";

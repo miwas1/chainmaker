@@ -324,3 +324,68 @@ export function primaryTableColumns(ui: UiManifest): TableColumn[] {
   for (const panel of ui.views.review.panels) if (panel.type === "table") return panel.columns;
   return [];
 }
+
+// ---------- per-org overrides (section 10.4) ----------
+
+const ColumnTweaks = z
+  .object({
+    hideColumns: z.array(z.string()).optional(),
+    columnOrder: z.array(z.string()).optional(),
+  })
+  .strict();
+
+export const UiOverridesSchema = z
+  .object({
+    branding: UiManifestSchema.shape.branding.partial().optional(),
+    /** Relabel fields by path. */
+    fields: z
+      .record(z.string(), z.object({ label: z.string().min(1).max(60) }).strict())
+      .optional(),
+    /** Review table: hide or reorder columns, change grouping (null turns grouping off). */
+    review: ColumnTweaks.extend({ groupBy: z.string().nullable().optional() }).strict().optional(),
+    /** Runs queue: hide or reorder columns. */
+    runs: ColumnTweaks.optional(),
+  })
+  .strict();
+
+export type UiOverrides = z.infer<typeof UiOverridesSchema>;
+
+function reorder<T>(list: T[], key: (t: T) => string, order: string[] | undefined): T[] {
+  if (!order?.length) return list;
+  const rank = new Map(order.map((k, i) => [k, i]));
+  return [...list].sort(
+    (a, b) => (rank.get(key(a)) ?? order.length) - (rank.get(key(b)) ?? order.length),
+  );
+}
+
+/** Applies overrides to a copy of the manifest. Validation happens afterwards. */
+export function applyUiOverrides(manifest: UiManifest, overrides: UiOverrides): UiManifest {
+  const next: UiManifest = JSON.parse(JSON.stringify(manifest));
+  if (overrides.branding) next.branding = { ...next.branding, ...overrides.branding };
+  const labels = overrides.fields ?? {};
+  for (const [path, { label }] of Object.entries(labels))
+    next.fields[path] = { ...next.fields[path], label };
+  next.views.review.panels = next.views.review.panels.map((panel) => {
+    if (panel.type !== "table") return panel;
+    const hidden = new Set(overrides.review?.hideColumns ?? []);
+    const columns = reorder(
+      panel.columns
+        .filter((c) => !hidden.has(c.path))
+        .map((c) => (labels[c.path] ? { ...c, label: labels[c.path]?.label } : c)),
+      (c) => c.path,
+      overrides.review?.columnOrder,
+    );
+    const groupBy =
+      overrides.review?.groupBy === null ? undefined : (overrides.review?.groupBy ?? panel.groupBy);
+    return { ...panel, columns, groupBy };
+  });
+  if (overrides.runs) {
+    const hidden = new Set(overrides.runs.hideColumns ?? []);
+    next.views.runs.columns = reorder(
+      next.views.runs.columns.filter((c) => !hidden.has(c)),
+      (c) => c,
+      overrides.runs.columnOrder,
+    );
+  }
+  return next;
+}

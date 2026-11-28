@@ -68,13 +68,24 @@ async function press(page: Page, ...keys: string[]) {
 }
 
 describe("statement reconciler in a browser", () => {
-  it("imports a ledger, uploads a statement, reviews with the keyboard only and exports", async () => {
+  it("signs up, imports a ledger, uploads a statement, reviews with the keyboard only and exports", async () => {
     const page = await browser.newPage({
       viewport: { width: 1440, height: 900 },
       acceptDownloads: true,
     });
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
+
+    // Public home page, then sign up (creates the user and their organisation).
+    await page.goto(base);
+    await page.getByTestId("benefits").waitFor();
+    await page.getByRole("link", { name: "Start free trial" }).first().click();
+    await page.getByLabel("Your name").fill("Ada Reviewer");
+    await page.getByLabel("Work email").fill(`ada-${Date.now()}@example.test`);
+    await page.getByLabel("Password (10+ characters)").fill("a long enough password");
+    await page.getByLabel("Organisation name").fill("Ada Bookkeeping");
+    await page.getByRole("button", { name: "Create account" }).click();
+    await page.getByRole("heading", { name: "Reconciliations" }).waitFor();
 
     // Reference data
     await page.goto(`${base}/reference/ledger`);
