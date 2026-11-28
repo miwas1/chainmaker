@@ -1,6 +1,8 @@
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
-// Unit tests in Node: pack checks and replay cases.
+// Unit tests in Node: pack checks, replay cases, manifest behaviour.
 export default defineConfig({
-  test: { include: ["test/unit/**/*.test.ts"], passWithNoTests: true },
+  plugins: [react()],
+  test: { include: ["test/unit/**/*.test.ts", "test/unit/**/*.test.tsx"] },
 });

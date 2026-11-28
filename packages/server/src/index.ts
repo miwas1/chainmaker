@@ -6,6 +6,7 @@ export {
   type Identity,
   type ResolveIdentity,
   type Role,
+  resolveManifest,
 } from "./api";
 export {
   createOrgData,

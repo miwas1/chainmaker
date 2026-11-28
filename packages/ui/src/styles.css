@@ -1,0 +1,79 @@
+@import "tailwindcss";
+/* Scan the kit's own components; products add their components/ folder with another @source. */
+@source "./";
+
+:root {
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --fg: #1d2433;
+  --muted: #5b6475;
+  --line: #dde1e8;
+  --hover: #f0f2f5;
+  --accent: #0f766e;
+  --accent-soft: #0f766e1f;
+  --good: #0f7a4a;
+  --good-soft: #0f7a4a1a;
+  --warn: #9a5800;
+  --warn-soft: #f0a43a24;
+  --bad: #b42318;
+  --bad-soft: #b423181a;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11141a;
+    --panel: #181c24;
+    --fg: #e6e9ef;
+    --muted: #9aa3b2;
+    --line: #2b3140;
+    --hover: #222835;
+    --good: #43c08a;
+    --good-soft: #43c08a1f;
+    --warn: #f0a43a;
+    --warn-soft: #f0a43a1f;
+    --bad: #ff6b5e;
+    --bad-soft: #ff6b5e1f;
+    color-scheme: dark;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+}
+
+/* PDF.js text layer: transparent text over the canvas, highlighted where a quote matches. */
+.kit-pdf-page .textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  line-height: 1;
+  opacity: 1;
+  transform-origin: 0 0;
+}
+.kit-pdf-page .textLayer span,
+.kit-pdf-page .textLayer br {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+.kit-pdf-page .textLayer .kit-highlight {
+  background: rgb(255 214 0 / 0.45);
+  outline: 2px solid rgb(230 160 0 / 0.9);
+  border-radius: 2px;
+}
+.kit-highlight-row > td,
+.kit-highlight-row > th {
+  background: rgb(255 214 0 / 0.3);
+}
+.kit-highlight-text {
+  background: rgb(255 214 0 / 0.45);
+  color: inherit;
+  border-radius: 2px;
+}

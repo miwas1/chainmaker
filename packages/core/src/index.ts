@@ -39,6 +39,7 @@ export {
   type ExportDefinition,
   type ExtractedDocument,
   type ExtractedOf,
+  exportColumns,
   type InputDefinition,
   type PackDefinition,
   type ReferenceAccessor,
@@ -83,3 +84,20 @@ export {
   sourcedRegistry,
   type Verified,
 } from "./sources";
+export {
+  defineUi,
+  describeFields,
+  type FieldFormat,
+  type FieldMeta,
+  formatOf,
+  humanize,
+  type ManifestContext,
+  manifestProblems,
+  type Panel,
+  PanelSchema,
+  primaryTableColumns,
+  type TableColumn,
+  type UiManifest,
+  type UiManifestInput,
+  UiManifestSchema,
+} from "./ui";

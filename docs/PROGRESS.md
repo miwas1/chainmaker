@@ -8,12 +8,46 @@ Updated at the end of every phase. Phases are defined in `docs/BUILD_SPEC.md`, s
 | 1 | Model layer (`@kit/llm`) | Done (2026-11-28), live smoke test waiting for keys |
 | 2 | Walking skeleton with product 1 (statement reconciler) | Done (2026-11-28) |
 | 3 | Replay tests | Done (2026-11-28), live run waiting for keys |
-| 4 | Dynamic UI | Not started |
+| 4 | Dynamic UI | Done (2026-11-28) |
 | 5 | Accounts, isolation, metering | Not started |
 | 6 | Product 2 (quote comparison), then consolidate | Not started |
 | 7 | Email intake and product 3 (email-to-order desk) | Not started |
 | 8 | Payments | Not started |
 | 9 | Ready to deploy | Not started |
+
+## Phase 4: Dynamic UI (done)
+
+What exists:
+
+- `@kit/core`: `defineUi()` manifest (branding, nav with roles, intake/runs/review/reference
+  views, six panel types, field hints), `describeFields()` (widget formats from schemas) and
+  path validation inside `definePack()`. Exports can derive their columns from the review
+  table.
+- `@kit/server`: `GET /api/app` serves the resolved manifest (nav filtered by role), field
+  metadata and kind labels; `GET /api/reference-rows/:id` for reference source chips.
+- `@kit/ui`: `mountProductApp({ components })` with views (runs queue, intake, review,
+  reference browser with search/import/version history, usage, settings), panels (summary,
+  form, table with grouping, compare grid with best-value highlight, flags, custom), field
+  widgets for text, number, money, quantity, date, enum, boolean and long text (display and
+  edit), source chips styled by verification status, and a source viewer for PDFs (page
+  navigation, zoom, quote highlight in the text layer), spreadsheets (row highlight), images,
+  email text (passage highlight) and reference rows. Keyboard-first review with a help
+  overlay, optimistic edits, flagged items first, loading/empty/processing/failed/permission
+  states, active review time, branding through CSS variables.
+- `products/statement-reconciler`: `ui.ts` manifest and a custom `ledger-drilldown` panel;
+  the plain Phase 2 page is gone.
+
+Verified:
+
+- 27 component tests cover every panel type and field widget, source chip states, PDF quote
+  mapping and the spreadsheet viewer's row highlight.
+- Product test: adding a field to the item schema plus one manifest line shows it in the
+  review table and the CSV export; a manifest naming a missing field fails `definePack` with
+  the path in the message.
+- Browser test (Playwright against `vite dev`): import ledger → upload statement → the PDF
+  opens with the quote highlighted → keyboard-only review (help, move, edit, approve, approve
+  run, export) → CSV contains the edit. Spreadsheet sources were checked by hand in the
+  browser (row highlighted).
 
 ## Phase 3: Replay tests (done, live run pending keys)
 

@@ -1,8 +1,11 @@
 import {
   type AnyPack,
+  describeFields,
+  exportColumns,
   type Flag,
   getPath,
   hasUnresolvedBlock,
+  humanize,
   type Item,
   setPath,
 } from "@kit/core";
@@ -88,6 +91,16 @@ function runView(run: RunRecord) {
   return rest;
 }
 
+/**
+ * The manifest served to a user: the pack's manifest with nav entries their role may not see
+ * removed. Per-org overrides are merged here from Phase 5.
+ */
+export function resolveManifest(pack: AnyPack, role: Role) {
+  const manifest = structuredClone(pack.ui);
+  manifest.nav = manifest.nav.filter((n) => !n.roles || n.roles.includes(role));
+  return manifest;
+}
+
 /** Builds the `/api` routes for a pack. All routes are org-scoped and validated. */
 export function createApi(pack: AnyPack, options: ApiOptions) {
   const resolve = options.resolveIdentity ?? devIdentity;
@@ -123,6 +136,14 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
     const identity = c.get("identity");
     return c.json({
       product: { slug: options.productSlug, name: options.productName },
+      manifest: resolveManifest(pack, identity.role),
+      fields: {
+        item: describeFields(pack.result.itemSchema, pack.ui.fields),
+        summary: describeFields(pack.result.summarySchema, pack.ui.fields),
+      },
+      kinds: Object.fromEntries(
+        pack.result.kinds.map((k) => [k, pack.ui.fields[`kind:${k}`]?.label ?? humanize(k)]),
+      ),
       pack: {
         id: pack.id,
         version: pack.version,
@@ -135,10 +156,9 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
         reference: Object.fromEntries(
           Object.entries(pack.reference).map(([k, v]) => [
             k,
-            { label: v.label, importFrom: v.importFrom },
+            { label: v.label, importFrom: v.importFrom, columns: Object.keys(v.columns) },
           ]),
         ),
-        kinds: pack.result.kinds,
         exports: pack.exports.map((e) => ({ id: e.id, label: e.label, format: e.format })),
       },
       user: {
@@ -180,6 +200,18 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
       versions: versions.map(({ orgId: _o, sourceKey: _k, ...v }) => v),
       active: active ? { id: active.id, version: active.version, rowCount: active.rowCount } : null,
       rows,
+    });
+  });
+
+  app.get("/reference-rows/:rowId", async (c) => {
+    const row = await c.get("data").reference.row(c.req.param("rowId"));
+    if (!row) return jsonError(c, 404, "not_found", "Row not found.");
+    return c.json({
+      id: row.id,
+      setId: row.setId,
+      rowNumber: row.rowNumber,
+      key: row.key,
+      data: row.data,
     });
   });
 
@@ -595,7 +627,7 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
       pack.exports[0];
     if (!def) return jsonError(c, 404, "not_found", "This product has no exports.");
     const items = await data.items.listByRun(run.id);
-    const rendered = renderExport(def, items);
+    const rendered = renderExport(def, items, exportColumns(pack, def));
     const filename = `${options.productSlug}-${run.id.slice(0, 8)}-${def.id}.${rendered.extension}`;
     const r2Key = await data.files.put(
       `runs/${run.id}/exports/${crypto.randomUUID()}.${rendered.extension}`,

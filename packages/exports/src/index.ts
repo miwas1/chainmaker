@@ -50,11 +50,15 @@ export function exportableItems(def: ExportDefinition, items: Item[]): Item[] {
 }
 
 /** RFC 4180 CSV with a UTF-8 BOM (so Excel opens it correctly) and CRLF line endings. */
-export function renderCsv(def: ExportDefinition, items: Item[]): RenderedExport {
+export function renderCsv(
+  def: ExportDefinition,
+  items: Item[],
+  columns: ExportColumn[] = def.columns ?? [],
+): RenderedExport {
   const rows = [
-    def.columns.map((c) => csvEscape(c.header)).join(","),
+    columns.map((c) => csvEscape(c.header)).join(","),
     ...exportableItems(def, items).map((item) =>
-      def.columns.map((c) => csvEscape(safeCell(cellValue(item, c)))).join(","),
+      columns.map((c) => csvEscape(safeCell(cellValue(item, c)))).join(","),
     ),
   ];
   const text = `﻿${rows.join("\r\n")}\r\n`;
@@ -69,7 +73,11 @@ export function renderCsv(def: ExportDefinition, items: Item[]): RenderedExport 
  * Renders an export. CSV now; XLSX arrives with product 2 (Phase 6).
  * @provisional
  */
-export function renderExport(def: ExportDefinition, items: Item[]): RenderedExport {
-  if (def.format === "csv") return renderCsv(def, items);
+export function renderExport(
+  def: ExportDefinition,
+  items: Item[],
+  columns: ExportColumn[] = def.columns ?? [],
+): RenderedExport {
+  if (def.format === "csv") return renderCsv(def, items, columns);
   throw new Error(`Export format "${def.format}" is not supported yet`);
 }

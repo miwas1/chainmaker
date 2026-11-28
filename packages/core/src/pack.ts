@@ -3,6 +3,7 @@ import type { DateOrder } from "./dates";
 import type { Flag, ItemDraft } from "./items";
 import { schemaHasPath } from "./schema-path";
 import type { SourceRef, Verified } from "./sources";
+import { humanize, manifestProblems, primaryTableColumns, type UiManifest } from "./ui";
 
 /** Document types the kit can prepare. */
 export type DocType = "pdf" | "image" | "xlsx" | "csv" | "text";
@@ -120,7 +121,11 @@ export interface ExportDefinition {
   format: "csv" | "xlsx";
   /** Items with these statuses are exported. Default: approved and edited. */
   statuses?: ("approved" | "edited" | "proposed" | "rejected")[];
-  columns: ExportColumn[];
+  /**
+   * Columns in order. When omitted, they follow the review table in the UI manifest (plus
+   * review status and flags), so a field added to the manifest also appears in the export.
+   */
+  columns?: ExportColumn[];
 }
 
 export interface PackDefinition<
@@ -141,7 +146,29 @@ export interface PackDefinition<
     summarySchema: z.ZodType<S>;
     summarize(ctx: CheckContext<I, R>, items: ItemDraft<D>[]): SummaryResult<S>;
   };
+  ui: UiManifest;
   exports: ExportDefinition[];
+}
+
+/** Export columns: declared ones, or the review table's columns plus status and flags. */
+export function exportColumns(pack: AnyPack, def: ExportDefinition): ExportColumn[] {
+  if (def.columns) return def.columns;
+  const fields = pack.ui.fields;
+  const fromTable = primaryTableColumns(pack.ui).map((c) => ({
+    path: c.path === "kind" || c.path === "status" ? c.path : `data.${c.path}`,
+    header: c.label ?? fields[c.path]?.label ?? (c.path === "kind" ? "Finding" : humanize(c.path)),
+    format:
+      c.format === "money" || c.format === "date" || c.format === "number" ? c.format : undefined,
+  }));
+  const kind = fromTable.some((c) => c.path === "kind")
+    ? []
+    : [{ path: "kind", header: "Finding" }];
+  return [
+    ...kind,
+    ...fromTable,
+    { path: "status", header: "Review status" },
+    { path: "flags", header: "Flags", format: "flags" as const },
+  ];
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: kit code handles every pack generically.
@@ -172,8 +199,17 @@ export function definePack<I extends InputsMap, R extends ReferenceMap, D, S>(
     if (Object.keys(ref.columns).length === 0)
       problems.push(`reference "${name}" needs column aliases`);
   }
+  problems.push(
+    ...manifestProblems(pack.ui, {
+      inputs: Object.keys(pack.inputs),
+      reference: Object.keys(pack.reference),
+      kinds: pack.result.kinds,
+      itemSchema: pack.result.itemSchema,
+      summarySchema: pack.result.summarySchema,
+    }),
+  );
   for (const exp of pack.exports) {
-    for (const col of exp.columns) {
+    for (const col of exp.columns ?? []) {
       const [head, ...rest] = col.path.split(".");
       if (head === "kind" || head === "status" || head === "flags" || head === "id") continue;
       if (

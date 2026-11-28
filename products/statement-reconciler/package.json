@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.client.json && tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run && vitest run -c vitest.worker.config.ts",
     "fixtures": "tsx scripts/generate-fixtures.ts",
-    "db:migrate": "wrangler d1 migrations apply statement-reconciler --local"
+    "db:migrate": "wrangler d1 migrations apply statement-reconciler --local",
+    "test:browser": "vitest run -c vitest.browser.config.ts"
   },
   "dependencies": {
     "@kit/core": "workspace:*",
@@ -35,7 +36,11 @@
     "vite": "^8.4.0",
     "vitest": "^5.1.2",
     "wrangler": "^4.169.0",
-    "@kit/evals": "workspace:*"
+    "@kit/evals": "workspace:*",
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "@kit/exports": "workspace:*",
+    "playwright": "1.63.0"
   },
   "exports": {
     "./pack": "./pack.ts",

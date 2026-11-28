@@ -294,3 +294,49 @@ choice, reason.
 - Choice: `pnpm replay --include-private --live` runs private cases with the recorder in
   `live` mode (nothing saved); without `--live` they report an error instead of running.
 - Reason: the rule holds by construction.
+
+## 2026-11-28: UI stack versions and structure
+
+- Context: section 3 names Tailwind, shadcn/ui-style components and TanStack Query, Router
+  and Table.
+- Choice: Tailwind 4.3 through `@tailwindcss/vite`; owned primitives in
+  `packages/ui/src/components`; TanStack Query 5, Router 1 (code-based routes, browser
+  history) and Table 9 (`useTable` with `tableFeatures`; grouping is done in the panel);
+  PDF.js 6 (`pdfjs-dist`, lazy-loaded) with its text layer for quote highlighting.
+- Reason: current stable versions; Table 9's API differs from v8 and was read from its
+  bundled docs.
+
+## 2026-11-28: No Hono RPC client in the browser
+
+- Context: section 3 suggests Hono's typed RPC client for the UI.
+- Choice: a small typed fetch client in `@kit/ui` with structural response types.
+- Reason: the RPC client needs the server's app type, which pulls Workers types and server
+  code into the browser type-check. Revisit if the API surface grows large enough to drift.
+
+## 2026-11-28: Manifest details
+
+- Context: section 10.2 sketches the manifest.
+- Choice: `defineUi()` validates shape; `definePack()` checks every path (summary fields,
+  table/compare/form paths, run columns, inputs, reference sets, field hints) and fails with
+  e.g. `ui.views.review.panels[2].columns[7]: "dueDate" is not a path in the item schema`.
+  Exports may omit `columns`; they then follow the review table (plus finding, status and
+  flags), so one manifest line adds a field to both table and export. Widgets come from the
+  schema (money and quantity are recognised by shape) and an optional `format` hint.
+- Reason: products stay data, and mistakes fail at build time.
+
+## 2026-11-28: Keyboard shortcuts beyond the list
+
+- Context: section 10.3 lists next/previous, approve/edit/reject, next flagged, open source
+  and approve all unflagged.
+- Choice: also `C` (mark the item's flags checked), `Ctrl/⌘+Enter` (approve the run) and `X`
+  (export after approval), so a review can finish without the mouse.
+- Reason: the Phase 4 test requires keyboard review end to end, including approval and export.
+
+## 2026-11-28: Browser test runs against `vite dev`
+
+- Context: one browser test must cover upload to export.
+- Choice: `pnpm --filter statement-reconciler test:browser` migrates a throwaway local D1
+  (`KIT_PERSIST_DIR`), starts `vite dev` and drives it with Playwright 1.63 (pinned to the
+  version whose Chromium is preinstalled in the build container; CI installs it). It runs as
+  its own CI job after `check`, not inside `pnpm check`.
+- Reason: realistic end to end without slowing every local check.
