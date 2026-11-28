@@ -267,3 +267,30 @@ choice, reason.
   `wrangler.jsonc` points `migrations_dir` there, so `wrangler d1 migrations apply` and the
   Vitest `applyD1Migrations` helper both use them. Revisit when v1 is stable.
 - Reason: avoid release-candidate tooling in the base of every product.
+
+## 2026-11-28: Scoring details for replay tests
+
+- Context: section 11.3 defines six buckets but leaves some edges open.
+- Choice: values are scored per field per item (plus summary fields). A wrong value counts as
+  flagged only when a flag on that item covers the field (or has no path, i.e. covers the
+  whole item); a run-level flag does not excuse a wrong item value. An expected item that is
+  missing counts as `missed_flagged` (a seventh bucket) when a run-level blocking flag exists,
+  because the run cannot be approved until someone looks. Summary values are covered by any
+  run-level review or blocking flag. Over-flagging = correct item values that carry a flag.
+- Reason: strict where it matters (wrong values must be flagged where they are), and honest
+  about misses the reviewer is forced to investigate.
+
+## 2026-11-28: Scorer outside the pack
+
+- Context: section 5.5 shows `evals` inside `definePack`.
+- Choice: each product has `scorer.ts` (`defineScorer`) with the answer-file schema, value
+  mapping, flag coverage, pass rule and display formatting. `pnpm replay` loads `pack.ts`
+  and `scorer.ts` by convention.
+- Reason: keeps evaluation code out of the production Worker bundle.
+
+## 2026-11-28: Private cases are live-only
+
+- Context: section 6.6 forbids recording responses for `fixtures/private/`.
+- Choice: `pnpm replay --include-private --live` runs private cases with the recorder in
+  `live` mode (nothing saved); without `--live` they report an error instead of running.
+- Reason: the rule holds by construction.

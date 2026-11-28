@@ -7,13 +7,40 @@ Updated at the end of every phase. Phases are defined in `docs/BUILD_SPEC.md`, s
 | 0 | Repository and tooling | Done (2026-11-28) |
 | 1 | Model layer (`@kit/llm`) | Done (2026-11-28), live smoke test waiting for keys |
 | 2 | Walking skeleton with product 1 (statement reconciler) | Done (2026-11-28) |
-| 3 | Replay tests | Not started |
+| 3 | Replay tests | Done (2026-11-28), live run waiting for keys |
 | 4 | Dynamic UI | Not started |
 | 5 | Accounts, isolation, metering | Not started |
 | 6 | Product 2 (quote comparison), then consolidate | Not started |
 | 7 | Email intake and product 3 (email-to-order desk) | Not started |
 | 8 | Payments | Not started |
 | 9 | Ready to deploy | Not started |
+
+## Phase 3: Replay tests (done, live run pending keys)
+
+What exists:
+
+- `@kit/evals`: `scoreCase` (buckets: correct, wrong_flagged, wrong_unflagged, abstained,
+  missed_flagged, missed_unflagged, extra), `summarizeReport` (abstention, over-flagging,
+  verified-source share, accuracy, cost, time, critical failures list), a self-contained
+  HTML report (summary first, one expandable row per case down to the value level), and a
+  Node runner that loads case folders and runs `runPipelineInMemory` (the production stage
+  functions) with recorded or live model calls.
+- `pnpm replay --product <slug> [--case] [--tag] [--tier tier=provider:model] [--live]
+  [--out] [--include-private]` writes `report.json` and `report.html` (default under
+  `products/<slug>/replay-reports/`, gitignored) and exits 1 when the pass rule fails, 2 on
+  usage errors.
+- `products/statement-reconciler/scorer.ts`: scores statement amount, ledger amount and
+  difference per finding, plus the summary balances.
+
+Verified (recorded answers): 15 cases (all six finding kinds, 5 clean, 5 unfamiliar
+layouts including scanned PDFs and spreadsheets, 3 deliberate model mistakes, 1 multi-page)
+pass with 0 wrong-unflagged and 0 missed-unflagged. Every scripted model mistake is flagged.
+A deliberately broken check in a test produces `wrong_unflagged` and exit code 1. CI runs
+the replay set through `pnpm check`.
+
+Waiting on you: the live run (`pnpm replay --product statement-reconciler --live`) needs the
+model keys and your go-ahead; it also replaces the scripted recordings with real ones. Cost
+figures in the current report come from scripted token counts, not real usage.
 
 ## Phase 2: Walking skeleton with product 1 (done)
 

@@ -1,9 +1,10 @@
 /**
- * `pnpm replay --product <slug> [--case <id>] [--tag <t>] [--tier tier=provider:model] [--live]`
+ * pnpm replay --product <slug> [--case <id>] [--tag <t>] [--tier balanced=provider:model] [--live]
  *
- * Placeholder until Phase 3 (docs/BUILD_SPEC.md, section 11). Exits non-zero so CI never
- * mistakes the placeholder for a passing replay run.
+ * Runs a product's replay cases through the same pipeline functions as production, scores them
+ * and writes report.json + report.html. Exits non-zero when the pass rule fails.
  */
-const args = process.argv.slice(2).join(" ");
-console.error(`replay is not built yet (Phase 3). Arguments received: ${args || "(none)"}`);
-process.exit(2);
+import { runCli } from "./run";
+
+const { code } = await runCli(process.argv.slice(2));
+process.exit(code);

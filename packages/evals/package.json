@@ -5,9 +5,20 @@
   "type": "module",
   "description": "Replay test runner, scorers, HTML report.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@kit/core": "workspace:*",
+    "@kit/llm": "workspace:*",
+    "@kit/pipeline": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0"
   }
 }

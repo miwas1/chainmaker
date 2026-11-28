@@ -3,11 +3,19 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "CLI: run replay cases for a product (Phase 3).",
+  "description": "CLI: run replay cases for a product.",
   "scripts": {
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@kit/core": "workspace:*",
+    "@kit/evals": "workspace:*",
+    "@kit/llm": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^22.19.0"
+    "@types/node": "^22.19.0",
+    "statement-reconciler": "workspace:*",
+    "vitest": "^5.1.2"
   }
 }
