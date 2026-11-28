@@ -1,8 +1,16 @@
+import { z } from "zod";
+
 /** Money is integer minor units plus an ISO 4217 currency. Never floating point. */
 export interface Money {
   amountMinor: number;
   currency: string;
 }
+
+/** Schema for `Money` in item and summary schemas. The UI formats fields of this shape as money. */
+export const MoneySchema = z.object({
+  amountMinor: z.number().int(),
+  currency: z.string().length(3),
+});
 
 const MINOR_DIGITS: Record<string, number> = {
   BHD: 3,
@@ -31,6 +39,8 @@ const MINOR_DIGITS: Record<string, number> = {
 };
 
 export function minorDigits(currency: string): number {
+  // "XXX6" is an internal pseudo-currency for micro-unit inputs (6 decimals).
+  if (currency === "XXX6") return 6;
   return MINOR_DIGITS[currency.toUpperCase()] ?? 2;
 }
 
@@ -142,10 +152,6 @@ export function addMoney(a: Money, b: Money): Money {
 export function subMoney(a: Money, b: Money): Money {
   sameCurrency(a, b);
   return money(a.amountMinor - b.amountMinor, a.currency);
-}
-
-export function negateMoney(a: Money): Money {
-  return money(-a.amountMinor, a.currency);
 }
 
 export function sumMoney(values: Money[], currency: string): Money {

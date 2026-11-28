@@ -40,6 +40,8 @@ function metaOf(schema: z.ZodType): SourcedMeta | undefined {
 
 // Grouped numbers ("1,284.50", "1 284,50"), or digit runs joined by . , / - (dates stay one token).
 const numericToken = /\d{1,3}(?:[ ,.\u00a0]\d{3})+(?:[.,]\d+)?|\d+(?:[.,/-]\d+)*/g;
+// The same without space-grouping, so "50 106,734.00" also yields "106,734.00".
+const numericTokenNoSpace = /\d{1,3}(?:[,.]\d{3})+(?:[.,]\d+)?|\d+(?:[.,/-]\d+)*/g;
 const digitsOnly = (s: string) => s.replace(/\D/g, "");
 
 /** Whether the value is printed inside the quote (exact text, or the same number). */
@@ -51,7 +53,8 @@ export function valueInQuote(value: unknown, quote: string): boolean {
   // Numbers must match a whole printed number, so "10" does not match inside "14/10/2026".
   if (/^[-+(]?[\d.,\s]+\)?(\s*(cr|dr))?$/.test(v) && /\d/.test(v)) {
     const target = digitsOnly(v);
-    return (q.match(numericToken) ?? []).some((t) => digitsOnly(t) === target);
+    const candidates = [...(q.match(numericToken) ?? []), ...(q.match(numericTokenNoSpace) ?? [])];
+    return candidates.some((t) => digitsOnly(t) === target);
   }
   return q.includes(v);
 }

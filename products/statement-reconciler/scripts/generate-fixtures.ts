@@ -2,28 +2,14 @@
  * pnpm --filter statement-reconciler fixtures
  *
  * Regenerates the synthetic replay cases and records the scripted model's answers into
- * fixtures/llm-cache through the real createLlm path (record mode). Tests then replay those
+ * fixtures/llm-cache through the real createLlm record path. Tests then replay those
  * recordings exactly as they will replay real ones once API keys exist (LIVE_LLM=1).
  */
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { createLlm, createRecorder, llmConfigFromEnv } from "@kit/llm";
-import { fsCacheStore } from "@kit/llm/node";
-import {
-  createReferenceAccessor,
-  importReference,
-  prepareDocument,
-  runPipelineInMemory,
-} from "@kit/pipeline";
-import { createScriptedDriver, fileHashes, objectAnswer, textOf } from "@kit/testing";
-import { generateStatementCase, type StatementCaseSpec } from "@kit/testing/node";
-import pack from "../pack";
+import { recordSyntheticCases } from "@kit/evals/node";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(here, "..");
-const casesDir = path.join(root, "fixtures", "cases");
-const cacheDir = path.join(root, "fixtures", "llm-cache");
+import pack from "../pack";
+import { generateStatementCase, type StatementCaseSpec } from "./documents";
 
 export const CASES: StatementCaseSpec[] = [
   {
@@ -190,85 +176,31 @@ export const CASES: StatementCaseSpec[] = [
   },
 ];
 
-async function main() {
-  rmSync(casesDir, { recursive: true, force: true });
-  rmSync(cacheDir, { recursive: true, force: true });
-  const store = fsCacheStore(cacheDir);
-
-  for (const spec of CASES) {
-    const generated = await generateStatementCase(spec);
-    const dir = path.join(casesDir, spec.id);
-    mkdirSync(path.join(dir, "inputs"), { recursive: true });
-    mkdirSync(path.join(dir, "reference"), { recursive: true });
-    writeFileSync(
-      path.join(dir, "inputs", generated.statement.filename),
-      generated.statement.bytes,
-    );
-    writeFileSync(path.join(dir, "reference", "ledger.csv"), generated.ledgerCsv);
-    writeFileSync(
-      path.join(dir, "expected.json"),
-      `${JSON.stringify(generated.expected, null, 2)}\n`,
-    );
-    writeFileSync(
-      path.join(dir, "meta.json"),
-      `${JSON.stringify({ ...generated.meta, recordedWith: "scripted" }, null, 2)}\n`,
-    );
-
-    // Record the scripted answer under the same cache key a live call would use.
-    const statementSha = await crypto.subtle
-      .digest("SHA-256", generated.statement.bytes as Uint8Array<ArrayBuffer>)
-      .then((d) => [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join(""));
-    const driver = createScriptedDriver([
+const productDir = path.resolve(import.meta.dirname, "..");
+const generated = await Promise.all(CASES.map((spec) => generateStatementCase(spec)));
+await recordSyntheticCases({
+  productDir,
+  pack,
+  cases: generated.map((g) => ({
+    id: g.spec.id,
+    inputs: [
       {
-        match: async (req) =>
-          (await fileHashes(req)).includes(statementSha) ||
-          textOf(req).includes(`Spreadsheet: ${generated.statement.filename}`),
-        respond: () => objectAnswer(generated.scriptedExtraction),
+        kind: "statement",
+        filename: g.statement.filename,
+        bytes: g.statement.bytes,
+        contentType: g.statement.contentType,
       },
-    ]);
-    const llm = createLlm(
-      llmConfigFromEnv({ ANTHROPIC_API_KEY: "scripted", GEMINI_API_KEY: "scripted" }),
-      {
-        driver,
-        recorder: createRecorder("record", store),
-      },
-    );
-    const ledgerPrepared = await prepareDocument({
-      documentId: "ledger",
-      filename: "ledger.csv",
-      bytes: generated.ledgerCsv,
-      inputKind: "ledger",
-    });
-    const imported = importReference(pack.reference.ledger, ledgerPrepared);
-    if (imported.fatal) throw new Error(`${spec.id}: ledger import failed: ${imported.fatal}`);
-    const result = await runPipelineInMemory({
-      pack,
-      documents: [
-        {
-          documentId: "statement",
-          filename: generated.statement.filename,
-          contentType: generated.statement.contentType,
-          bytes: generated.statement.bytes,
-          inputKind: "statement",
-        },
-      ],
-      reference: {
-        ledger: createReferenceAccessor({
-          setId: "ledger",
-          version: 1,
-          rows: imported.rows.map((r, i) => ({ ...r, id: `r${i}` })),
-        }),
-      },
-      llm,
-      settings: { currency: spec.currency, dateOrder: "dmy", locale: "en" },
-      meta: { runId: spec.id },
-      newId: (i) => `item-${i}`,
-    });
+    ],
+    reference: { ledger: { filename: "ledger.csv", bytes: g.ledgerCsv } },
+    expected: g.expected,
+    meta: g.meta,
+    scripted: { [g.statement.filename]: g.scriptedExtraction },
+  })),
+  onCase: (c, result) => {
+    const expected = (c.expected as { items: unknown[] }).items.length;
     const blocks = result.runFlags.filter((f) => f.severity === "block").map((f) => f.code);
     console.log(
-      `${spec.id.padEnd(36)} items=${String(result.items.length).padStart(2)} expected=${String(generated.expected.items.length).padStart(2)} runBlocks=[${blocks.join(",")}]`,
+      `${c.id.padEnd(36)} items=${String(result.items.length).padStart(2)} expected=${String(expected).padStart(2)} runBlocks=[${blocks.join(",")}]`,
     );
-  }
-}
-
-await main();
+  },
+});

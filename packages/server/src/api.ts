@@ -155,6 +155,21 @@ const SettingsPatch = z
   })
   .strict();
 
+/** Comparison-sheet layout for XLSX exports, from the manifest's compare panel. */
+export function pivotFor(pack: AnyPack) {
+  const panel = pack.ui.views.review.panels.find((p) => p.type === "compare");
+  if (!panel || panel.type !== "compare") return undefined;
+  const at = (path: string) => (path === "kind" || path === "status" ? path : `data.${path}`);
+  const label = (path: string) => pack.ui.fields[path]?.label ?? humanize(path);
+  return {
+    rows: at(panel.rows),
+    columns: at(panel.columns),
+    value: at(panel.value),
+    groupBy: panel.groupBy ? at(panel.groupBy) : undefined,
+    labels: { [at(panel.rows)]: label(panel.rows) },
+  };
+}
+
 /** Builds the `/api` routes for a pack. All routes are org-scoped and validated. */
 export function createApi(pack: AnyPack, options: ApiOptions) {
   const productName = options.config.name;
@@ -854,7 +869,7 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
       pack.exports[0];
     if (!def) return jsonError(c, 404, "not_found", "This product has no exports.");
     const items = await data.items.listByRun(run.id);
-    const rendered = renderExport(def, items, exportColumns(pack, def));
+    const rendered = renderExport(def, items, exportColumns(pack, def), pivotFor(pack));
     const filename = `${productSlug}-${run.id.slice(0, 8)}-${def.id}.${rendered.extension}`;
     const r2Key = await data.files.put(
       `runs/${run.id}/exports/${crypto.randomUUID()}.${rendered.extension}`,

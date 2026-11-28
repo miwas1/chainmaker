@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Must equal `slug` in product.config.ts (checked by tools/repo-checks).
+  "name": "quote-comparison",
+  "main": "./worker.ts",
+  "compatibility_date": "2026-11-28",
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "quote-comparison",
+      // Placeholder for local development; the real ID is set per environment before deploying.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../../packages/server/migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "quote-comparison-files" }],
+  "workflows": [
+    { "name": "quote-comparison-run", "binding": "RUN_WORKFLOW", "class_name": "RunWorkflow" }
+  ],
+  // Local development only. Named environments (staging, production) do not inherit vars.
+  "vars": {
+    "DEV_CURRENCY": "NGN",
+    "LLM_MODE": "replay",
+    "LLM_TRANSPORT": "direct",
+    "APP_URL": "http://localhost:5173"
+  },
+  "observability": { "enabled": true },
+  "upload_source_maps": true
+}

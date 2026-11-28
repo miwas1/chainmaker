@@ -1,0 +1,369 @@
+{
+  "baseCurrency": "NGN",
+  "cells": [
+    {
+      "key": "REQ1001|100|apex fasteners",
+      "line": "REQ-1001",
+      "tierQty": 100,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": 56270,
+      "unitPriceMicros": 562700000,
+      "landedUnitCostMicros": 625200000,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1001|100|global industrial supply",
+      "line": "REQ-1001",
+      "tierQty": 100,
+      "supplier": "Global Industrial Supply Inc",
+      "quotedPriceMinor": null,
+      "unitPriceMicros": null,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1001|100|eurotools",
+      "line": "REQ-1001",
+      "tierQty": 100,
+      "supplier": "EuroTools GmbH",
+      "quotedPriceMinor": 723,
+      "unitPriceMicros": 506172300,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1001|500|apex fasteners",
+      "line": "REQ-1001",
+      "tierQty": 500,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": 52894,
+      "unitPriceMicros": 528940000,
+      "landedUnitCostMicros": 541440000,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1001|500|global industrial supply",
+      "line": "REQ-1001",
+      "tierQty": 500,
+      "supplier": "Global Industrial Supply Inc",
+      "quotedPriceMinor": 1570,
+      "unitPriceMicros": 502557000,
+      "landedUnitCostMicros": 598587000,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1001|500|eurotools",
+      "line": "REQ-1001",
+      "tierQty": 500,
+      "supplier": "EuroTools GmbH",
+      "quotedPriceMinor": 680,
+      "unitPriceMicros": 476068000,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1001|1000|apex fasteners",
+      "line": "REQ-1001",
+      "tierQty": 1000,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": 49518,
+      "unitPriceMicros": 495180000,
+      "landedUnitCostMicros": 501430000,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1001|1000|global industrial supply",
+      "line": "REQ-1001",
+      "tierQty": 1000,
+      "supplier": "Global Industrial Supply Inc",
+      "quotedPriceMinor": 1470,
+      "unitPriceMicros": 470547000,
+      "landedUnitCostMicros": 518562000,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1001|1000|eurotools",
+      "line": "REQ-1001",
+      "tierQty": 1000,
+      "supplier": "EuroTools GmbH",
+      "quotedPriceMinor": 637,
+      "unitPriceMicros": 445963700,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1002|100|apex fasteners",
+      "line": "REQ-1002",
+      "tierQty": 100,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": 84567,
+      "unitPriceMicros": 845670000,
+      "landedUnitCostMicros": 908170000,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1002|100|global industrial supply",
+      "line": "REQ-1002",
+      "tierQty": 100,
+      "supplier": "Global Industrial Supply Inc",
+      "quotedPriceMinor": null,
+      "unitPriceMicros": null,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1002|100|eurotools",
+      "line": "REQ-1002",
+      "tierQty": 100,
+      "supplier": "EuroTools GmbH",
+      "quotedPriceMinor": 1087,
+      "unitPriceMicros": 761008700,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1002|500|apex fasteners",
+      "line": "REQ-1002",
+      "tierQty": 500,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": 79493,
+      "unitPriceMicros": 794930000,
+      "landedUnitCostMicros": 807430000,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1002|500|global industrial supply",
+      "line": "REQ-1002",
+      "tierQty": 500,
+      "supplier": "Global Industrial Supply Inc",
+      "quotedPriceMinor": 2359,
+      "unitPriceMicros": 755115900,
+      "landedUnitCostMicros": 851145900,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1002|500|eurotools",
+      "line": "REQ-1002",
+      "tierQty": 500,
+      "supplier": "EuroTools GmbH",
+      "quotedPriceMinor": 1022,
+      "unitPriceMicros": 715502200,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1002|1000|apex fasteners",
+      "line": "REQ-1002",
+      "tierQty": 1000,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": 74419,
+      "unitPriceMicros": 744190000,
+      "landedUnitCostMicros": 750440000,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1002|1000|global industrial supply",
+      "line": "REQ-1002",
+      "tierQty": 1000,
+      "supplier": "Global Industrial Supply Inc",
+      "quotedPriceMinor": 2209,
+      "unitPriceMicros": 707100900,
+      "landedUnitCostMicros": 755115900,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1002|1000|eurotools",
+      "line": "REQ-1002",
+      "tierQty": 1000,
+      "supplier": "EuroTools GmbH",
+      "quotedPriceMinor": 957,
+      "unitPriceMicros": 669995700,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1003|100|apex fasteners",
+      "line": "REQ-1003",
+      "tierQty": 100,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": 107442,
+      "unitPriceMicros": 1074420000,
+      "landedUnitCostMicros": 1136920000,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1003|100|global industrial supply",
+      "line": "REQ-1003",
+      "tierQty": 100,
+      "supplier": "Global Industrial Supply Inc",
+      "quotedPriceMinor": null,
+      "unitPriceMicros": null,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1003|100|eurotools",
+      "line": "REQ-1003",
+      "tierQty": 100,
+      "supplier": "EuroTools GmbH",
+      "quotedPriceMinor": 1381,
+      "unitPriceMicros": 966838100,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1003|500|apex fasteners",
+      "line": "REQ-1003",
+      "tierQty": 500,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": 100995,
+      "unitPriceMicros": 1009950000,
+      "landedUnitCostMicros": 1022450000,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1003|500|global industrial supply",
+      "line": "REQ-1003",
+      "tierQty": 500,
+      "supplier": "Global Industrial Supply Inc",
+      "quotedPriceMinor": 2997,
+      "unitPriceMicros": 959339700,
+      "landedUnitCostMicros": 1055369700,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1003|500|eurotools",
+      "line": "REQ-1003",
+      "tierQty": 500,
+      "supplier": "EuroTools GmbH",
+      "quotedPriceMinor": 1298,
+      "unitPriceMicros": 908729800,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1003|1000|apex fasteners",
+      "line": "REQ-1003",
+      "tierQty": 1000,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": 94549,
+      "unitPriceMicros": 945490000,
+      "landedUnitCostMicros": 951740000,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1003|1000|global industrial supply",
+      "line": "REQ-1003",
+      "tierQty": 1000,
+      "supplier": "Global Industrial Supply Inc",
+      "quotedPriceMinor": 2806,
+      "unitPriceMicros": 898200600,
+      "landedUnitCostMicros": 946215600,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1003|1000|eurotools",
+      "line": "REQ-1003",
+      "tierQty": 1000,
+      "supplier": "EuroTools GmbH",
+      "quotedPriceMinor": 1215,
+      "unitPriceMicros": 850621500,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1004|100|apex fasteners",
+      "line": "REQ-1004",
+      "tierQty": 100,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": 52943,
+      "unitPriceMicros": 529430000,
+      "landedUnitCostMicros": 591930000,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1004|100|global industrial supply",
+      "line": "REQ-1004",
+      "tierQty": 100,
+      "supplier": "Global Industrial Supply Inc",
+      "quotedPriceMinor": null,
+      "unitPriceMicros": null,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1004|100|eurotools",
+      "line": "REQ-1004",
+      "tierQty": 100,
+      "supplier": "EuroTools GmbH",
+      "quotedPriceMinor": 681,
+      "unitPriceMicros": 476768100,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1004|500|apex fasteners",
+      "line": "REQ-1004",
+      "tierQty": 500,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": 49766,
+      "unitPriceMicros": 497660000,
+      "landedUnitCostMicros": 510160000,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1004|500|global industrial supply",
+      "line": "REQ-1004",
+      "tierQty": 500,
+      "supplier": "Global Industrial Supply Inc",
+      "quotedPriceMinor": 1477,
+      "unitPriceMicros": 472787700,
+      "landedUnitCostMicros": 568817700,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1004|500|eurotools",
+      "line": "REQ-1004",
+      "tierQty": 500,
+      "supplier": "EuroTools GmbH",
+      "quotedPriceMinor": 640,
+      "unitPriceMicros": 448064000,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1004|1000|apex fasteners",
+      "line": "REQ-1004",
+      "tierQty": 1000,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": 46590,
+      "unitPriceMicros": 465900000,
+      "landedUnitCostMicros": 472150000,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1004|1000|global industrial supply",
+      "line": "REQ-1004",
+      "tierQty": 1000,
+      "supplier": "Global Industrial Supply Inc",
+      "quotedPriceMinor": 1383,
+      "unitPriceMicros": 442698300,
+      "landedUnitCostMicros": 490713300,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1004|1000|eurotools",
+      "line": "REQ-1004",
+      "tierQty": 1000,
+      "supplier": "EuroTools GmbH",
+      "quotedPriceMinor": 599,
+      "unitPriceMicros": 419359900,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 21
+    }
+  ],
+  "summary": {
+    "suppliers": 3,
+    "lines": 4
+  }
+}

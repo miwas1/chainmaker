@@ -1,7 +1,14 @@
-import type { FieldMeta, Money } from "@kit/core";
+import type { FieldMeta, Money, PreciseMoney } from "@kit/core";
 import { type KeyboardEvent, type ReactElement, useEffect, useRef, useState } from "react";
 import { cx } from "./components/primitives";
-import { formatValue, isMoney, isQuantity, moneyInputText, parseMoneyInput } from "./format";
+import {
+  formatValue,
+  isMoney,
+  isPrecise,
+  isQuantity,
+  moneyInputText,
+  parseMoneyInput,
+} from "./format";
 
 /** Read-only display of a value with the widget chosen from the schema and format hint. */
 export function FieldValue({
@@ -16,7 +23,13 @@ export function FieldValue({
   compact?: boolean;
 }) {
   const text = formatValue(value, meta, { currency: !compact });
-  const amount = isMoney(value) ? value.amountMinor : typeof value === "number" ? value : null;
+  const amount = isMoney(value)
+    ? value.amountMinor
+    : isPrecise(value)
+      ? value.amountMicros
+      : typeof value === "number"
+        ? value
+        : null;
   const strong =
     amount !== null &&
     ((emphasis === "nonzero" && amount !== 0) || (emphasis === "negative" && amount < 0));
@@ -24,7 +37,8 @@ export function FieldValue({
     meta?.format === "money" ||
     meta?.format === "number" ||
     meta?.format === "quantity" ||
-    isMoney(value);
+    isMoney(value) ||
+    isPrecise(value);
   if (meta?.format === "longtext") {
     return (
       <span
@@ -73,9 +87,9 @@ export function FieldEditor({
   defaultCurrency = "USD",
 }: FieldEditorProps) {
   const ref = useRef<HTMLInputElement & HTMLTextAreaElement & HTMLSelectElement>(null);
-  const currency = isMoney(value) ? value.currency : defaultCurrency;
+  const currency = isMoney(value) || isPrecise(value) ? value.currency : defaultCurrency;
   const initial = (() => {
-    if (meta.format === "money") return moneyInputText(value as Money | null);
+    if (meta.format === "money") return moneyInputText(value as Money | PreciseMoney | null);
     if (meta.format === "quantity") return isQuantity(value) ? String(value.qty) : "";
     if (value === null || value === undefined) return "";
     return String(value);
@@ -90,6 +104,11 @@ export function FieldEditor({
     switch (meta.format) {
       case "money": {
         if (!text.trim()) return meta.nullable ? onSave(null) : setError("An amount is required");
+        if (isPrecise(value)) {
+          const micros = parseMoneyInput(text, "XXX6");
+          if (micros === null) return setError("Type an amount like 0.1250");
+          return onSave({ amountMicros: micros, currency });
+        }
         const minor = parseMoneyInput(text, currency);
         if (minor === null) return setError("Type an amount like 1284.50");
         return onSave({ amountMinor: minor, currency });

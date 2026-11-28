@@ -121,6 +121,8 @@ export interface ExportDefinition {
   format: "csv" | "xlsx";
   /** Items with these statuses are exported. Default: approved and edited. */
   statuses?: ("approved" | "edited" | "proposed" | "rejected")[];
+  /** XLSX only: add a comparison sheet laid out like the manifest's compare panel. */
+  pivot?: boolean;
   /**
    * Columns in order. When omitted, they follow the review table in the UI manifest (plus
    * review status and flags), so a field added to the manifest also appears in the export.
@@ -177,8 +179,7 @@ export type AnyPack = PackDefinition<InputsMap, ReferenceMap, any, any>;
 /**
  * Validates a pack at build time and fails loudly: unknown export paths, duplicate check ids,
  * empty kinds, missing reference keys.
- *
- * @provisional The UI manifest (Phase 4) and evals (Phase 3) are added to this contract later.
+
  */
 export function definePack<I extends InputsMap, R extends ReferenceMap, D, S>(
   pack: PackDefinition<I, R, D, S>,

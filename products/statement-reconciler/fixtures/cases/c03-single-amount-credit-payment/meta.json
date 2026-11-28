@@ -1,5 +1,7 @@
 {
-  "tags": ["familiar"],
+  "tags": [
+    "familiar"
+  ],
   "layout": "single-amount",
   "supplier": "Atlas Bearings Inc",
   "settings": {

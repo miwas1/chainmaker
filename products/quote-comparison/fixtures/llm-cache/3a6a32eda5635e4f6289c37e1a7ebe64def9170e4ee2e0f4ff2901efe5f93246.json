@@ -1,0 +1,116 @@
+{
+  "object": {
+    "supplierName": {
+      "value": "Mainland Hardware Ltd",
+      "quote": "Mainland Hardware Ltd is pleased to quote",
+      "page": null,
+      "row": null
+    },
+    "quoteReference": {
+      "value": "Q-201-3",
+      "quote": "Quotation Q-201-3",
+      "page": null,
+      "row": null
+    },
+    "quoteDate": {
+      "value": "03/11/2026",
+      "quote": "Quote date: 03/11/2026",
+      "page": null,
+      "row": null
+    },
+    "validUntil": {
+      "value": "16/11/2026",
+      "quote": "Valid until: 16/11/2026",
+      "page": null,
+      "row": null
+    },
+    "currency": {
+      "value": "NGN",
+      "quote": "Currency: NGN",
+      "page": null,
+      "row": null
+    },
+    "freight": {
+      "value": "included",
+      "quote": "Freight: included",
+      "page": null,
+      "row": null
+    },
+    "leadTime": {
+      "value": "Ex stock",
+      "quote": "Lead time: Ex stock",
+      "page": null,
+      "row": null
+    },
+    "exclusions": {
+      "value": "Prices exclude VAT",
+      "quote": "Exclusions: Prices exclude VAT",
+      "page": null,
+      "row": null
+    },
+    "lines": [
+      {
+        "itemCode": "REQ-1001",
+        "description": "Hex bolt M8x40 zinc plated",
+        "quantity": "2",
+        "unit": "pack of 50",
+        "unitPrice": "53,448.00",
+        "quote": "REQ-1001 Hex bolt M8x40 zinc plated 2 pack of 50 53,448.00",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1001",
+        "description": "Hex bolt M8x40 zinc plated",
+        "quantity": "10",
+        "unit": "pack of 50",
+        "unitPrice": "50,241.00",
+        "quote": "REQ-1001 Hex bolt M8x40 zinc plated 10 pack of 50 50,241.00",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1001",
+        "description": "Hex bolt M8x40 zinc plated",
+        "quantity": "20",
+        "unit": "pack of 50",
+        "unitPrice": "47,034.50",
+        "quote": "REQ-1001 Hex bolt M8x40 zinc plated 20 pack of 50 47,034.50",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1002",
+        "description": "Flat washer M8 stainless",
+        "quantity": "2",
+        "unit": "pack of 50",
+        "unitPrice": "52,818.50",
+        "quote": "REQ-1002 Flat washer M8 stainless 2 pack of 50 52,818.50",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1002",
+        "description": "Flat washer M8 stainless",
+        "quantity": "10",
+        "unit": "pack of 50",
+        "unitPrice": "49,649.50",
+        "quote": "REQ-1002 Flat washer M8 stainless 10 pack of 50 49,649.50",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1002",
+        "description": "Flat washer M8 stainless",
+        "quantity": "20",
+        "unit": "pack of 50",
+        "unitPrice": "46,480.50",
+        "quote": "REQ-1002 Flat washer M8 stainless 20 pack of 50 46,480.50",
+        "page": null,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

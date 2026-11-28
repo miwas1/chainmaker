@@ -1,4 +1,4 @@
-import { sourced, sourcedRecord } from "@kit/core";
+import { MoneySchema, sourced, sourcedRecord } from "@kit/core";
 import { z } from "zod";
 
 /** What the model extracts from one supplier statement. Amounts stay as printed strings. */
@@ -49,11 +49,6 @@ export const LedgerRowSchema = z.object({
 });
 
 export type LedgerRow = z.output<typeof LedgerRowSchema>;
-
-export const MoneySchema = z.object({
-  amountMinor: z.number().int(),
-  currency: z.string().length(3),
-});
 
 export const MISMATCH_KINDS = [
   "missing_in_ledger",

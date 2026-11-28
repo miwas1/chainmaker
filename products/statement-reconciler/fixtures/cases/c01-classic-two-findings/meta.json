@@ -1,5 +1,7 @@
 {
-  "tags": ["familiar"],
+  "tags": [
+    "familiar"
+  ],
   "layout": "classic",
   "supplier": "Northwind Fasteners Ltd",
   "settings": {

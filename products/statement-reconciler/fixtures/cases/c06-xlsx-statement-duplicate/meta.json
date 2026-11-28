@@ -1,5 +1,8 @@
 {
-  "tags": ["unfamiliar", "spreadsheet"],
+  "tags": [
+    "unfamiliar",
+    "spreadsheet"
+  ],
   "layout": "xlsx",
   "supplier": "Harmattan Paints Ltd",
   "settings": {

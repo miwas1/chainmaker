@@ -288,3 +288,5 @@ export function writeReport(report: ReplayReport, outDir: string): { json: strin
   writeFileSync(html, renderHtmlReport(report));
   return { json, html };
 }
+
+export { recordSyntheticCases, type SyntheticCase } from "./record";

@@ -1,0 +1,116 @@
+{
+  "object": {
+    "supplierName": {
+      "value": "EuroTools GmbH",
+      "quote": "EuroTools GmbH",
+      "page": 1,
+      "row": null
+    },
+    "quoteReference": {
+      "value": "Q-203-1",
+      "quote": "Quotation Q-203-1",
+      "page": 1,
+      "row": null
+    },
+    "quoteDate": {
+      "value": "03/11/2026",
+      "quote": "Quote date: 03/11/2026",
+      "page": 1,
+      "row": null
+    },
+    "validUntil": {
+      "value": "23/11/2026",
+      "quote": "Valid until: 23/11/2026",
+      "page": 1,
+      "row": null
+    },
+    "currency": {
+      "value": "EUR",
+      "quote": "Currency: EUR",
+      "page": 1,
+      "row": null
+    },
+    "freight": {
+      "value": "FOB Hamburg",
+      "quote": "Freight: FOB Hamburg",
+      "page": 1,
+      "row": null
+    },
+    "leadTime": {
+      "value": "TBC",
+      "quote": "Lead time: TBC",
+      "page": 1,
+      "row": null
+    },
+    "exclusions": {
+      "value": "Prices exclude VAT",
+      "quote": "Exclusions: Prices exclude VAT",
+      "page": 1,
+      "row": null
+    },
+    "lines": [
+      {
+        "itemCode": "REQ-1001",
+        "description": "Hex bolt M8x40 zinc plated",
+        "quantity": "100",
+        "unit": "each",
+        "unitPrice": "0.82",
+        "quote": "REQ-1001 Hex bolt M8x40 zinc plated 100 each 0.82",
+        "page": 1,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1001",
+        "description": "Hex bolt M8x40 zinc plated",
+        "quantity": "500",
+        "unit": "each",
+        "unitPrice": "0.77",
+        "quote": "REQ-1001 Hex bolt M8x40 zinc plated 500 each 0.77",
+        "page": 1,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1001",
+        "description": "Hex bolt M8x40 zinc plated",
+        "quantity": "1000",
+        "unit": "each",
+        "unitPrice": "0.72",
+        "quote": "REQ-1001 Hex bolt M8x40 zinc plated 1000 each 0.72",
+        "page": 1,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1002",
+        "description": "Flat washer M8 stainless",
+        "quantity": "100",
+        "unit": "each",
+        "unitPrice": "0.35",
+        "quote": "REQ-1002 Flat washer M8 stainless 100 each 0.35",
+        "page": 1,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1002",
+        "description": "Flat washer M8 stainless",
+        "quantity": "500",
+        "unit": "each",
+        "unitPrice": "0.32",
+        "quote": "REQ-1002 Flat washer M8 stainless 500 each 0.32",
+        "page": 1,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1002",
+        "description": "Flat washer M8 stainless",
+        "quantity": "1000",
+        "unit": "each",
+        "unitPrice": "0.30",
+        "quote": "REQ-1002 Flat washer M8 stainless 1000 each 0.30",
+        "page": 1,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

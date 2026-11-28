@@ -1,0 +1,136 @@
+{
+  "object": {
+    "supplierName": {
+      "value": "Global Industrial Supply Inc",
+      "quote": "Global Industrial Supply Inc is pleased to quote",
+      "page": null,
+      "row": null
+    },
+    "quoteReference": {
+      "value": "Q-211-2",
+      "quote": "Quotation Q-211-2",
+      "page": null,
+      "row": null
+    },
+    "quoteDate": {
+      "value": "03/11/2026",
+      "quote": "Quote date: 03/11/2026",
+      "page": null,
+      "row": null
+    },
+    "validUntil": {
+      "value": "02/12/2026",
+      "quote": "Valid until: 02/12/2026",
+      "page": null,
+      "row": null
+    },
+    "currency": {
+      "value": "USD",
+      "quote": "Currency: USD",
+      "page": null,
+      "row": null
+    },
+    "freight": {
+      "value": "120.00",
+      "quote": "Freight: 120.00",
+      "page": null,
+      "row": null
+    },
+    "leadTime": {
+      "value": "2-3 weeks",
+      "quote": "Lead time: 2-3 weeks",
+      "page": null,
+      "row": null
+    },
+    "exclusions": {
+      "value": "Prices exclude VAT",
+      "quote": "Exclusions: Prices exclude VAT",
+      "page": null,
+      "row": null
+    },
+    "lines": [
+      {
+        "itemCode": "REQ-1001",
+        "description": "Hex bolt M8x40 zinc plated",
+        "quantity": "10",
+        "unit": "pack of 50",
+        "unitPrice": "15.70",
+        "quote": "REQ-1001 Hex bolt M8x40 zinc plated 10 pack of 50 15.70",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1001",
+        "description": "Hex bolt M8x40 zinc plated",
+        "quantity": "20",
+        "unit": "pack of 50",
+        "unitPrice": "14.70",
+        "quote": "REQ-1001 Hex bolt M8x40 zinc plated 20 pack of 50 14.70",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1002",
+        "description": "Flat washer M8 stainless",
+        "quantity": "10",
+        "unit": "pack of 50",
+        "unitPrice": "23.59",
+        "quote": "REQ-1002 Flat washer M8 stainless 10 pack of 50 23.59",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1002",
+        "description": "Flat washer M8 stainless",
+        "quantity": "20",
+        "unit": "pack of 50",
+        "unitPrice": "22.09",
+        "quote": "REQ-1002 Flat washer M8 stainless 20 pack of 50 22.09",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1003",
+        "description": "Nylon cable tie 300mm black",
+        "quantity": "10",
+        "unit": "pack of 50",
+        "unitPrice": "29.97",
+        "quote": "REQ-1003 Nylon cable tie 300mm black 10 pack of 50 29.97",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1003",
+        "description": "Nylon cable tie 300mm black",
+        "quantity": "20",
+        "unit": "pack of 50",
+        "unitPrice": "28.06",
+        "quote": "REQ-1003 Nylon cable tie 300mm black 20 pack of 50 28.06",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1004",
+        "description": "Safety gloves nitrile large",
+        "quantity": "10",
+        "unit": "pack of 50",
+        "unitPrice": "14.77",
+        "quote": "REQ-1004 Safety gloves nitrile large 10 pack of 50 14.77",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1004",
+        "description": "Safety gloves nitrile large",
+        "quantity": "20",
+        "unit": "pack of 50",
+        "unitPrice": "13.83",
+        "quote": "REQ-1004 Safety gloves nitrile large 20 pack of 50 13.83",
+        "page": null,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

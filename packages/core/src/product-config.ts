@@ -73,7 +73,7 @@ export type ProductEnvironment = "staging" | "production";
  * Validates a product's config and fills defaults. Throws with every problem listed if the
  * config is invalid, so a bad `product.config.ts` fails the build and the tests.
  *
- * @provisional Fields are added as phases need them (plans arrive in Phase 8).
+ * Fields are added as phases need them (plans arrive in Phase 8).
  */
 export function defineProductConfig(input: ProductConfigInput): ProductConfig {
   const result = ProductConfigSchema.safeParse(input);

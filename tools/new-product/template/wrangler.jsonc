@@ -1,0 +1,60 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Must equal `slug` in product.config.ts (checked by tools/repo-checks).
+  "name": "__SLUG__",
+  "main": "./worker.ts",
+  "compatibility_date": "__DATE__",
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "__SLUG__",
+      // Placeholder for local development.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../../packages/server/migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "__SLUG__-files" }],
+  "workflows": [{ "name": "__SLUG__-run", "binding": "RUN_WORKFLOW", "class_name": "RunWorkflow" }],
+  // Local development only. Named environments do not inherit vars.
+  "vars": {
+    "DEV_CURRENCY": "USD",
+    "LLM_MODE": "replay",
+    "LLM_TRANSPORT": "direct",
+    "APP_URL": "http://localhost:5173"
+  },
+  "observability": { "enabled": true },
+  "upload_source_maps": true,
+  "env": {
+    "production": {
+      "routes": [{ "pattern": "__DOMAIN__", "custom_domain": true }],
+      "workers_dev": false,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "__SLUG__-production",
+          "database_id": "REPLACE_WITH_PRODUCTION_D1_ID",
+          "migrations_dir": "../../packages/server/migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "__SLUG__-production-files" }],
+      "workflows": [
+        {
+          "name": "__SLUG__-production-run",
+          "binding": "RUN_WORKFLOW",
+          "class_name": "RunWorkflow"
+        }
+      ],
+      "vars": {
+        "APP_URL": "https://__DOMAIN__",
+        "MAIL_FROM": "no-reply@__DOMAIN__",
+        "LLM_TRANSPORT": "gateway",
+        "LLM_GATEWAY_KEYS": "stored"
+      }
+    }
+  }
+}

@@ -67,9 +67,17 @@ export function hasUnresolvedBlock(flags: Flag[]): boolean {
   return flags.some((f) => f.severity === "block" && !f.resolved);
 }
 
-/** Highest unresolved severity as a number (0 when clean), for sorting flagged items first. */
+/**
+ * Highest unresolved severity that needs a reviewer (block 3, review 2; 0 when clean or only
+ * info notes), for sorting flagged items first.
+ */
 export function flagRank(flags: Flag[]): number {
-  return Math.max(0, ...unresolved(flags).map((f) => RANK[f.severity]));
+  return Math.max(
+    0,
+    ...unresolved(flags)
+      .filter((f) => f.severity !== "info")
+      .map((f) => RANK[f.severity]),
+  );
 }
 
 /** Flags that should make a reviewer look (review or block, unresolved). */

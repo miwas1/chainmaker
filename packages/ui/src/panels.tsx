@@ -20,7 +20,7 @@ import {
 } from "react";
 import { Badge, Button, Card, cx, EmptyState } from "./components/primitives";
 import { FieldEditor, FieldValue } from "./fields";
-import { formatValue, isMoney, itemValue, STATUS_LABEL } from "./format";
+import { formatValue, isMoney, isPrecise, itemValue, STATUS_LABEL } from "./format";
 import { SourceChip } from "./source";
 import type { AppInfo, RunDetail } from "./types";
 
@@ -431,7 +431,8 @@ export function ComparePanel({ panel }: { panel: Extract<Panel, { type: "compare
         <EmptyState title="Nothing to compare" />
       </Card>
     );
-  const numeric = (v: unknown) => (isMoney(v) ? v.amountMinor : typeof v === "number" ? v : null);
+  const numeric = (v: unknown) =>
+    isMoney(v) ? v.amountMinor : isPrecise(v) ? v.amountMicros : typeof v === "number" ? v : null;
   return (
     <Card title={panel.title ?? "Comparison"}>
       <div className="flex flex-col gap-6" data-testid="compare-panel">

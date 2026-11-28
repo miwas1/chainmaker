@@ -1,5 +1,7 @@
 {
-  "tags": ["model-error"],
+  "tags": [
+    "model-error"
+  ],
   "layout": "single-amount",
   "supplier": "Delta Valves Ltd",
   "settings": {

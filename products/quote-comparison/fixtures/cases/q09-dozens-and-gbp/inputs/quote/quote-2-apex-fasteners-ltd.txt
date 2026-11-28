@@ -1,0 +1,24 @@
+From: sales@apexfastenersltd.example
+Subject: RE: quote request
+
+Good afternoon,
+
+Thank you for your enquiry. Apex Fasteners Ltd is pleased to quote as follows.
+Quotation Q-209-2
+Quote date: 03/11/2026
+Valid until: 02/12/2026
+Currency: NGN
+
+REQ-2001 Masking tape 48mm 120 each 417.06
+REQ-2001 Masking tape 48mm 600 each 392.04
+REQ-2001 Masking tape 48mm 1200 each 367.01
+REQ-2002 Marker pen permanent black 120 each 1,979.92
+REQ-2002 Marker pen permanent black 600 each 1,861.12
+REQ-2002 Marker pen permanent black 1200 each 1,742.33
+
+Freight: 25,000.00
+Lead time: 10 working days
+Exclusions: Prices exclude VAT
+
+Kind regards,
+Sales team

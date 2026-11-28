@@ -1,5 +1,11 @@
+import {
+  formatAmount,
+  type PageLayout,
+  renderScannedPdf,
+  renderTextPdf,
+  seededRandom,
+} from "@kit/testing/node";
 import { utils as xlsxUtils, write as xlsxWrite } from "xlsx";
-import { type PageLayout, renderScannedPdf, renderTextPdf, seededRandom } from "./paint";
 
 /**
  * Synthetic supplier statements and payables ledgers with planted discrepancies and a known
@@ -112,14 +118,6 @@ export function formatDate(iso: string, style: DateStyle): string {
   if (style === "iso") return iso;
   if (style === "long") return `${Number(d)} ${MONTHS[Number(m) - 1]} ${y}`;
   return `${d}/${m}/${y}`;
-}
-
-export function formatAmount(minor: number): string {
-  const abs = Math.abs(minor);
-  const int = Math.floor(abs / 100)
-    .toString()
-    .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return `${int}.${pad(abs % 100)}`;
 }
 
 function signed(t: Txn): number {

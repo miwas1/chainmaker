@@ -389,7 +389,7 @@ export function createOrgData(storage: Storage, orgId: string) {
           .select()
           .from(t.documents)
           .where(and(eq(t.documents.orgId, orgId), eq(t.documents.runId, runId)))
-          .orderBy(asc(t.documents.createdAt));
+          .orderBy(asc(t.documents.createdAt), asc(t.documents.filename));
         return rows.map(toDocument);
       },
       async update(

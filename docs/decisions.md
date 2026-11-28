@@ -391,3 +391,72 @@ choice, reason.
   minute per org with a fixed-window counter in D1. Auth: Better Auth's database-backed
   limiter (sign-in 5/min, sign-up 5/5 min, password reset 3/5 min per IP).
 - Reason: simple, testable, no extra bindings.
+
+## 2026-11-28: Unit prices in integer micro-units
+
+- Context: normalised unit prices are rarely whole minor units ($12.50 per box of 100 is
+  $0.125 each) and the rule is no floats.
+- Choice: `PreciseMoney { amountMicros, currency }` (1e-6 of the major unit) with BigInt
+  arithmetic and half-even rounding once per division. Printed prices stay `Money`; only
+  derived unit prices and landed costs are precise. Exports and the UI print up to 4 decimals.
+- Reason: exact, comparable integers; the rounding rule is one function with tests.
+
+## 2026-11-28: Units, pack sizes and rates come from code and the org's tables
+
+- Context: quotes mix "each", "box of 100", "pack of 50", "dozen" and several currencies.
+- Choice: `parseUnit` reads the pack size printed on the quote; other units resolve through
+  the org's units table (unit → base unit × factor). Currency conversion uses only the org's
+  rates table. A unit or currency that cannot be resolved leaves the converted value null and
+  raises a flag (`pack_size_missing`, `unit_ambiguous`, `unit_mismatch`, `rate_missing`).
+- Reason: conversions are arithmetic, so they are code; the customer owns the rates.
+
+## 2026-11-28: Compare panel drives the XLSX pivot
+
+- Context: buyers want the comparison grid as a workbook.
+- Choice: an XLSX export takes its pivot (group, rows, columns, value) from the review
+  screen's `compare` panel, so the sheet matches what was reviewed. A second sheet lists every
+  item with all columns. CSV/XLSX columns default to the review table's columns, with headers
+  humanised and the item kind as the first column.
+- Reason: one definition for screen and file; no second mapping to keep in sync.
+
+## 2026-11-28: Info flags do not count as "needs review"
+
+- Context: product 2 marks a quoted lead-time range as info. Counting it made clean cases
+  look flagged and reordered the compare grid.
+- Choice: `flagRank` and the replay "flagged" test ignore `info` flags; only `review` and
+  `block` make a value flagged.
+- Reason: info is context, not a problem to resolve.
+
+## 2026-11-28: Documents are ordered by upload time, then filename
+
+- Context: suppliers in the compare grid appeared in a nondeterministic order.
+- Choice: `documents.listByRun` orders by `created_at`, then filename.
+- Reason: stable output for review, exports and tests.
+
+## 2026-11-28: Product-specific generators live in the product
+
+- Context: consolidation. The statement and quote document generators sat in
+  `@kit/testing`, but each was used by one product.
+- Choice: moved to `products/<slug>/scripts/documents.ts`. `@kit/testing/node` keeps only the
+  shared painters (`renderTextPdf`, `renderScannedPdf`, `renderScanPng`, `seededRandom`,
+  `formatAmount`). Money schemas used by both products moved into `@kit/core`.
+- Reason: the kit holds only what more than one product uses.
+
+## 2026-11-28: Scaffold from a template folder, verified in CI
+
+- Context: `pnpm new-product` must produce a product that builds, runs and passes a test
+  with no edits.
+- Choice: `tools/new-product/template` is a small working product with `__SLUG__`,
+  `__NAME__`, `__DOMAIN__` and `__DATE__` placeholders (date copied from the existing
+  products). The CLI validates the slug (it names the Worker, D1 database and R2 bucket) and
+  the hostname, refuses to overwrite, then installs and records the sample case. The CI
+  `scaffold` job scaffolds, typechecks, tests and builds a throwaway product on every push.
+- Reason: a template is easier to read and change than generated strings, and CI stops it
+  drifting from the kit.
+
+## 2026-11-28: Fixture case folders are not formatted by Biome
+
+- Context: the fixture scripts write JSON with `JSON.stringify(_, null, 2)`; Biome reformats
+  short arrays, so every regeneration showed changes.
+- Choice: `**/fixtures/cases` joins `**/fixtures/llm-cache` in Biome's ignore list.
+- Reason: generated data should match its generator byte for byte.

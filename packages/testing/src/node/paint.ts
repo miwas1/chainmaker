@@ -150,3 +150,12 @@ export async function renderScannedPdf(
   }
   return doc.save({ useObjectStreams: false });
 }
+
+/** Formats integer minor units with thousands separators, as printed on documents: 1234567 → "12,345.67". */
+export function formatAmount(minor: number): string {
+  const abs = Math.abs(minor);
+  const int = Math.floor(abs / 100)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return `${int}.${String(abs % 100).padStart(2, "0")}`;
+}

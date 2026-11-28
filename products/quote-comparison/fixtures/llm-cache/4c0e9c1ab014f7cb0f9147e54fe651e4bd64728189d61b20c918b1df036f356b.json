@@ -1,0 +1,146 @@
+{
+  "object": {
+    "supplierName": {
+      "value": "Global Industrial Supply Inc",
+      "quote": null,
+      "page": null,
+      "row": 1
+    },
+    "quoteReference": {
+      "value": "Q-207-3",
+      "quote": null,
+      "page": null,
+      "row": 2
+    },
+    "quoteDate": {
+      "value": "03/11/2026",
+      "quote": null,
+      "page": null,
+      "row": 3
+    },
+    "validUntil": {
+      "value": "02/12/2026",
+      "quote": null,
+      "page": null,
+      "row": 4
+    },
+    "currency": {
+      "value": "USD",
+      "quote": null,
+      "page": null,
+      "row": 5
+    },
+    "freight": {
+      "value": "120.00",
+      "quote": null,
+      "page": null,
+      "row": 6
+    },
+    "leadTime": {
+      "value": "2-3 weeks",
+      "quote": null,
+      "page": null,
+      "row": 7
+    },
+    "exclusions": {
+      "value": "Prices exclude VAT",
+      "quote": null,
+      "page": null,
+      "row": 8
+    },
+    "lines": [
+      {
+        "itemCode": "REQ-1001",
+        "description": "Hex bolt M8x40 zinc plated",
+        "quantity": "1",
+        "unit": "box of 100",
+        "unitPrice": "24.38",
+        "quote": null,
+        "page": null,
+        "row": 10
+      },
+      {
+        "itemCode": "REQ-1001",
+        "description": "Hex bolt M8x40 zinc plated",
+        "quantity": "5",
+        "unit": "box of 100",
+        "unitPrice": "22.92",
+        "quote": null,
+        "page": null,
+        "row": 11
+      },
+      {
+        "itemCode": "REQ-1001",
+        "description": "Hex bolt M8x40 zinc plated",
+        "quantity": "10",
+        "unit": "box of 100",
+        "unitPrice": "21.46",
+        "quote": null,
+        "page": null,
+        "row": 12
+      },
+      {
+        "itemCode": "REQ-1002",
+        "description": "Flat washer M8 stainless",
+        "quantity": "1",
+        "unit": "box of 100",
+        "unitPrice": "108.05",
+        "quote": null,
+        "page": null,
+        "row": 13
+      },
+      {
+        "itemCode": "REQ-1002",
+        "description": "Flat washer M8 stainless",
+        "quantity": "5",
+        "unit": "box of 100",
+        "unitPrice": "101.57",
+        "quote": null,
+        "page": null,
+        "row": 14
+      },
+      {
+        "itemCode": "REQ-1002",
+        "description": "Flat washer M8 stainless",
+        "quantity": "10",
+        "unit": "box of 100",
+        "unitPrice": "95.09",
+        "quote": null,
+        "page": null,
+        "row": 15
+      },
+      {
+        "itemCode": "REQ-1003",
+        "description": "Nylon cable tie 300mm black",
+        "quantity": "1",
+        "unit": "box of 100",
+        "unitPrice": "100.95",
+        "quote": null,
+        "page": null,
+        "row": 16
+      },
+      {
+        "itemCode": "REQ-1003",
+        "description": "Nylon cable tie 300mm black",
+        "quantity": "5",
+        "unit": "box of 100",
+        "unitPrice": "94.89",
+        "quote": null,
+        "page": null,
+        "row": 17
+      },
+      {
+        "itemCode": "REQ-1003",
+        "description": "Nylon cable tie 300mm black",
+        "quantity": "10",
+        "unit": "box of 100",
+        "unitPrice": "88.83",
+        "quote": null,
+        "page": null,
+        "row": 18
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

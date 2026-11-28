@@ -1,5 +1,9 @@
 {
-  "tags": ["unfamiliar", "spreadsheet", "clean"],
+  "tags": [
+    "unfamiliar",
+    "spreadsheet",
+    "clean"
+  ],
   "layout": "csv",
   "supplier": "Keystone Tools LLC",
   "settings": {

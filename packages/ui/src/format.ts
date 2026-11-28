@@ -1,7 +1,20 @@
-import { type FieldMeta, formatMoney, getPath, humanize, type Money, minorDigits } from "@kit/core";
+import {
+  type FieldMeta,
+  formatMoney,
+  formatPrecise,
+  getPath,
+  humanize,
+  type Money,
+  minorDigits,
+  type PreciseMoney,
+} from "@kit/core";
 
 export function isMoney(value: unknown): value is Money {
   return !!value && typeof value === "object" && "amountMinor" in value && "currency" in value;
+}
+
+export function isPrecise(value: unknown): value is PreciseMoney {
+  return !!value && typeof value === "object" && "amountMicros" in value && "currency" in value;
 }
 
 export function isQuantity(value: unknown): value is { qty: number; unit: string } {
@@ -20,6 +33,10 @@ export function formatValue(
     return options.currency === false
       ? formatMoney(value)
       : `${formatMoney(value)} ${value.currency}`;
+  if (isPrecise(value))
+    return options.currency === false
+      ? formatPrecise(value)
+      : `${formatPrecise(value)} ${value.currency}`;
   if (isQuantity(value)) return `${value.qty} ${value.unit}`;
   if (format === "date" && typeof value === "string") {
     const d = new Date(`${value}T00:00:00Z`);
@@ -50,8 +67,9 @@ export function parseMoneyInput(text: string, currency: string): number | null {
   return clean.startsWith("-") ? -minor : minor;
 }
 
-export function moneyInputText(value: Money | null | undefined): string {
+export function moneyInputText(value: Money | PreciseMoney | null | undefined): string {
   if (!value) return "";
+  if (isPrecise(value)) return formatPrecise(value, 4).replace(/,/g, "");
   const digits = minorDigits(value.currency);
   const sign = value.amountMinor < 0 ? "-" : "";
   const abs = Math.abs(value.amountMinor)

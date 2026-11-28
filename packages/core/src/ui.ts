@@ -184,7 +184,8 @@ export function formatOf(schema: z.ZodType): FieldMeta["format"] {
   if (type === "boolean") return "boolean";
   if (type === "enum" || type === "literal") return "enum";
   const shape = objectShape(schema);
-  if (shape && "amountMinor" in shape && "currency" in shape) return "money";
+  if (shape && ("amountMinor" in shape || "amountMicros" in shape) && "currency" in shape)
+    return "money";
   if (shape && "qty" in shape && "unit" in shape) return "quantity";
   return "json";
 }

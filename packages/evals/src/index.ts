@@ -18,7 +18,7 @@ export {
   type Scorer,
 } from "./types";
 
-/** Identity helper so a product's scorer.ts is type-checked against `Scorer`. @provisional */
+/** Identity helper so a product's scorer.ts is type-checked against `Scorer`. */
 export function defineScorer<E>(scorer: import("./types").Scorer<E>): import("./types").Scorer<E> {
   return scorer;
 }

@@ -1,0 +1,26 @@
+From: sales@globalindustrialsupplyinc.example
+Subject: RE: quote request
+
+Good afternoon,
+
+Thank you for your enquiry. Global Industrial Supply Inc is pleased to quote as follows.
+Quotation Q-211-2
+Quote date: 03/11/2026
+Valid until: 02/12/2026
+Currency: USD
+
+REQ-1001 Hex bolt M8x40 zinc plated 10 pack of 50 15.70
+REQ-1001 Hex bolt M8x40 zinc plated 20 pack of 50 14.70
+REQ-1002 Flat washer M8 stainless 10 pack of 50 23.59
+REQ-1002 Flat washer M8 stainless 20 pack of 50 22.09
+REQ-1003 Nylon cable tie 300mm black 10 pack of 50 29.97
+REQ-1003 Nylon cable tie 300mm black 20 pack of 50 28.06
+REQ-1004 Safety gloves nitrile large 10 pack of 50 14.77
+REQ-1004 Safety gloves nitrile large 20 pack of 50 13.83
+
+Freight: 120.00
+Lead time: 2-3 weeks
+Exclusions: Prices exclude VAT
+
+Kind regards,
+Sales team

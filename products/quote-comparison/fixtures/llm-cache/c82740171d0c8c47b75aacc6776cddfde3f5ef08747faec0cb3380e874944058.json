@@ -1,0 +1,146 @@
+{
+  "object": {
+    "supplierName": {
+      "value": "Apex Fasteners Ltd",
+      "quote": "Apex Fasteners Ltd",
+      "page": 1,
+      "row": null
+    },
+    "quoteReference": {
+      "value": "Q-204-1",
+      "quote": "Quotation Q-204-1",
+      "page": 1,
+      "row": null
+    },
+    "quoteDate": {
+      "value": "03/11/2026",
+      "quote": "Quote date: 03/11/2026",
+      "page": 1,
+      "row": null
+    },
+    "validUntil": {
+      "value": "02/12/2026",
+      "quote": "Valid until: 02/12/2026",
+      "page": 1,
+      "row": null
+    },
+    "currency": {
+      "value": "NGN",
+      "quote": "Currency: NGN",
+      "page": 1,
+      "row": null
+    },
+    "freight": {
+      "value": "25,000.00",
+      "quote": "Freight: 25,000.00",
+      "page": 1,
+      "row": null
+    },
+    "leadTime": {
+      "value": "10 working days",
+      "quote": "Lead time: 10 working days",
+      "page": 1,
+      "row": null
+    },
+    "exclusions": {
+      "value": "Prices exclude VAT",
+      "quote": "Exclusions: Prices exclude VAT",
+      "page": 1,
+      "row": null
+    },
+    "lines": [
+      {
+        "itemCode": "REQ-1001",
+        "description": "Hex bolt M8x40 zinc plated",
+        "quantity": "100",
+        "unit": "each",
+        "unitPrice": "1,264.03",
+        "quote": "REQ-1001 Hex bolt M8x40 zinc plated 100 each 1,264.03",
+        "page": 1,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1001",
+        "description": "Hex bolt M8x40 zinc plated",
+        "quantity": "500",
+        "unit": "each",
+        "unitPrice": "1,188.19",
+        "quote": "REQ-1001 Hex bolt M8x40 zinc plated 500 each 1,188.19",
+        "page": 1,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1001",
+        "description": "Hex bolt M8x40 zinc plated",
+        "quantity": "1000",
+        "unit": "each",
+        "unitPrice": "1,112.35",
+        "quote": "REQ-1001 Hex bolt M8x40 zinc plated 1000 each 1,112.35",
+        "page": 1,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1002",
+        "description": "Flat washer M8 stainless",
+        "quantity": "100",
+        "unit": "each",
+        "unitPrice": "1,013.53",
+        "quote": "REQ-1002 Flat washer M8 stainless 100 each 1,013.53",
+        "page": 1,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1002",
+        "description": "Flat washer M8 stainless",
+        "quantity": "500",
+        "unit": "each",
+        "unitPrice": "952.72",
+        "quote": "REQ-1002 Flat washer M8 stainless 500 each 952.72",
+        "page": 1,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1002",
+        "description": "Flat washer M8 stainless",
+        "quantity": "1000",
+        "unit": "each",
+        "unitPrice": "891.91",
+        "quote": "REQ-1002 Flat washer M8 stainless 1000 each 891.91",
+        "page": 1,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1003",
+        "description": "Nylon cable tie 300mm black",
+        "quantity": "100",
+        "unit": "each",
+        "unitPrice": "734.64",
+        "quote": "REQ-1003 Nylon cable tie 300mm black 100 each 734.64",
+        "page": 1,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1003",
+        "description": "Nylon cable tie 300mm black",
+        "quantity": "500",
+        "unit": "each",
+        "unitPrice": "690.56",
+        "quote": "REQ-1003 Nylon cable tie 300mm black 500 each 690.56",
+        "page": 1,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1003",
+        "description": "Nylon cable tie 300mm black",
+        "quantity": "1000",
+        "unit": "each",
+        "unitPrice": "646.48",
+        "quote": "REQ-1003 Nylon cable tie 300mm black 1000 each 646.48",
+        "page": 1,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

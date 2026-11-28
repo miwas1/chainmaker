@@ -1,5 +1,7 @@
 {
-  "tags": ["model-error"],
+  "tags": [
+    "model-error"
+  ],
   "layout": "classic",
   "supplier": "Granite Supply Co",
   "settings": {

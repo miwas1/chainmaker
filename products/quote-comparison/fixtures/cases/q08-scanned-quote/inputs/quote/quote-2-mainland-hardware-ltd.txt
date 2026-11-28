@@ -1,0 +1,24 @@
+From: sales@mainlandhardwareltd.example
+Subject: RE: quote request
+
+Good afternoon,
+
+Thank you for your enquiry. Mainland Hardware Ltd is pleased to quote as follows.
+Quotation Q-208-2
+Quote date: 03/11/2026
+Valid until: 16/11/2026
+Currency: NGN
+
+REQ-1001 Hex bolt M8x40 zinc plated 2 pack of 50 38,527.00
+REQ-1001 Hex bolt M8x40 zinc plated 10 pack of 50 36,215.00
+REQ-1001 Hex bolt M8x40 zinc plated 20 pack of 50 33,903.50
+REQ-1002 Flat washer M8 stainless 2 pack of 50 82,766.50
+REQ-1002 Flat washer M8 stainless 10 pack of 50 77,800.50
+REQ-1002 Flat washer M8 stainless 20 pack of 50 72,834.50
+
+Freight: included
+Lead time: Ex stock
+Exclusions: Prices exclude VAT
+
+Kind regards,
+Sales team

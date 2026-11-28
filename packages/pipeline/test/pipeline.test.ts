@@ -240,6 +240,9 @@ describe("verify sources", () => {
     expect(valueInQuote("1284.50", "INV-1 1,284.50")).toBe(true);
     expect(valueInQuote("10", "14/10/2026")).toBe(false);
     expect(valueInQuote("INV-1042", "inv-1042 widgets")).toBe(true);
+    // A space-grouped reading must not hide the plain one.
+    expect(valueInQuote("106,734.00", "black 2 pack of 50 106,734.00")).toBe(true);
+    expect(valueInQuote("1 284,50", "total 1 284,50")).toBe(true);
   });
 });
 

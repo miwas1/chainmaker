@@ -1,0 +1,146 @@
+{
+  "object": {
+    "supplierName": {
+      "value": "EuroTools GmbH",
+      "quote": "EuroTools GmbH is pleased to quote",
+      "page": null,
+      "row": null
+    },
+    "quoteReference": {
+      "value": "Q-207-1",
+      "quote": "Quotation Q-207-1",
+      "page": null,
+      "row": null
+    },
+    "quoteDate": {
+      "value": "03/11/2026",
+      "quote": "Quote date: 03/11/2026",
+      "page": null,
+      "row": null
+    },
+    "validUntil": {
+      "value": "23/11/2026",
+      "quote": "Valid until: 23/11/2026",
+      "page": null,
+      "row": null
+    },
+    "currency": {
+      "value": "EUR",
+      "quote": "Currency: EUR",
+      "page": null,
+      "row": null
+    },
+    "freight": {
+      "value": "350.00",
+      "quote": "Freight: 350.00",
+      "page": null,
+      "row": null
+    },
+    "leadTime": {
+      "value": "3 weeks",
+      "quote": "Lead time: 3 weeks",
+      "page": null,
+      "row": null
+    },
+    "exclusions": {
+      "value": "Prices exclude VAT",
+      "quote": "Exclusions: Prices exclude VAT",
+      "page": null,
+      "row": null
+    },
+    "lines": [
+      {
+        "itemCode": null,
+        "description": "Zinc plated hex bolt M8x40",
+        "quantity": "100",
+        "unit": "each",
+        "unitPrice": "0.21",
+        "quote": "Zinc plated hex bolt M8x40 100 each 0.21",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": null,
+        "description": "Zinc plated hex bolt M8x40",
+        "quantity": "500",
+        "unit": "each",
+        "unitPrice": "0.20",
+        "quote": "Zinc plated hex bolt M8x40 500 each 0.20",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": null,
+        "description": "Zinc plated hex bolt M8x40",
+        "quantity": "1000",
+        "unit": "each",
+        "unitPrice": "0.19",
+        "quote": "Zinc plated hex bolt M8x40 1000 each 0.19",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": null,
+        "description": "Stainless flat washer M8",
+        "quantity": "100",
+        "unit": "each",
+        "unitPrice": "0.94",
+        "quote": "Stainless flat washer M8 100 each 0.94",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": null,
+        "description": "Stainless flat washer M8",
+        "quantity": "500",
+        "unit": "each",
+        "unitPrice": "0.88",
+        "quote": "Stainless flat washer M8 500 each 0.88",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": null,
+        "description": "Stainless flat washer M8",
+        "quantity": "1000",
+        "unit": "each",
+        "unitPrice": "0.82",
+        "quote": "Stainless flat washer M8 1000 each 0.82",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": null,
+        "description": "Black nylon cable tie 300mm",
+        "quantity": "100",
+        "unit": "each",
+        "unitPrice": "0.87",
+        "quote": "Black nylon cable tie 300mm 100 each 0.87",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": null,
+        "description": "Black nylon cable tie 300mm",
+        "quantity": "500",
+        "unit": "each",
+        "unitPrice": "0.82",
+        "quote": "Black nylon cable tie 300mm 500 each 0.82",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": null,
+        "description": "Black nylon cable tie 300mm",
+        "quantity": "1000",
+        "unit": "each",
+        "unitPrice": "0.77",
+        "quote": "Black nylon cable tie 300mm 1000 each 0.77",
+        "page": null,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

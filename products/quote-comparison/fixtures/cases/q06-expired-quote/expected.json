@@ -1,0 +1,129 @@
+{
+  "baseCurrency": "NGN",
+  "cells": [
+    {
+      "key": "REQ1001|100|apex fasteners",
+      "line": "REQ-1001",
+      "tierQty": 100,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": 139685,
+      "unitPriceMicros": 1396850000,
+      "landedUnitCostMicros": 1521850000,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1001|100|mainland hardware",
+      "line": "REQ-1001",
+      "tierQty": 100,
+      "supplier": "Mainland Hardware Ltd",
+      "quotedPriceMinor": 7543000,
+      "unitPriceMicros": 1508600000,
+      "landedUnitCostMicros": 1508600000,
+      "leadTimeDays": 0
+    },
+    {
+      "key": "REQ1001|500|apex fasteners",
+      "line": "REQ-1001",
+      "tierQty": 500,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": 131304,
+      "unitPriceMicros": 1313040000,
+      "landedUnitCostMicros": 1338040000,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1001|500|mainland hardware",
+      "line": "REQ-1001",
+      "tierQty": 500,
+      "supplier": "Mainland Hardware Ltd",
+      "quotedPriceMinor": 7090400,
+      "unitPriceMicros": 1418080000,
+      "landedUnitCostMicros": 1418080000,
+      "leadTimeDays": 0
+    },
+    {
+      "key": "REQ1001|1000|apex fasteners",
+      "line": "REQ-1001",
+      "tierQty": 1000,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": 122923,
+      "unitPriceMicros": 1229230000,
+      "landedUnitCostMicros": 1241730000,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1001|1000|mainland hardware",
+      "line": "REQ-1001",
+      "tierQty": 1000,
+      "supplier": "Mainland Hardware Ltd",
+      "quotedPriceMinor": 6637850,
+      "unitPriceMicros": 1327570000,
+      "landedUnitCostMicros": 1327570000,
+      "leadTimeDays": 0
+    },
+    {
+      "key": "REQ1002|100|apex fasteners",
+      "line": "REQ-1002",
+      "tierQty": 100,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": 183642,
+      "unitPriceMicros": 1836420000,
+      "landedUnitCostMicros": 1961420000,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1002|100|mainland hardware",
+      "line": "REQ-1002",
+      "tierQty": 100,
+      "supplier": "Mainland Hardware Ltd",
+      "quotedPriceMinor": 9916650,
+      "unitPriceMicros": 1983330000,
+      "landedUnitCostMicros": 1983330000,
+      "leadTimeDays": 0
+    },
+    {
+      "key": "REQ1002|500|apex fasteners",
+      "line": "REQ-1002",
+      "tierQty": 500,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": 172623,
+      "unitPriceMicros": 1726230000,
+      "landedUnitCostMicros": 1751230000,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1002|500|mainland hardware",
+      "line": "REQ-1002",
+      "tierQty": 500,
+      "supplier": "Mainland Hardware Ltd",
+      "quotedPriceMinor": 9321650,
+      "unitPriceMicros": 1864330000,
+      "landedUnitCostMicros": 1864330000,
+      "leadTimeDays": 0
+    },
+    {
+      "key": "REQ1002|1000|apex fasteners",
+      "line": "REQ-1002",
+      "tierQty": 1000,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": 161605,
+      "unitPriceMicros": 1616050000,
+      "landedUnitCostMicros": 1628550000,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1002|1000|mainland hardware",
+      "line": "REQ-1002",
+      "tierQty": 1000,
+      "supplier": "Mainland Hardware Ltd",
+      "quotedPriceMinor": 8726650,
+      "unitPriceMicros": 1745330000,
+      "landedUnitCostMicros": 1745330000,
+      "leadTimeDays": 0
+    }
+  ],
+  "summary": {
+    "suppliers": 2,
+    "lines": 2
+  }
+}

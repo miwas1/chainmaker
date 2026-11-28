@@ -10,10 +10,76 @@ Updated at the end of every phase. Phases are defined in `docs/BUILD_SPEC.md`, s
 | 3 | Replay tests | Done (2026-11-28), live run waiting for keys |
 | 4 | Dynamic UI | Done (2026-11-28) |
 | 5 | Accounts, isolation, metering | Done (2026-11-28) |
-| 6 | Product 2 (quote comparison), then consolidate | Not started |
+| 6 | Product 2 (quote comparison), then consolidate | Done (2026-11-28) |
 | 7 | Email intake and product 3 (email-to-order desk) | Not started |
 | 8 | Payments | Not started |
 | 9 | Ready to deploy | Not started |
+
+## Phase 6: Product 2, then consolidate (done)
+
+What exists:
+
+- `products/quote-comparison` (section 15.2): a quote request plus supplier quotes (PDF, scan,
+  XLSX, CSV or pasted text) and the org's unit and currency-rate tables in; a comparison grid
+  out. Each cell (line × quantity tier × supplier) holds the quoted price as printed, the unit
+  price per request unit and the landed unit cost in the base currency, all computed in code
+  with `PreciseMoney` (integer micro-units, half-even rounding). Pack sizes ("box of 100",
+  "pack of 50"), dozens via the units table, quantity breaks, freight and lead times are parsed
+  in code. Flags: currency missing, rate missing, freight missing, vague lead time, quote
+  expired, low-confidence description match, line or tier not quoted, pack size missing,
+  ambiguous or mismatched units, ambiguous parses, and missing or unverified sources.
+- `compare` panel (rows × columns grid with best value highlighted) and an XLSX export whose
+  first sheet pivots the same grid (one block per line) with a details sheet behind it.
+- Kit additions used by product 2: `PreciseMoney` and `PreciseMoneySchema`, `parseUnit`,
+  `normalizeUnit`, `parseQuantityList`, `parseLeadTime`, XLSX pivot export, export columns
+  derived from the review table, `recordSyntheticCases` (scripted answers recorded through the
+  real model-call path), `createTestClient` and `kitWorkerTestConfig`.
+- Consolidation: shared money schemas moved into `@kit/core`; each product's synthetic
+  document generator moved from `@kit/testing` into the product's own `scripts/` (only the
+  painting and formatting helpers stay shared); duplicated worker-test setup replaced by
+  `kitWorkerTestConfig`; unused kit exports deleted (`sourcedFrom`, `negateMoney`,
+  `MICROS_PER_UNIT`, `textAnswer`, `textOf`, `checkSettings`, `loadReference`); `@provisional`
+  removed from `definePack`, `defineProductConfig`, `defineScorer`, `recordSyntheticCases`,
+  `createProductWorker` and `kitWorkerTestConfig`.
+- `tools/new-product`: `pnpm new-product <slug> --domain <domain> [--name]` copies a template
+  (config, wrangler with the production custom domain, a one-input pack with one reference
+  set, a check, a UI manifest, a CSV export, scorer, fixture script, replay test and an
+  upload-to-export Worker test), installs and records the sample case. CI job `scaffold`
+  repeats the check on every push.
+- `docs/new-product.md`: brief → design table → scaffold → pack → replay cases → tests → run
+  locally → done checklist, written for a fresh Claude Code session.
+
+Verified:
+
+- Product 2 replay set: 12 synthetic cases (clean, familiar, unfamiliar layouts, a scanned
+  quote, descriptions-only matching, dozens and GBP, EUR and USD with conversion, a fabricated
+  price from the model). Passes the default rule: 861 correct values, 3 wrong but flagged (the
+  fabricated price), 0 wrong-unflagged, 0 missed-unflagged.
+- Product 1 still passes: 15 cases, 111 correct, 0 wrong-unflagged, 0 missed-unflagged.
+- Upload-to-workbook Worker test for product 2 (three suppliers, three formats).
+- `pnpm new-product demo-product --domain demo.example` then `typecheck`, `test` (replay case
+  plus sign-up-free upload → run → approve → CSV export in the Workers runtime), `build` and
+  `dev` (health, public info and the SPA page served) all pass with no edits. The demo folder
+  was deleted afterwards.
+
+Product-specific lines (non-blank):
+
+| | statement-reconciler | quote-comparison |
+| --- | --- | --- |
+| Pack code (schemas, definition, prompts, checks, pack, product config) | 849 | 673 |
+| UI manifest (`ui.ts`) | 80 | 84 |
+| Custom UI (components, client, styles) | 52 | 5 |
+| Scorer | 72 | 62 |
+| Synthetic document generator and fixture script | 893 | 720 |
+| Tests | 832 | 144 |
+| Scaffolded boilerplate (worker, Vite, Vitest, wrangler, tsconfigs, HTML) | 135 | 131 |
+
+Product 1's tests include the Phase 4 and 5 kit tests that run through it (accounts,
+isolation, roles, overrides, browser test).
+
+Deferred:
+
+- Live replay run for both products (needs model keys and the user's go-ahead).
 
 ## Phase 5: Accounts, isolation, metering (done)
 

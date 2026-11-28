@@ -1,0 +1,56 @@
+{
+  "object": {
+    "requestReference": {
+      "value": "RFQ-2026-311",
+      "quote": "Request for quotation RFQ-2026-311",
+      "page": 1,
+      "row": null
+    },
+    "requestDate": {
+      "value": "02/11/2026",
+      "quote": "Date: 02/11/2026",
+      "page": 1,
+      "row": null
+    },
+    "lines": [
+      {
+        "itemCode": "REQ-1001",
+        "description": "Hex bolt M8x40 zinc plated",
+        "unit": "each",
+        "quantities": "100 / 500 / 1000",
+        "quote": "REQ-1001 Hex bolt M8x40 zinc plated each 100 / 500 / 1000",
+        "page": 1,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1002",
+        "description": "Flat washer M8 stainless",
+        "unit": "each",
+        "quantities": "100 / 500 / 1000",
+        "quote": "REQ-1002 Flat washer M8 stainless each 100 / 500 / 1000",
+        "page": 1,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1003",
+        "description": "Nylon cable tie 300mm black",
+        "unit": "each",
+        "quantities": "100 / 500 / 1000",
+        "quote": "REQ-1003 Nylon cable tie 300mm black each 100 / 500 / 1000",
+        "page": 1,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-1004",
+        "description": "Safety gloves nitrile large",
+        "unit": "each",
+        "quantities": "100 / 500 / 1000",
+        "quote": "REQ-1004 Safety gloves nitrile large each 100 / 500 / 1000",
+        "page": 1,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

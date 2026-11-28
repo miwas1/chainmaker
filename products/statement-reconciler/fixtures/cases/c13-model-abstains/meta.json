@@ -1,5 +1,8 @@
 {
-  "tags": ["model-error", "clean"],
+  "tags": [
+    "model-error",
+    "clean"
+  ],
   "layout": "running-balance",
   "supplier": "Summit Pumps Inc",
   "settings": {

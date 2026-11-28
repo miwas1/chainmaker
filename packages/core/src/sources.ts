@@ -165,8 +165,3 @@ export type Verified<T> = T extends SourcedBrand & { value: infer V }
       : T extends object
         ? { [K in keyof T]: Verified<T[K]> }
         : T;
-
-/** A `Sourced<T>` built in code (e.g. from reference data), already verified. */
-export function sourcedFrom<T>(value: T | null, source: SourceRef | null): Sourced<T> {
-  return { value, source, sourceStatus: source ? "verified" : "missing" };
-}

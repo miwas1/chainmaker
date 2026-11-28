@@ -1,0 +1,116 @@
+{
+  "object": {
+    "supplierName": {
+      "value": "Apex Fasteners Ltd",
+      "quote": "Apex Fasteners Ltd is pleased to quote",
+      "page": null,
+      "row": null
+    },
+    "quoteReference": {
+      "value": "Q-209-2",
+      "quote": "Quotation Q-209-2",
+      "page": null,
+      "row": null
+    },
+    "quoteDate": {
+      "value": "03/11/2026",
+      "quote": "Quote date: 03/11/2026",
+      "page": null,
+      "row": null
+    },
+    "validUntil": {
+      "value": "02/12/2026",
+      "quote": "Valid until: 02/12/2026",
+      "page": null,
+      "row": null
+    },
+    "currency": {
+      "value": "NGN",
+      "quote": "Currency: NGN",
+      "page": null,
+      "row": null
+    },
+    "freight": {
+      "value": "25,000.00",
+      "quote": "Freight: 25,000.00",
+      "page": null,
+      "row": null
+    },
+    "leadTime": {
+      "value": "10 working days",
+      "quote": "Lead time: 10 working days",
+      "page": null,
+      "row": null
+    },
+    "exclusions": {
+      "value": "Prices exclude VAT",
+      "quote": "Exclusions: Prices exclude VAT",
+      "page": null,
+      "row": null
+    },
+    "lines": [
+      {
+        "itemCode": "REQ-2001",
+        "description": "Masking tape 48mm",
+        "quantity": "120",
+        "unit": "each",
+        "unitPrice": "417.06",
+        "quote": "REQ-2001 Masking tape 48mm 120 each 417.06",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-2001",
+        "description": "Masking tape 48mm",
+        "quantity": "600",
+        "unit": "each",
+        "unitPrice": "392.04",
+        "quote": "REQ-2001 Masking tape 48mm 600 each 392.04",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-2001",
+        "description": "Masking tape 48mm",
+        "quantity": "1200",
+        "unit": "each",
+        "unitPrice": "367.01",
+        "quote": "REQ-2001 Masking tape 48mm 1200 each 367.01",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-2002",
+        "description": "Marker pen permanent black",
+        "quantity": "120",
+        "unit": "each",
+        "unitPrice": "1,979.92",
+        "quote": "REQ-2002 Marker pen permanent black 120 each 1,979.92",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-2002",
+        "description": "Marker pen permanent black",
+        "quantity": "600",
+        "unit": "each",
+        "unitPrice": "1,861.12",
+        "quote": "REQ-2002 Marker pen permanent black 600 each 1,861.12",
+        "page": null,
+        "row": null
+      },
+      {
+        "itemCode": "REQ-2002",
+        "description": "Marker pen permanent black",
+        "quantity": "1200",
+        "unit": "each",
+        "unitPrice": "1,742.33",
+        "quote": "REQ-2002 Marker pen permanent black 1200 each 1,742.33",
+        "page": null,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

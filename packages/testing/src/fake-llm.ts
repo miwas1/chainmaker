@@ -45,10 +45,6 @@ export function objectAnswer(object: unknown, tokens = { input: 1200, output: 30
   return { object, inputTokens: tokens.input, outputTokens: tokens.output };
 }
 
-export function textAnswer(text: string, tokens = { input: 200, output: 20 }): DriverResult {
-  return { text, inputTokens: tokens.input, outputTokens: tokens.output };
-}
-
 export const matchStep =
   (prefix: string) =>
   (request: DriverRequest): boolean =>
@@ -62,9 +58,4 @@ async function sha256Hex(data: Uint8Array): Promise<string> {
 /** SHA-256 of every file part in a request, for scripting answers per document. */
 export async function fileHashes(request: DriverRequest): Promise<string[]> {
   return Promise.all(request.parts.flatMap((p) => (p.type === "file" ? [sha256Hex(p.data)] : [])));
-}
-
-/** All text parts joined, for scripting answers to spreadsheet/email (text) inputs. */
-export function textOf(request: DriverRequest): string {
-  return request.parts.flatMap((p) => (p.type === "text" ? [p.text] : [])).join("\n");
 }

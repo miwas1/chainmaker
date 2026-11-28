@@ -1,3 +1,4 @@
+export { bytesFromDataUrl, createTestClient, type Fetcher, type TestSession } from "./api-client";
 export {
   createScriptedDriver,
   fileHashes,
@@ -6,6 +7,4 @@ export {
   type ScriptedAnswer,
   type ScriptedDriver,
   type ScriptRule,
-  textAnswer,
-  textOf,
 } from "./fake-llm";

@@ -1,0 +1,10 @@
+{
+  "tags": [
+    "model-error"
+  ],
+  "settings": {
+    "currency": "NGN",
+    "dateOrder": "dmy"
+  },
+  "recordedWith": "scripted"
+}

@@ -1,0 +1,129 @@
+{
+  "baseCurrency": "NGN",
+  "cells": [
+    {
+      "key": "REQ1001|100|apex fasteners",
+      "line": "REQ-1001",
+      "tierQty": 100,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": null,
+      "unitPriceMicros": null,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1001|100|global industrial supply",
+      "line": "REQ-1001",
+      "tierQty": 100,
+      "supplier": "Global Industrial Supply Inc",
+      "quotedPriceMinor": 4154,
+      "unitPriceMicros": 664847700,
+      "landedUnitCostMicros": 1625147700,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1001|500|apex fasteners",
+      "line": "REQ-1001",
+      "tierQty": 500,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": null,
+      "unitPriceMicros": null,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1001|500|global industrial supply",
+      "line": "REQ-1001",
+      "tierQty": 500,
+      "supplier": "Global Industrial Supply Inc",
+      "quotedPriceMinor": 3905,
+      "unitPriceMicros": 624995250,
+      "landedUnitCostMicros": 817055250,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1001|1000|apex fasteners",
+      "line": "REQ-1001",
+      "tierQty": 1000,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": null,
+      "unitPriceMicros": null,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1001|1000|global industrial supply",
+      "line": "REQ-1001",
+      "tierQty": 1000,
+      "supplier": "Global Industrial Supply Inc",
+      "quotedPriceMinor": 3656,
+      "unitPriceMicros": 585142800,
+      "landedUnitCostMicros": 681172800,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1002|100|apex fasteners",
+      "line": "REQ-1002",
+      "tierQty": 100,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": null,
+      "unitPriceMicros": null,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1002|100|global industrial supply",
+      "line": "REQ-1002",
+      "tierQty": 100,
+      "supplier": "Global Industrial Supply Inc",
+      "quotedPriceMinor": 10970,
+      "unitPriceMicros": 1755748500,
+      "landedUnitCostMicros": 2716048500,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1002|500|apex fasteners",
+      "line": "REQ-1002",
+      "tierQty": 500,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": null,
+      "unitPriceMicros": null,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1002|500|global industrial supply",
+      "line": "REQ-1002",
+      "tierQty": 500,
+      "supplier": "Global Industrial Supply Inc",
+      "quotedPriceMinor": 10312,
+      "unitPriceMicros": 1650435600,
+      "landedUnitCostMicros": 1842495600,
+      "leadTimeDays": 21
+    },
+    {
+      "key": "REQ1002|1000|apex fasteners",
+      "line": "REQ-1002",
+      "tierQty": 1000,
+      "supplier": "Apex Fasteners Ltd",
+      "quotedPriceMinor": null,
+      "unitPriceMicros": null,
+      "landedUnitCostMicros": null,
+      "leadTimeDays": 14
+    },
+    {
+      "key": "REQ1002|1000|global industrial supply",
+      "line": "REQ-1002",
+      "tierQty": 1000,
+      "supplier": "Global Industrial Supply Inc",
+      "quotedPriceMinor": 9653,
+      "unitPriceMicros": 1544962650,
+      "landedUnitCostMicros": 1640992650,
+      "leadTimeDays": 21
+    }
+  ],
+  "summary": {
+    "suppliers": 2,
+    "lines": 2
+  }
+}

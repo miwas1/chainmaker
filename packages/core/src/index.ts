@@ -18,10 +18,10 @@ export {
   currencyFromMarker,
   formatMoney,
   type Money,
+  MoneySchema,
   minorDigits,
   money,
   moneyToDecimal,
-  negateMoney,
   parseAmount,
   subMoney,
   sumMoney,
@@ -49,6 +49,17 @@ export {
   type SummaryResult,
   type TierName,
 } from "./pack";
+export {
+  addPrecise,
+  dividePrecise,
+  formatPrecise,
+  multiplyPrecise,
+  type PreciseMoney,
+  PreciseMoneySchema,
+  parseDecimal,
+  toMoney,
+  toPrecise,
+} from "./precise";
 export {
   defineProductConfig,
   mailFrom,
@@ -79,7 +90,6 @@ export {
   SourceRefSchema,
   type SourceStatus,
   sourced,
-  sourcedFrom,
   sourcedRecord,
   sourcedRegistry,
   type Verified,
@@ -104,3 +114,12 @@ export {
   type UiOverrides,
   UiOverridesSchema,
 } from "./ui";
+export {
+  type LeadTime,
+  normalizeUnit,
+  parseLeadTime,
+  parseQuantityList,
+  parseUnit,
+  type UnitParse,
+  type UnitResult,
+} from "./units";

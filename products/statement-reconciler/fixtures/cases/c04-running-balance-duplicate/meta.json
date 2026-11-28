@@ -1,5 +1,7 @@
 {
-  "tags": ["familiar"],
+  "tags": [
+    "familiar"
+  ],
   "layout": "running-balance",
   "supplier": "Pennine Electrical Ltd",
   "settings": {

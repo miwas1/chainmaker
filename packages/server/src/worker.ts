@@ -18,8 +18,6 @@ export interface ProductWorkerOptions extends LlmOptions {
  *   const product = createProductWorker(pack, { config });
  *   export default { fetch: product.fetch };
  *   export const RunWorkflow = product.Workflow;
- *
- * @provisional
  */
 export function createProductWorker(pack: AnyPack, options: ProductWorkerOptions) {
   const api = createApi(pack, {
