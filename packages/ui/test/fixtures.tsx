@@ -98,6 +98,7 @@ export function detail(items: Item[], runExtra: Partial<RunDetail["run"]> = {}):
       approvedAt: null,
       exportedAt: null,
       reviewSeconds: 0,
+      intake: null,
       ...runExtra,
     },
     items,

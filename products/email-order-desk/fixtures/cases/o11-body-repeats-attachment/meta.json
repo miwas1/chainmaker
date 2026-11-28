@@ -1,0 +1,17 @@
+{
+  "tags": [
+    "familiar",
+    "duplicate",
+    "pdf"
+  ],
+  "settings": {
+    "currency": "USD",
+    "dateOrder": "dmy"
+  },
+  "intake": {
+    "from": "orders@harbourmaint.example",
+    "fromName": "Dave Ince",
+    "subject": "Order HM-3325"
+  },
+  "recordedWith": "scripted"
+}

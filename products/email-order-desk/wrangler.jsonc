@@ -1,0 +1,64 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Must equal `slug` in product.config.ts (checked by tools/repo-checks).
+  "name": "email-order-desk",
+  "main": "./worker.ts",
+  "compatibility_date": "2026-11-28",
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "email-order-desk",
+      // Placeholder for local development.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../../packages/server/migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "email-order-desk-files" }],
+  "workflows": [
+    { "name": "email-order-desk-run", "binding": "RUN_WORKFLOW", "class_name": "RunWorkflow" }
+  ],
+  // Local development only. Named environments do not inherit vars.
+  "vars": {
+    "DEV_CURRENCY": "USD",
+    "LLM_MODE": "replay",
+    "LLM_TRANSPORT": "direct",
+    "APP_URL": "http://localhost:5173",
+    // Local test mail has no Authentication-Results header from Cloudflare.
+    "EMAIL_REQUIRE_DMARC": "false"
+  },
+  "observability": { "enabled": true },
+  "upload_source_maps": true,
+  "env": {
+    "production": {
+      "routes": [{ "pattern": "orders.example.com", "custom_domain": true }],
+      "workers_dev": false,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "email-order-desk-production",
+          "database_id": "REPLACE_WITH_PRODUCTION_D1_ID",
+          "migrations_dir": "../../packages/server/migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "email-order-desk-production-files" }],
+      "workflows": [
+        {
+          "name": "email-order-desk-production-run",
+          "binding": "RUN_WORKFLOW",
+          "class_name": "RunWorkflow"
+        }
+      ],
+      "vars": {
+        "APP_URL": "https://orders.example.com",
+        "MAIL_FROM": "no-reply@orders.example.com",
+        "LLM_TRANSPORT": "gateway",
+        "LLM_GATEWAY_KEYS": "stored"
+      }
+    }
+  }
+}

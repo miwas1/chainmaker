@@ -14,5 +14,5 @@ const product = createProductWorker(pack, {
   mailer: () => mailbox,
 });
 
-export default { fetch: product.fetch };
+export default { fetch: product.fetch, email: product.email };
 export const RunWorkflow = product.Workflow;

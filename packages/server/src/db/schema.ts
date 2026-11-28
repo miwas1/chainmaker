@@ -73,6 +73,8 @@ export const runs = sqliteTable(
     approvedBy: text("approved_by"),
     exportedAt: text("exported_at"),
     reviewSeconds: integer("review_seconds").notNull().default(0),
+    /** Email runs: sender, subject, message ID, received time and the raw message's R2 key. */
+    intake: json("intake"),
   },
   (t) => [index("runs_org_status_created").on(t.orgId, t.status, t.createdAt)],
 );
@@ -234,4 +236,18 @@ export const rateLimits = sqliteTable("rate_limits", {
   key: text("key").primaryKey(),
   windowStart: integer("window_start").notNull(),
   count: integer("count").notNull(),
+});
+
+/**
+ * Email intake per org: the local part of its address (`<localPart>@<EMAIL_INTAKE_DOMAIN>`) and
+ * the senders it accepts. The email handler resolves the org from the local part before any
+ * org is known, through `resolveIntakeAddress` in the data layer.
+ */
+export const intakeAddresses = sqliteTable("intake_addresses", {
+  orgId: text("org_id").primaryKey(),
+  localPart: text("local_part").notNull().unique(),
+  /** Exact addresses ("buyer@customer.com") or whole domains ("@customer.com"). */
+  allowlist: json("allowlist").notNull(),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: text("updated_at").notNull(),
 });

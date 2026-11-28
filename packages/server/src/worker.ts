@@ -1,5 +1,6 @@
 import type { AnyPack, ProductConfig } from "@kit/core";
 import { type ApiOptions, createApi, type ResolveIdentity } from "./api";
+import { createEmailHandler, type EmailIntakeOptions, type InboundEmail } from "./email";
 import type { KitEnv } from "./env";
 import type { LlmOptions } from "./llm";
 import { createRunWorkflow } from "./workflow";
@@ -9,14 +10,16 @@ export interface ProductWorkerOptions extends LlmOptions {
   resolveIdentity?: ResolveIdentity;
   mailer?: ApiOptions["mailer"];
   maxUploadBytes?: ApiOptions["maxUploadBytes"];
+  email?: EmailIntakeOptions;
 }
 
 /**
- * Returns a product Worker: `fetch` (the Hono API plus static assets) and the pipeline
- * Workflow class. The product's worker.ts exports both:
+ * Returns a product Worker: `fetch` (the Hono API plus static assets), `email` (inbound mail
+ * from Email Routing; rejects everything unless the pack declares `intake.email`) and the
+ * pipeline Workflow class. The product's worker.ts exports them:
  *
  *   const product = createProductWorker(pack, { config });
- *   export default { fetch: product.fetch };
+ *   export default { fetch: product.fetch, email: product.email };
  *   export const RunWorkflow = product.Workflow;
  */
 export function createProductWorker(pack: AnyPack, options: ProductWorkerOptions) {
@@ -36,5 +39,8 @@ export function createProductWorker(pack: AnyPack, options: ProductWorkerOptions
     if (env.ASSETS) return env.ASSETS.fetch(request);
     return new Response("Not found", { status: 404 });
   };
-  return { fetch, Workflow, api };
+  const handleEmail = createEmailHandler(pack, options.email);
+  const email = (message: InboundEmail, env: KitEnv, _ctx?: ExecutionContext) =>
+    handleEmail(message, env);
+  return { fetch, email, Workflow, api };
 }

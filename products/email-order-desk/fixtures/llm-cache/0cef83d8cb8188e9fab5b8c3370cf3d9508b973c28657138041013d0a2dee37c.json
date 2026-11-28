@@ -1,0 +1,52 @@
+{
+  "object": {
+    "customerName": {
+      "value": "Northgate Facilities Management",
+      "quote": "Purchasing, Northgate Facilities Management",
+      "page": null,
+      "row": null
+    },
+    "customerAccount": {
+      "value": null,
+      "quote": null,
+      "page": null,
+      "row": null
+    },
+    "poNumber": {
+      "value": "NG-77141",
+      "quote": "PO number: NG-77141",
+      "page": null,
+      "row": null
+    },
+    "requestedDate": {
+      "value": "17/12/2026",
+      "quote": "Required by: 17/12/2026",
+      "page": null,
+      "row": null
+    },
+    "lines": [
+      {
+        "partNumber": "NG/40999",
+        "description": "LED panel 600 x 600 36 watt",
+        "quantity": "4",
+        "unit": "cartons",
+        "requestedDate": null,
+        "quote": "- NG/40999 LED panel 600 x 600 36 watt - 4 cartons",
+        "page": null,
+        "row": null
+      },
+      {
+        "partNumber": "NG/50005",
+        "description": "Black PVC tape 19mm",
+        "quantity": "20",
+        "unit": "packs",
+        "requestedDate": null,
+        "quote": "- NG/50005 Black PVC tape 19mm - 20 packs",
+        "page": null,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

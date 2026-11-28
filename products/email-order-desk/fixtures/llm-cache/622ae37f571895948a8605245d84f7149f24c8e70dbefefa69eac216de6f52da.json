@@ -1,0 +1,62 @@
+{
+  "object": {
+    "customerName": {
+      "value": "Kelvin & Sons Contractors",
+      "quote": null,
+      "page": null,
+      "row": 1
+    },
+    "customerAccount": {
+      "value": null,
+      "quote": null,
+      "page": null,
+      "row": null
+    },
+    "poNumber": {
+      "value": "KS-2209",
+      "quote": null,
+      "page": null,
+      "row": 2
+    },
+    "requestedDate": {
+      "value": "10/12/2026",
+      "quote": null,
+      "page": null,
+      "row": 3
+    },
+    "lines": [
+      {
+        "partNumber": "K-1016",
+        "description": "16mm2 M8 tube lugs",
+        "quantity": "200",
+        "unit": "pcs",
+        "requestedDate": null,
+        "quote": null,
+        "page": null,
+        "row": 6
+      },
+      {
+        "partNumber": "K-2020",
+        "description": "20mm white conduit 3m",
+        "quantity": "60",
+        "unit": "ea",
+        "requestedDate": null,
+        "quote": null,
+        "page": null,
+        "row": 7
+      },
+      {
+        "partNumber": "K-3001",
+        "description": "M20 nylon glands",
+        "quantity": "5",
+        "unit": "packs of 10",
+        "requestedDate": null,
+        "quote": null,
+        "page": null,
+        "row": 8
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

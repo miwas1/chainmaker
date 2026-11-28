@@ -1,0 +1,20 @@
+{
+  "summary": {
+    "account": "C1003",
+    "lines": 2
+  },
+  "lines": [
+    {
+      "key": "line:K7020:1",
+      "sku": "CND-20",
+      "quantity": 40,
+      "unit": "each"
+    },
+    {
+      "key": "line:K4001:1",
+      "sku": "RCD-40-30",
+      "quantity": 3,
+      "unit": "each"
+    }
+  ]
+}

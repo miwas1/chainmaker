@@ -1,0 +1,42 @@
+{
+  "object": {
+    "customerName": {
+      "value": "Kelvin & Sons Contractors",
+      "quote": "Purchasing, Kelvin & Sons Contractors",
+      "page": null,
+      "row": null
+    },
+    "customerAccount": {
+      "value": null,
+      "quote": null,
+      "page": null,
+      "row": null
+    },
+    "poNumber": {
+      "value": "KS-2260",
+      "quote": "Subject: Order KS-2260",
+      "page": null,
+      "row": null
+    },
+    "requestedDate": {
+      "value": null,
+      "quote": null,
+      "page": null,
+      "row": null
+    },
+    "lines": [
+      {
+        "partNumber": "K-2020",
+        "description": "20mm white conduit 3m",
+        "quantity": "100",
+        "unit": "ea",
+        "requestedDate": null,
+        "quote": "- K-2020 20mm white conduit 3m - 100 ea",
+        "page": null,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

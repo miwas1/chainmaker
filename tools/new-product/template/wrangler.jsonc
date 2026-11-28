@@ -25,7 +25,9 @@
     "DEV_CURRENCY": "USD",
     "LLM_MODE": "replay",
     "LLM_TRANSPORT": "direct",
-    "APP_URL": "http://localhost:5173"
+    "APP_URL": "http://localhost:5173",
+    // Local test mail has no Authentication-Results header from Cloudflare.
+    "EMAIL_REQUIRE_DMARC": "false"
   },
   "observability": { "enabled": true },
   "upload_source_maps": true,

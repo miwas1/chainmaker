@@ -105,6 +105,92 @@ function OrgSettings({ app }: { app: AppInfo }) {
   );
 }
 
+interface IntakeInfo {
+  enabled: boolean;
+  domain: string | null;
+  address: string | null;
+  localPart: string | null;
+  allowlist: string[];
+}
+
+/** Owner-only: the org's intake address and the senders it accepts (Phase 7). */
+function EmailIntake() {
+  const qc = useQueryClient();
+  const info = useQuery({ queryKey: ["intake"], queryFn: () => api<IntakeInfo>("/intake") });
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const save = useMutation({
+    mutationFn: (allowlist: string[]) => api<IntakeInfo>("/intake", postJson({ allowlist }, "PUT")),
+    onSuccess: (data) => {
+      qc.setQueryData(["intake"], data);
+      setMessage({ ok: true, text: "Saved." });
+    },
+    onError: (err) => setMessage({ ok: false, text: (err as Error).message }),
+  });
+  const rotate = useMutation({
+    mutationFn: () => api<IntakeInfo>("/intake/rotate", postJson({})),
+    onSuccess: (data) => qc.setQueryData(["intake"], data),
+  });
+  if (info.isLoading) return <Spinner />;
+  if (!info.data?.enabled) return null;
+  const data = info.data;
+  const address = data.address ?? (data.localPart ? `${data.localPart}@<intake domain>` : null);
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const text = String(new FormData(e.currentTarget).get("allowlist") ?? "");
+    save.mutate(text.split(/[\s,;]+/).filter(Boolean));
+  };
+  return (
+    <Card title="Email intake">
+      <div className="flex flex-col gap-3 text-sm" data-testid="email-intake">
+        <p className="text-[var(--muted)]">
+          Forward orders to this address. Mail is accepted only from the senders below, and only
+          when their domain passes DMARC.
+        </p>
+        {address ? (
+          <div className="flex items-center gap-2">
+            <code className="rounded bg-[var(--hover)] px-2 py-1" data-testid="intake-address">
+              {address}
+            </code>
+            <Button size="sm" onClick={() => void navigator.clipboard?.writeText(address)}>
+              Copy
+            </Button>
+            <Button size="sm" onClick={() => rotate.mutate()} disabled={rotate.isPending}>
+              New address
+            </Button>
+          </div>
+        ) : (
+          <p>Save a sender list to create the address.</p>
+        )}
+        <form onSubmit={submit} className="flex flex-col gap-2">
+          <label htmlFor="allowlist" className="font-medium">
+            Allowed senders (one per line: buyer@customer.com or @customer.com)
+          </label>
+          <textarea
+            id="allowlist"
+            name="allowlist"
+            rows={4}
+            defaultValue={data.allowlist.join("\n")}
+            className="rounded border border-[var(--line)] bg-[var(--bg)] p-2 font-mono text-xs"
+          />
+          <span className="flex items-center gap-3">
+            <Button type="submit" variant="primary" size="sm" disabled={save.isPending}>
+              Save senders
+            </Button>
+            {message && (
+              <span
+                role="status"
+                className={message.ok ? "text-[var(--good)]" : "text-[var(--bad)]"}
+              >
+                {message.text}
+              </span>
+            )}
+          </span>
+        </form>
+      </div>
+    </Card>
+  );
+}
+
 function Members({ app }: { app: AppInfo }) {
   const qc = useQueryClient();
   const members = useQuery({
@@ -420,6 +506,7 @@ export function SettingsView({ app }: { app: AppInfo }) {
         {owner && <InterfaceOverrides app={app} />}
       </div>
       <div className="flex flex-col gap-6">
+        {owner && <EmailIntake />}
         {owner && <Members app={app} />}
         {owner && <AuditLog />}
       </div>

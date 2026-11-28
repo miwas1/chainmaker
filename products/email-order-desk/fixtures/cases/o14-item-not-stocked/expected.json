@@ -1,0 +1,20 @@
+{
+  "summary": {
+    "account": "C1001",
+    "lines": 2
+  },
+  "lines": [
+    {
+      "key": "line:BLFA01:1",
+      "sku": null,
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "key": "line:BLMCB32:1",
+      "sku": "MCB-32C",
+      "quantity": 8,
+      "unit": "each"
+    }
+  ]
+}

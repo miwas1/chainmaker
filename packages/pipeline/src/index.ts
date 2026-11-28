@@ -8,6 +8,7 @@ export {
   offsetPages,
   splitPdf,
 } from "./extract";
+export { createMatcher, matchPrompt } from "./match";
 export { KIT_EXTRACTION_PREAMBLE } from "./preamble";
 export { type PrepareOptions, prepareDocument, sha256Hex } from "./prepare";
 export {

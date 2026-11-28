@@ -2,12 +2,15 @@ import {
   type AnyPack,
   type CheckContext,
   type CheckSettings,
+  type Flag,
   hasUnresolvedBlock,
   type ReferenceAccessor,
+  type RunInfo,
 } from "@kit/core";
 import type { Llm } from "@kit/llm";
 import {
   assemble,
+  createMatcher,
   createReferenceAccessor,
   type DocumentRun,
   documentRunFlags,
@@ -18,7 +21,7 @@ import {
   runChecks,
   verifyExtraction,
 } from "@kit/pipeline";
-import type { OrgData, OrgSettings } from "./data";
+import type { OrgData, OrgSettings, RunRecord } from "./data";
 
 /**
  * Pipeline stages with persistence. Each loads its inputs from D1/R2, calls the pure stage
@@ -142,9 +145,38 @@ export async function loadReference(
   return out;
 }
 
+/** How the run arrived, for `ctx.run`. The sender comes from the checked email headers. */
+export function runInfo(run: RunRecord): RunInfo {
+  return run.channel === "email" && run.intake
+    ? {
+        channel: "email",
+        email: {
+          from: run.intake.from,
+          fromName: run.intake.fromName,
+          subject: run.intake.subject,
+        },
+      }
+    : { channel: run.channel === "replay" ? "replay" : "upload", email: null };
+}
+
+/** Run flags the kit adds from how the run arrived. */
+function intakeFlags(run: RunRecord): Flag[] {
+  const skipped = run.intake?.skippedAttachments ?? 0;
+  return skipped > 0
+    ? [
+        {
+          code: "attachments_skipped",
+          severity: "review",
+          message: `${skipped} attachment${skipped === 1 ? " was" : "s were"} not read (unsupported type or too many). Check the original email.`,
+        },
+      ]
+    : [];
+}
+
 export async function checkAndAssembleStage(
   pack: AnyPack,
   data: OrgData,
+  llm: Llm,
   runId: string,
 ): Promise<{ items: number }> {
   const run = await data.runs.get(runId);
@@ -190,9 +222,15 @@ export async function checkAndAssembleStage(
     extracted: extractedContext(pack, documentRuns),
     reference: await loadReference(pack, data, run.referenceVersions),
     settings,
+    run: runInfo(run),
+    match: createMatcher(llm, { orgId: data.orgId, runId }),
   };
   const { drafts, runFlags } = await runChecks(pack, ctx);
-  const assembled = assemble(pack, ctx, drafts, [...documentRunFlags(documentRuns), ...runFlags]);
+  const assembled = assemble(pack, ctx, drafts, [
+    ...intakeFlags(run),
+    ...documentRunFlags(documentRuns),
+    ...runFlags,
+  ]);
   await data.items.replaceForRun(runId, assembled.items);
   await data.runs.update(runId, {
     status: "ready_for_review",

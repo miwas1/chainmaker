@@ -1,0 +1,26 @@
+{
+  "summary": {
+    "account": "C1002",
+    "lines": 3
+  },
+  "lines": [
+    {
+      "key": "line:NG30101:1",
+      "sku": "SW-1G-2W",
+      "quantity": 25,
+      "unit": "each"
+    },
+    {
+      "key": "line:NG50005:1",
+      "sku": "TAPE-19-BK",
+      "quantity": 10,
+      "unit": "pack"
+    },
+    {
+      "key": "line:NG40212:1",
+      "sku": "PNL-LED-36",
+      "quantity": 2,
+      "unit": "carton"
+    }
+  ]
+}

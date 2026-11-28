@@ -1,0 +1,13 @@
+From: Priya Shah <purchasing@northgate-fm.example>
+To: orders@in.orders.example.com
+Date: 2026-11-30T09:12:00.000Z
+Subject: Order NG-77120
+
+Hi team,
+
+Please find our order NG-77120 attached.
+
+
+Thanks,
+Priya Shah
+Purchasing, Northgate Facilities Management

@@ -1,0 +1,16 @@
+{
+  "tags": [
+    "unfamiliar",
+    "xlsx"
+  ],
+  "settings": {
+    "currency": "USD",
+    "dateOrder": "dmy"
+  },
+  "intake": {
+    "from": "orders@harbourmaint.example",
+    "fromName": "Dave Ince",
+    "subject": "Order HM-3341"
+  },
+  "recordedWith": "scripted"
+}

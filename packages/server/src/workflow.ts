@@ -62,7 +62,10 @@ export function createRunWorkflow(pack: AnyPack, llmOptions: LlmOptions = {}) {
         const result = await step.do(
           "check-and-assemble",
           { retries: { limit: 1, delay: "2 seconds" } },
-          () => checkAndAssembleStage(pack, data, runId),
+          async () => {
+            const llm = await llmFor(env, data, log, llmOptions);
+            return checkAndAssembleStage(pack, data, llm, runId);
+          },
         );
         log.info("run.ready", { items: result.items });
         return { ok: true, items: result.items };

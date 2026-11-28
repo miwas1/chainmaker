@@ -159,6 +159,23 @@ export function ReviewView({ app, runId }: { app: AppInfo; runId: string }) {
     }
   }, []);
 
+  // Approval may teach the product (e.g. a customer part-number alias); say so.
+  const approve = useCallback(async () => {
+    try {
+      const res = (await runAction.mutateAsync({ path: "/approve" })) as {
+        learned?: { added: number; updated: number }[];
+      };
+      const rows = (res.learned ?? []).reduce((n, l) => n + l.added + l.updated, 0);
+      setMessage(
+        rows > 0
+          ? `Run approved. Learned ${rows} correction${rows === 1 ? "" : "s"} for next time.`
+          : "Run approved.",
+      );
+    } catch (e) {
+      setMessage((e as Error).message);
+    }
+  }, [runAction]);
+
   const ctx: ReviewContextValue | null = detail
     ? {
         app,
@@ -226,8 +243,7 @@ export function ReviewView({ app, runId }: { app: AppInfo; runId: string }) {
       if (isTyping(e.target) || editing) return;
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
-        if (canEdit && detail?.canApprove)
-          void run(() => runAction.mutateAsync({ path: "/approve" }), "Run approved.");
+        if (canEdit && detail?.canApprove) void approve();
         else if (canEdit) setMessage("Resolve every blocking flag first.");
         return;
       }
@@ -382,9 +398,7 @@ export function ReviewView({ app, runId }: { app: AppInfo; runId: string }) {
                 variant="primary"
                 disabled={!detail.canApprove}
                 title={detail.canApprove ? "" : "Resolve every blocking flag first"}
-                onClick={() =>
-                  void run(() => runAction.mutateAsync({ path: "/approve" }), "Run approved.")
-                }
+                onClick={() => void approve()}
               >
                 Approve run
               </Button>

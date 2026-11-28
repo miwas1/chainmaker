@@ -1,0 +1,20 @@
+{
+  "summary": {
+    "account": "C1001",
+    "lines": 2
+  },
+  "lines": [
+    {
+      "key": "line:BLGLOVEL:1",
+      "sku": "GLV-NIT-L",
+      "quantity": 3,
+      "unit": "box"
+    },
+    {
+      "key": "line:BLWAGO3:1",
+      "sku": "WAGO-3",
+      "quantity": 4,
+      "unit": "box"
+    }
+  ]
+}

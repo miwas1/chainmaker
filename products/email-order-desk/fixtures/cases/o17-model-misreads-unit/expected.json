@@ -1,0 +1,20 @@
+{
+  "summary": {
+    "account": "C1002",
+    "lines": 2
+  },
+  "lines": [
+    {
+      "key": "line:NG30100:1",
+      "sku": "SKT-2G-WH",
+      "quantity": 30,
+      "unit": "each"
+    },
+    {
+      "key": "line:NG30101:1",
+      "sku": "SW-1G-2W",
+      "quantity": 12,
+      "unit": "each"
+    }
+  ]
+}

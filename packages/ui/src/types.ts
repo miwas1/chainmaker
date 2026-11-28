@@ -69,6 +69,14 @@ export interface Run {
   approvedAt: string | null;
   exportedAt: string | null;
   reviewSeconds: number;
+  /** Email runs: who sent it and the subject (the raw message stays server-side). */
+  intake: {
+    from: string;
+    fromName: string | null;
+    subject: string | null;
+    receivedAt: string;
+    skippedAttachments: number;
+  } | null;
 }
 
 export interface DocumentInfo {

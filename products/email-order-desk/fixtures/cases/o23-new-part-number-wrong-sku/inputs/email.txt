@@ -1,0 +1,17 @@
+From: Tom Kelvin <tom@kelvinsons.example>
+To: orders@in.orders.example.com
+Date: 2026-11-30T09:12:00.000Z
+Subject: Order KS-2263
+
+Hi team,
+
+Please supply the following:
+- K-7020 Conduit 20mm white 3m lengths - 40 ea
+- K-4001 40A 30mA RCD 2 pole - 3 each
+
+PO number: KS-2263
+Required by: 08/01/2027
+
+Thanks,
+Tom Kelvin
+Purchasing, Kelvin & Sons Contractors

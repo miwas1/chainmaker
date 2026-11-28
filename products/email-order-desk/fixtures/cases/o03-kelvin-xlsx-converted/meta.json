@@ -1,0 +1,17 @@
+{
+  "tags": [
+    "familiar",
+    "clean",
+    "xlsx"
+  ],
+  "settings": {
+    "currency": "USD",
+    "dateOrder": "dmy"
+  },
+  "intake": {
+    "from": "tom@kelvinsons.example",
+    "fromName": "Tom Kelvin",
+    "subject": "Order KS-2209"
+  },
+  "recordedWith": "scripted"
+}

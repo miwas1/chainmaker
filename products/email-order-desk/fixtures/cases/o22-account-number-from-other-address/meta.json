@@ -1,0 +1,16 @@
+{
+  "tags": [
+    "familiar",
+    "email"
+  ],
+  "settings": {
+    "currency": "USD",
+    "dateOrder": "dmy"
+  },
+  "intake": {
+    "from": "tkelvin.home@mail.example",
+    "fromName": "Tom Kelvin",
+    "subject": "Order KS-2251"
+  },
+  "recordedWith": "scripted"
+}

@@ -86,8 +86,15 @@ export function scoreCase<E>(args: {
       const produced = scorer.itemValues(item)[field];
       const flagged = fieldFlagged(item, field, scorer);
       let bucket: Bucket;
+      // An empty value is an abstention only when a flag tells the reviewer to fill it in;
+      // left empty silently, it is a miss.
       if (produced === null || produced === undefined)
-        bucket = expectedValue === null || expectedValue === undefined ? "correct" : "abstained";
+        bucket =
+          expectedValue === null || expectedValue === undefined
+            ? "correct"
+            : flagged
+              ? "abstained"
+              : "missed_unflagged";
       else if (equals(field, expectedValue, produced)) bucket = "correct";
       else bucket = flagged ? "wrong_flagged" : "wrong_unflagged";
       values.push({
@@ -123,7 +130,13 @@ export function scoreCase<E>(args: {
   for (const [field, expectedValue] of Object.entries(expected.summary)) {
     const produced = producedSummary[field];
     let bucket: Bucket;
-    if (produced === null || produced === undefined) bucket = "abstained";
+    if (produced === null || produced === undefined)
+      bucket =
+        expectedValue === null || expectedValue === undefined
+          ? "correct"
+          : runAttention
+            ? "abstained"
+            : "missed_unflagged";
     else if (equals(`summary.${field}`, expectedValue, produced)) bucket = "correct";
     else bucket = runAttention ? "wrong_flagged" : "wrong_unflagged";
     values.push({

@@ -2,7 +2,7 @@ import type { LlmEnv } from "@kit/llm";
 
 /**
  * Bindings and variables of a product Worker (docs/BUILD_SPEC.md, Appendix B).
- * @provisional Auth, email and billing bindings are added in Phases 5, 7 and 8.
+ * @provisional Billing bindings are added in Phase 8.
  */
 export interface KitEnv extends LlmEnv {
   DB: D1Database;
@@ -23,6 +23,13 @@ export interface KitEnv extends LlmEnv {
   /** Outbound mail from the product's domain (Cloudflare Email Service). */
   EMAIL?: SendEmail;
   MAIL_FROM?: string;
+  /**
+   * Inbound email: the only domain intake addresses live on, e.g. "in.orders.example.com".
+   * Mail to any other domain is rejected. Unset locally (any domain is accepted).
+   */
+  EMAIL_INTAKE_DOMAIN?: string;
+  /** "false" skips the DMARC check on inbound mail (local development and tests only). */
+  EMAIL_REQUIRE_DMARC?: string;
 }
 
 export interface RunParams {

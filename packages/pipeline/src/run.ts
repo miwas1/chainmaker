@@ -5,11 +5,13 @@ import type {
   ExtractedDocument,
   Flag,
   ReferenceAccessor,
+  RunInfo,
 } from "@kit/core";
 import type { CallMeta, Llm } from "@kit/llm";
 import { type Assembled, assemble } from "./assemble";
 import { runChecks } from "./check";
 import { type ExtractionOutcome, extractDocument } from "./extract";
+import { createMatcher } from "./match";
 import { prepareDocument } from "./prepare";
 import type { DocumentInput, PreparedDocument } from "./types";
 import { type VerificationResult, verifyExtraction } from "./verify";
@@ -72,6 +74,8 @@ export async function runPipelineInMemory(args: {
   settings: CheckSettings;
   meta: Omit<CallMeta, "step">;
   newId?: (index: number) => string;
+  /** Defaults to a replay run with no email. */
+  run?: RunInfo;
 }): Promise<PipelineResult> {
   const { pack, llm } = args;
   const documents: DocumentRun[] = [];
@@ -97,6 +101,8 @@ export async function runPipelineInMemory(args: {
     extracted: extractedContext(pack, documents),
     reference: args.reference,
     settings: args.settings,
+    run: args.run ?? { channel: "replay", email: null },
+    match: createMatcher(llm, args.meta),
   };
   const { drafts, runFlags } = await runChecks(pack, ctx);
   const assembled = assemble(

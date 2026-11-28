@@ -44,6 +44,24 @@ export interface RunRecord {
   approvedBy: string | null;
   exportedAt: string | null;
   reviewSeconds: number;
+  intake: RunIntake | null;
+}
+
+/** Email metadata on a run. Addresses are the org's own correspondence; never logged. */
+export interface RunIntake {
+  from: string;
+  fromName: string | null;
+  to: string;
+  subject: string | null;
+  messageId: string | null;
+  receivedAt: string;
+  rawKey: string;
+  skippedAttachments: number;
+}
+
+export interface IntakeSettings {
+  localPart: string;
+  allowlist: string[];
 }
 
 export interface DocumentRecord {
@@ -88,6 +106,7 @@ function toRun(row: typeof schema.runs.$inferSelect): RunRecord {
     status: row.status as RunStatus,
     referenceVersions: (row.referenceVersions ?? {}) as RunRecord["referenceVersions"],
     runFlags: (row.runFlags ?? []) as Flag[],
+    intake: (row.intake ?? null) as RunIntake | null,
   };
 }
 
@@ -277,6 +296,47 @@ export function createOrgData(storage: Storage, orgId: string) {
           .limit(1);
         return r ?? null;
       },
+      /**
+       * Upserts rows by key into a new version of the set (copying the active version) and makes
+       * it active. Used by a pack's `learn` hook after an approval. Returns null when the set has
+       * no active version.
+       */
+      async learn(args: {
+        setName: string;
+        rows: { key: string; normKey: string; data: unknown }[];
+        learnedBy: string;
+        runId: string;
+      }): Promise<{ setId: string; version: number; added: number; updated: number } | null> {
+        const active = await this.activeSet(args.setName);
+        if (!active) return null;
+        const current = await this.rows(active.id);
+        const byKey = new Map(current.map((r) => [r.normKey, r]));
+        let nextRow = current.reduce((n, r) => Math.max(n, r.rowNumber), 0) + 1;
+        let added = 0;
+        let updated = 0;
+        for (const row of args.rows) {
+          const existing = byKey.get(row.normKey);
+          if (existing) {
+            if (JSON.stringify(existing.data) === JSON.stringify(row.data)) continue;
+            byKey.set(row.normKey, { ...existing, key: row.key, data: row.data });
+            updated++;
+          } else {
+            byKey.set(row.normKey, { id: "", rowNumber: nextRow++, ...row });
+            added++;
+          }
+        }
+        if (added === 0 && updated === 0)
+          return { setId: active.id, version: active.version, added, updated };
+        const { setId, version } = await this.createVersion({
+          setName: args.setName,
+          filename: `Learned from review of run ${args.runId}`,
+          sourceKey: active.sourceKey,
+          importedBy: args.learnedBy,
+          rows: [...byKey.values()].sort((a, b) => a.rowNumber - b.rowNumber),
+          errorCount: 0,
+        });
+        return { setId, version, added, updated };
+      },
       async countRows(setId: string): Promise<number> {
         const [r] = await db
           .select({ n: sql<number>`count(*)` })
@@ -293,15 +353,19 @@ export function createOrgData(storage: Storage, orgId: string) {
         referenceVersions: RunRecord["referenceVersions"];
         createdBy: string;
         documentCount: number;
+        /** Lets the caller store files under the run's key before the row exists. */
+        id?: string;
+        intake?: RunIntake;
       }): Promise<RunRecord> {
         const ts = now();
         const [row] = await db
           .insert(t.runs)
           .values({
-            id: newId(),
+            id: args.id ?? newId(),
             orgId,
             status: "received",
             channel: args.channel,
+            intake: args.intake ?? null,
             packVersion: args.packVersion,
             referenceVersions: args.referenceVersions,
             createdBy: args.createdBy,
@@ -603,6 +667,26 @@ export function createOrgData(storage: Storage, orgId: string) {
       },
     },
 
+    intake: {
+      async get(): Promise<IntakeSettings | null> {
+        const [row] = await db
+          .select()
+          .from(t.intakeAddresses)
+          .where(eq(t.intakeAddresses.orgId, orgId))
+          .limit(1);
+        return row
+          ? { localPart: row.localPart, allowlist: (row.allowlist ?? []) as string[] }
+          : null;
+      },
+      async put(settings: IntakeSettings, userId: string): Promise<void> {
+        const values = { orgId, ...settings, updatedBy: userId, updatedAt: now() };
+        await db
+          .insert(t.intakeAddresses)
+          .values(values)
+          .onConflictDoUpdate({ target: t.intakeAddresses.orgId, set: values });
+      },
+    },
+
     uiOverrides: {
       async get(): Promise<unknown | null> {
         const [row] = await db
@@ -674,3 +758,29 @@ export function createOrgData(storage: Storage, orgId: string) {
 }
 
 export type OrgData = ReturnType<typeof createOrgData>;
+
+/**
+ * The email handler's only lookup before an org is known (like resolving a session): maps an
+ * intake address's local part to its org ID and nothing else. Everything after this goes
+ * through `createOrgData` for that org.
+ */
+export async function resolveIntakeAddress(
+  storage: Storage,
+  localPart: string,
+): Promise<string | null> {
+  const db = drizzle(storage.DB, { schema });
+  const [row] = await db
+    .select({ orgId: schema.intakeAddresses.orgId })
+    .from(schema.intakeAddresses)
+    .where(eq(schema.intakeAddresses.localPart, localPart.toLowerCase()))
+    .limit(1);
+  return row?.orgId ?? null;
+}
+
+/** Org ID used for audit entries that belong to no org (mail to an unknown intake address). */
+export const SYSTEM_AUDIT_ORG = "_system";
+
+/** Audit entries with no org, readable only by the operator (tools/admin). */
+export function systemAudit(storage: Storage) {
+  return createOrgData(storage, SYSTEM_AUDIT_ORG).audit;
+}

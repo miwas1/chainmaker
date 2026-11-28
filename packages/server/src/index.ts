@@ -1,7 +1,6 @@
 export {
   type ApiOptions,
   createApi,
-  currentPeriod,
   DEV_IDENTITY,
   devIdentity,
   type Identity,
@@ -22,15 +21,26 @@ export { ac, roles } from "./auth/permissions";
 export {
   createOrgData,
   type DocumentRecord,
+  type IntakeSettings,
   type OrgData,
   type OrgSettings,
+  type RunIntake,
   type RunRecord,
   type RunStatus,
   type Storage,
+  SYSTEM_AUDIT_ORG,
 } from "./data";
+export {
+  createEmailHandler,
+  type EmailIntakeOptions,
+  htmlToText,
+  type InboundEmail,
+  senderAllowed,
+} from "./email";
 export type { KitEnv, RunParams } from "./env";
 export { type LlmOptions, llmFor, type Recordings } from "./llm";
 export { createLogger } from "./logger";
+export { currentPeriod } from "./runs";
 export {
   checkAndAssembleStage,
   checkSettings,

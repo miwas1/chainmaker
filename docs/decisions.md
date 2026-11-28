@@ -460,3 +460,107 @@ choice, reason.
   short arrays, so every regeneration showed changes.
 - Choice: `**/fixtures/cases` joins `**/fixtures/llm-cache` in Biome's ignore list.
 - Reason: generated data should match its generator byte for byte.
+
+## 2026-11-28: Email intake: one address per org, DMARC plus allowlist
+
+- Context: section 12 requires mail only for known org addresses and from allowlisted
+  senders. Cloudflare's docs (email-service, read today) say the first
+  `Authentication-Results` header is Cloudflare's (`mx.cloudflare.net`); later ones may be
+  sender-supplied.
+- Choice: each org gets a random local part (`orders-<10 chars>`) on the product's intake
+  domain (`EMAIL_INTAKE_DOMAIN`); owners can rotate it. The handler requires `dmarc=pass` in
+  the first Authentication-Results header from `mx.cloudflare.net` (off only with
+  `EMAIL_REQUIRE_DMARC=false`, local vars) and checks the header From address (the
+  DMARC-aligned identity, not the envelope sender, which is often a bounce address) against
+  the org's allowlist of exact addresses or `@domain` entries (that domain only).
+- Reason: a random address cannot be guessed, DMARC stops spoofed From headers, and the
+  allowlist is the org's own control.
+
+## 2026-11-28: Resolving the org from an intake address
+
+- Context: "every query is org-scoped", but inbound mail arrives before any org is known.
+- Choice: `resolveIntakeAddress(storage, localPart)` in the data layer returns only an org
+  ID (like resolving a session); everything after it uses `createOrgData` for that org.
+  Rejections for unknown addresses are audited under the reserved org ID `_system`, readable
+  only by the operator.
+- Reason: one narrow, reviewed exception instead of unscoped queries in handler code.
+
+## 2026-11-28: What an email run contains
+
+- Choice: the raw message is stored in R2 (`runs/<id>/email/message.eml`). The body becomes
+  `email.txt` with From, To, Date and Subject lines above the text (HTML-only bodies are
+  converted to text), so quotes can point at the sender and subject. Attachments the pack's
+  attachment input accepts become documents; images embedded in the HTML body (signatures)
+  are ignored; unsupported or excess (over 10) attachments are skipped and raise an
+  `attachments_skipped` review flag on the run, so an order in a .docx is never silently
+  missed. Messages over 25 MiB (Email Routing's limit) are rejected before parsing, and
+  postal-mime runs with lower nesting and part limits than its defaults.
+- Reason: the reviewer sees everything that arrived, and nothing unread passes unflagged.
+
+## 2026-11-28: Open: Email Routing on an intake subdomain
+
+- Context: Cloudflare's docs: Email Routing works on subdomains, but catch-all rules are
+  apex-only, and a domain allows 200 routing rules.
+- Options: (a) `in.<domain>` with one literal rule per org address pointing at the Worker,
+  created when an owner sets up intake (needs an API token with Email Routing rights; caps at
+  200 orgs per subdomain); (b) a separate zone used only for intake, whose apex catch-all
+  sends everything to the Worker (no per-org rules, no cap).
+- Status: the code supports both (it only checks `EMAIL_INTAKE_DOMAIN`). The choice needs the
+  user's decision and Cloudflare account before Phase 9's deploy.
+
+## 2026-11-28: Model-assisted matching (`ctx.match`)
+
+- Context: section 7.4: code retrieves candidates, the model picks or abstains, the result
+  carries the candidate's source; abstention or low margin becomes `low_confidence_match`.
+- Choice: candidates come from the reference set's keyword search (top 8, at most 12 sent).
+  The model answers `{ choice, confidence: high | low, reason }`. Code maps a null choice or
+  an id it did not offer to `abstained`, a low-confidence pick to `low_confidence`, and makes
+  no call when there are no candidates. The prompt treats the item text as untrusted data.
+  The tier defaults to `fast`.
+- Reason: the model only chooses among what code offers, so it cannot invent a SKU.
+
+## 2026-11-28: Learning and re-deriving after review (`learn`, `result.revise`)
+
+- Context: section 15.3: approving a corrected SKU match adds or updates the alias.
+  Building it showed a second need: a corrected SKU changes the selling unit and pack size,
+  so the converted quantity would otherwise stay as computed for the old SKU (a wrong value
+  with no flag).
+- Choice: `learn` runs at approval for items the reviewer edited or confirmed (resolved a
+  flag on); returned rows are validated against the set's row schema and upserted by key
+  into a new version of the set (copying the active one), audited as `reference.learned`.
+  A failure never undoes the approval. `result.revise` runs after every edit with the run's
+  reference data and returns the item's data and flags; the order desk uses it to recompute
+  quantity and unit from what the customer printed and to block SKUs not in the catalog.
+- Reason: learning stays versioned and auditable like imports, and edits cannot leave stale
+  derived values behind.
+
+## 2026-11-28: An unflagged empty value is a miss
+
+- Context: the scorer put any expected value that came back empty in "abstained", which
+  never fails a case, so a silently dropped quantity would pass.
+- Choice: empty with a flag covering the field → `abstained`; empty with no flag →
+  `missed_unflagged` (fails the default rule). The same applies to summary values, where an
+  expected empty value that comes back empty is now correct.
+- Reason: "A wrong value with no flag is the worst bug"; leaving a value out without saying
+  so is the same bug. Products 1 and 2 still pass.
+
+## 2026-11-28: Order desk: what blocks and what asks for review
+
+- Choice: blocks (cannot approve until fixed or the line is rejected): missing, unknown or
+  conflicting unit, pack-size conflict, quantity not a clear number, part number matching
+  nothing, a SKU not in the catalog, an alias pointing at a discontinued SKU, unverified
+  quantity, unit or part number. Review: every description match the first time a customer
+  part number is seen (confirming or correcting it teaches the alias), low-confidence
+  matches, possible duplicates (same SKU twice, often the body repeating the attached PO),
+  ambiguous dates, unknown customer. Each line's key is its printed part number plus
+  occurrence, so a dropped or merged line never shifts the others in scoring.
+- Reason: section 15.3 marks unit and pack-size problems as `block`; a line that cannot be
+  keyed correctly should not be approvable either.
+
+## 2026-11-28: Exports in the org's own import layout
+
+- Context: section 15.3: "draft order as CSV in a column layout the user can configure".
+- Choice: export columns derived from the review table now use the org's resolved manifest,
+  so the interface overrides owners already have (hide, reorder, relabel) shape the file.
+  `reviewColumns: false` leaves out kind, review status and flags for import files.
+- Reason: no second configuration screen, and the file matches what the reviewer saw.

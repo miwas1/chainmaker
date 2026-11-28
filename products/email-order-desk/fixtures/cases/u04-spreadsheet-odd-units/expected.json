@@ -1,0 +1,20 @@
+{
+  "summary": {
+    "account": "C1005",
+    "lines": 2
+  },
+  "lines": [
+    {
+      "key": "line:HROD:1",
+      "sku": "ER-12-CB",
+      "quantity": 10,
+      "unit": "each"
+    },
+    {
+      "key": "line:DB12W:1",
+      "sku": "DB-12W",
+      "quantity": 1,
+      "unit": "each"
+    }
+  ]
+}

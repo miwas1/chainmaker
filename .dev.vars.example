@@ -25,6 +25,12 @@ DEV_AUTH=false
 # Phase 5, for example no-reply@<domain>
 MAIL_FROM=
 
+# --- Email intake (Phase 7) ---
+# Domain the intake addresses live on, e.g. in.<domain>. Unset locally: any domain is accepted.
+EMAIL_INTAKE_DOMAIN=
+# "false" skips the DMARC check (local test mail has no Cloudflare Authentication-Results header)
+EMAIL_REQUIRE_DMARC=false
+
 # --- Billing (Phase 8) ---
 # Product side only. Payment provider keys live in services/billing-hub and nowhere else.
 HUB_EVENT_SECRET=

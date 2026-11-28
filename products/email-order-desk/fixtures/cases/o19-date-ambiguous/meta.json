@@ -1,0 +1,16 @@
+{
+  "tags": [
+    "familiar",
+    "date",
+    "email"
+  ],
+  "settings": {
+    "currency": "USD"
+  },
+  "intake": {
+    "from": "orders@harbourmaint.example",
+    "fromName": "Dave Ince",
+    "subject": "Order HM-3330"
+  },
+  "recordedWith": "scripted"
+}

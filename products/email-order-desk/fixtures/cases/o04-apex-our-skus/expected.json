@@ -1,0 +1,26 @@
+{
+  "summary": {
+    "account": "C1004",
+    "lines": 3
+  },
+  "lines": [
+    {
+      "key": "line:CT200NT:1",
+      "sku": "CT-200-NT",
+      "quantity": 5,
+      "unit": "box"
+    },
+    {
+      "key": "line:MCB32C:1",
+      "sku": "MCB-32C",
+      "quantity": 12,
+      "unit": "each"
+    },
+    {
+      "key": "line:SY0753C:1",
+      "sku": "SY-075-3C",
+      "quantity": 150,
+      "unit": "m"
+    }
+  ]
+}

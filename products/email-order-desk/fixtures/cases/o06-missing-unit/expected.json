@@ -1,0 +1,20 @@
+{
+  "summary": {
+    "account": "C1001",
+    "lines": 2
+  },
+  "lines": [
+    {
+      "key": "line:BLCT300:1",
+      "sku": "CT-300-BK",
+      "quantity": 10,
+      "unit": "box"
+    },
+    {
+      "key": "line:BLMCB16:1",
+      "sku": "MCB-16C",
+      "quantity": 6,
+      "unit": "each"
+    }
+  ]
+}

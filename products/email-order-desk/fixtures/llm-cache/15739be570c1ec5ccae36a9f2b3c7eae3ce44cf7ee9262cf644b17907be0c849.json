@@ -1,0 +1,31 @@
+{
+  "object": {
+    "customerName": {
+      "value": "Harbour Maintenance Co",
+      "quote": "Purchasing, Harbour Maintenance Co",
+      "page": null,
+      "row": null
+    },
+    "customerAccount": {
+      "value": null,
+      "quote": null,
+      "page": null,
+      "row": null
+    },
+    "poNumber": {
+      "value": "HM-3341",
+      "quote": "Subject: Order HM-3341",
+      "page": null,
+      "row": null
+    },
+    "requestedDate": {
+      "value": null,
+      "quote": null,
+      "page": null,
+      "row": null
+    },
+    "lines": []
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

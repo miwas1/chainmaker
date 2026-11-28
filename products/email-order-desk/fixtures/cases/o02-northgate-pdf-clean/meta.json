@@ -1,0 +1,17 @@
+{
+  "tags": [
+    "familiar",
+    "clean",
+    "pdf"
+  ],
+  "settings": {
+    "currency": "USD",
+    "dateOrder": "dmy"
+  },
+  "intake": {
+    "from": "purchasing@northgate-fm.example",
+    "fromName": "Priya Shah",
+    "subject": "Order NG-77120"
+  },
+  "recordedWith": "scripted"
+}

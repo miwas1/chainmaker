@@ -11,9 +11,87 @@ Updated at the end of every phase. Phases are defined in `docs/BUILD_SPEC.md`, s
 | 4 | Dynamic UI | Done (2026-11-28) |
 | 5 | Accounts, isolation, metering | Done (2026-11-28) |
 | 6 | Product 2 (quote comparison), then consolidate | Done (2026-11-28) |
-| 7 | Email intake and product 3 (email-to-order desk) | Not started |
+| 7 | Email intake and product 3 (email-to-order desk) | Done (2026-11-28) |
 | 8 | Payments | Not started |
 | 9 | Ready to deploy | Not started |
+
+## Phase 7: Email intake and product 3 (done)
+
+What exists:
+
+- `email()` handler in `@kit/server` (`createProductWorker` returns `email`; every product
+  exports it). It resolves the org from the recipient's local part (`intake_addresses`, the
+  only pre-org lookup besides sessions), rejects mail to other domains when
+  `EMAIL_INTAKE_DOMAIN` is set, requires `dmarc=pass` in the first `Authentication-Results`
+  header (Cloudflare's own) unless `EMAIL_REQUIRE_DMARC=false` (local only), checks the
+  sender's From address against the org's allowlist (addresses or `@domain`), applies the
+  upload rate limit, the quota and the reference-data check, bounds size before parsing with
+  postal-mime 4.2.1, stores the raw message in R2 and creates a run with channel `email`: the
+  body (with From, To, Date and Subject on top) as a text document and each supported
+  attachment as a document. Unsupported or excess attachments raise an `attachments_skipped`
+  run flag. Every rejection calls `setReject` and is audited (in the org, or under `_system`
+  for unknown addresses); logs carry IDs and reasons only.
+- Upload and email share one run-start path (`startRun`). Owners manage the intake address
+  and sender allowlist in Settings (`GET/PUT /api/intake`, `POST /api/intake/rotate`); the
+  runs list shows email runs with sender and subject.
+- `ctx.match({ purpose, query, candidates })` (`@kit/pipeline`): code retrieves candidates,
+  the model picks one or abstains, code rejects ids it did not offer. Results: `matched`,
+  `low_confidence`, `abstained`, `no_candidates` (no model call). `ctx.run` tells checks the
+  channel and the verified sender.
+- Pack hooks: `learn` (run approval → rows upserted by key into a new version of a reference
+  set, audited as `reference.learned`) and `result.revise` (after an edit, recompute derived
+  fields with reference access). `intake.email` names the input kinds for body and
+  attachments. Exports can drop review columns (`reviewColumns: false`) and follow the org's
+  interface overrides for column order, visibility and headers.
+- `products/email-order-desk` (section 15.3), scaffolded with `pnpm new-product`: catalog,
+  customers and customer part-number reference sets; customer resolved from account number,
+  sender address or printed name; SKU from the customer's alias, then our own SKU, then a
+  model-assisted description match (always flagged the first time); units and pack sizes
+  converted in code (each ↔ boxes, cartons, packs, rolls and metres, dozens, printed pack
+  sizes) with `unit_missing`, `unit_ambiguous`, `pack_size_conflict` and `quantity_unclear`
+  as blocks; `unknown_part_number` and `sku_not_in_catalog` block; `low_confidence_match`,
+  `match_by_description`, `possible_duplicate`, `date_ambiguous`, `customer_unknown` for
+  review. Approving a corrected or confirmed match learns the alias. Draft-order CSV in the
+  org's own column layout. `scripts/send-test-email.ts` posts a sample order to a local
+  dev server.
+- Scorer fixes found while building it: an empty value with no flag now counts as
+  `missed_unflagged` (it was an "abstention" that never failed a case), and an expected empty
+  summary value that comes back empty is correct.
+
+Verified:
+
+- Wrangler's local email endpoint (`POST /cdn-cgi/local/email`) under the Vite dev server:
+  a sample order (body plus PDF) returned "Worker successfully processed email" and created an
+  email run with both documents, processed to review with the right customer and three lines.
+  A sender not on the allowlist and an unknown address came back as rejections with their
+  reasons, and were audited.
+- Workers-runtime tests: email to run with body and attachment; unknown sender and unknown
+  address rejected and audited; DMARC required and a forged second header ignored; a
+  corrected SKU learns the alias and the same part number matches by alias with no flag in
+  the next run; a SKU not in the catalog blocks approval; the draft-order CSV follows the
+  org's relabelled and reordered columns.
+- Replay set: 30 synthetic orders (23 familiar, 7 `unfamiliar`: new customers, own part
+  numbers, prose without part numbers, odd spreadsheets, trade abbreviations, pieces and
+  metres). 0 wrong-unflagged and 0 missed-unflagged items, units or quantities; 2.3%
+  abstention (every abstention is a blocked unit, pack-size or quantity problem).
+  Products 1 and 2 still pass with the stricter scorer.
+
+Product-specific lines (non-blank): pack code 834, UI manifest 74, custom UI 5, scorer 44,
+synthetic orders and scripts 1,060, tests 439.
+
+Time (this session's file and commit times): Phase 7 took about 23 minutes: about 7 for the
+kit (email handler, intake settings, `ctx.match`, `ctx.run`, `learn`, `revise`), about 13 for
+product 3 from `pnpm new-product` to 30 passing cases and the Worker tests, and 3 for local
+endpoint checks and fixes. Phase 2 (product 1 plus the first pipeline and server code) took
+26 minutes; Phase 6 (product 2, consolidation and the scaffolder) took 26.
+
+Deferred:
+
+- Real Email Routing setup (subdomain such as `in.<domain>`, a literal route per intake
+  address or a rule pointing at the Worker, since catch-all is apex-only) needs the user's
+  Cloudflare account and go-ahead.
+- A catalog picker for the SKU cell (reviewers type the SKU; `revise` validates it).
+- A line the model leaves out entirely is not caught unless the order prints a line count.
 
 ## Phase 6: Product 2, then consolidate (done)
 

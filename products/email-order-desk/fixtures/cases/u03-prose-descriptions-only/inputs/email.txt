@@ -1,0 +1,17 @@
+From: Sam Okafor <sam.okafor@brightline-elec.example>
+To: orders@in.orders.example.com
+Date: 2026-11-30T09:12:00.000Z
+Subject: Order PO-4561
+
+Hi team,
+
+Please supply the following:
+Please send 4 boxes of 300mm black cable ties.
+Please send 2 rolls of Twin and earth 2.5mm grey.
+
+PO number: PO-4561
+Required by: 10/12/2026
+
+Thanks,
+Sam Okafor
+Purchasing, Brightline Electrical Ltd

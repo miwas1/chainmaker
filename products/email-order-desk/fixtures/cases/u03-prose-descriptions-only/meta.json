@@ -1,0 +1,17 @@
+{
+  "tags": [
+    "unfamiliar",
+    "matching",
+    "email"
+  ],
+  "settings": {
+    "currency": "USD",
+    "dateOrder": "dmy"
+  },
+  "intake": {
+    "from": "sam.okafor@brightline-elec.example",
+    "fromName": "Sam Okafor",
+    "subject": "Order PO-4561"
+  },
+  "recordedWith": "scripted"
+}

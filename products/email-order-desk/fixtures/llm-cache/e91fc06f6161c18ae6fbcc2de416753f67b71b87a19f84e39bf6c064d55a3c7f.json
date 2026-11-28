@@ -1,0 +1,62 @@
+{
+  "object": {
+    "customerName": {
+      "value": "Northgate Facilities Management",
+      "quote": "Purchasing, Northgate Facilities Management",
+      "page": 1,
+      "row": null
+    },
+    "customerAccount": {
+      "value": null,
+      "quote": null,
+      "page": null,
+      "row": null
+    },
+    "poNumber": {
+      "value": "NG-77120",
+      "quote": "PO number: NG-77120",
+      "page": 1,
+      "row": null
+    },
+    "requestedDate": {
+      "value": "04/12/2026",
+      "quote": "Required by: 04/12/2026",
+      "page": 1,
+      "row": null
+    },
+    "lines": [
+      {
+        "partNumber": "NG/40211",
+        "description": "GU10 5W warm white lamps",
+        "quantity": "50",
+        "unit": "packs",
+        "requestedDate": null,
+        "quote": "NG/40211 GU10 5W warm white lamps 50 packs",
+        "page": 1,
+        "row": null
+      },
+      {
+        "partNumber": "NG/40212",
+        "description": "LED panel 600 x 600 36 watt",
+        "quantity": "8",
+        "unit": "ctn",
+        "requestedDate": null,
+        "quote": "NG/40212 LED panel 600 x 600 36 watt 8 ctn",
+        "page": 1,
+        "row": null
+      },
+      {
+        "partNumber": "NG/30100",
+        "description": "Double socket switched white",
+        "quantity": "30",
+        "unit": "each",
+        "requestedDate": null,
+        "quote": "NG/30100 Double socket switched white 30 each",
+        "page": 1,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

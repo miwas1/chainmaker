@@ -15,21 +15,23 @@
     "auth:schema": "auth generate --config scripts/auth-cli.config.ts --output src/db/auth-schema.ts --yes"
   },
   "dependencies": {
+    "@better-auth/drizzle-adapter": "^1.7.29",
     "@kit/core": "workspace:*",
     "@kit/exports": "workspace:*",
     "@kit/llm": "workspace:*",
     "@kit/pipeline": "workspace:*",
+    "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
-    "zod": "^4.6.7",
-    "better-auth": "^1.7.29",
-    "@better-auth/drizzle-adapter": "^1.7.29"
+    "postal-mime": "4.2.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.10.0",
     "@cloudflare/workers-types": "^5.20261128.1",
+    "auth": "^1.7.29",
     "drizzle-kit": "^0.31.11",
-    "wrangler": "^4.169.0",
-    "auth": "^1.7.29"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.0"
   }
 }

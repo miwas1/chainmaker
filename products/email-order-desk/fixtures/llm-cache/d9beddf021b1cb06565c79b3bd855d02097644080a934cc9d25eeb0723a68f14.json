@@ -1,0 +1,52 @@
+{
+  "object": {
+    "customerName": {
+      "value": "Brightline Electrical Ltd",
+      "quote": "Purchasing, Brightline Electrical Ltd",
+      "page": null,
+      "row": null
+    },
+    "customerAccount": {
+      "value": null,
+      "quote": null,
+      "page": null,
+      "row": null
+    },
+    "poNumber": {
+      "value": "PO-4561",
+      "quote": "PO number: PO-4561",
+      "page": null,
+      "row": null
+    },
+    "requestedDate": {
+      "value": "10/12/2026",
+      "quote": "Required by: 10/12/2026",
+      "page": null,
+      "row": null
+    },
+    "lines": [
+      {
+        "partNumber": null,
+        "description": "300mm black cable ties",
+        "quantity": "4",
+        "unit": "boxes",
+        "requestedDate": null,
+        "quote": "Please send 4 boxes of 300mm black cable ties.",
+        "page": null,
+        "row": null
+      },
+      {
+        "partNumber": null,
+        "description": "Twin and earth 2.5mm grey",
+        "quantity": "2",
+        "unit": "rolls",
+        "requestedDate": null,
+        "quote": "Please send 2 rolls of Twin and earth 2.5mm grey.",
+        "page": null,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

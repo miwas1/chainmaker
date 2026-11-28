@@ -1,0 +1,26 @@
+{
+  "summary": {
+    "account": "C1002",
+    "lines": 3
+  },
+  "lines": [
+    {
+      "key": "line:NG40211:1",
+      "sku": "GU10-5W-WW",
+      "quantity": 50,
+      "unit": "pack"
+    },
+    {
+      "key": "line:NG40212:1",
+      "sku": "PNL-LED-36",
+      "quantity": 8,
+      "unit": "carton"
+    },
+    {
+      "key": "line:NG30100:1",
+      "sku": "SKT-2G-WH",
+      "quantity": 30,
+      "unit": "each"
+    }
+  ]
+}

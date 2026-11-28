@@ -1,0 +1,26 @@
+{
+  "summary": {
+    "account": "C1004",
+    "lines": 3
+  },
+  "lines": [
+    {
+      "key": "line:SY0753C:1",
+      "sku": "SY-075-3C",
+      "quantity": 75,
+      "unit": "m"
+    },
+    {
+      "key": "line:WAGO3:1",
+      "sku": "WAGO-3",
+      "quantity": 2,
+      "unit": "box"
+    },
+    {
+      "key": "line:PNLLED36:1",
+      "sku": "PNL-LED-36",
+      "quantity": 2,
+      "unit": "carton"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { AnyPack, CheckSettings } from "@kit/core";
+import type { AnyPack, CheckSettings, RunInfo } from "@kit/core";
 import { createLlm, createRecorder, type DriverRequest, llmConfigFromEnv } from "@kit/llm";
 import { fsCacheStore } from "@kit/llm/node";
 import {
@@ -20,6 +20,28 @@ export interface SyntheticCase {
   meta: { tags?: string[]; settings?: Partial<CheckSettings> } & Record<string, unknown>;
   /** What the scripted model answers for each input file, keyed by filename. */
   scripted: Record<string, unknown>;
+  /**
+   * What the scripted model answers to `ctx.match` calls, keyed by the query text: a candidate
+   * id with a confidence, or `null` to abstain. A match call with no entry abstains.
+   */
+  matches?: Record<string, { choice: string | null; confidence: "high" | "low" } | null>;
+}
+
+/** Email metadata in a case's meta.json (`intake`) becomes `ctx.run`; otherwise a replay run. */
+export function runInfoFromMeta(meta: Record<string, unknown>): RunInfo {
+  const intake = meta.intake as
+    | { from?: string; fromName?: string | null; subject?: string | null }
+    | undefined;
+  return intake?.from
+    ? {
+        channel: "email",
+        email: {
+          from: intake.from,
+          fromName: intake.fromName ?? null,
+          subject: intake.subject ?? null,
+        },
+      }
+    : { channel: "replay", email: null };
 }
 
 async function sha256Hex(bytes: Uint8Array): Promise<string> {
@@ -68,6 +90,14 @@ export async function recordSyntheticCases(args: {
     for (const input of c.inputs)
       byHash.set(await sha256Hex(input.bytes), c.scripted[input.filename]);
     const answerFor = async (req: DriverRequest) => {
+      if (req.meta.step.startsWith("match:")) {
+        const text = req.parts.find((p) => p.type === "text")?.text ?? "";
+        const query = text.match(/^Item: (.*)$/m)?.[1] ?? "";
+        const scripted = c.matches?.[query];
+        return scripted
+          ? { ...scripted, reason: "scripted" }
+          : { choice: null, confidence: "low", reason: "scripted abstention" };
+      }
       for (const part of req.parts) {
         if (part.type === "file") {
           const hit = byHash.get(await sha256Hex(part.data));
@@ -131,6 +161,7 @@ export async function recordSyntheticCases(args: {
       settings: { currency: "USD", locale: "en", ...c.meta.settings },
       meta: { runId: c.id },
       newId: (i) => `item-${i}`,
+      run: runInfoFromMeta(c.meta),
     });
     args.onCase?.(c, result);
   }

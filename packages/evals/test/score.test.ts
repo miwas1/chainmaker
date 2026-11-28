@@ -38,6 +38,7 @@ describe("scoreCase", () => {
       { key: "c", amount: 3 },
       { key: "d", amount: 4 },
       { key: "e", amount: 5 },
+      { key: "f", amount: 6 },
     ],
     total: 10,
   };
@@ -50,7 +51,8 @@ describe("scoreCase", () => {
         item("a", 1),
         item("b", 99, [review("amount")]),
         item("c", 99, [review("other")]),
-        item("d", null),
+        item("d", null, [review("amount")]),
+        item("f", null),
         item("x", 7),
       ],
       summary: { total: 10 },
@@ -60,15 +62,18 @@ describe("scoreCase", () => {
     expect(values.find((v) => v.key === "b")?.bucket).toBe("wrong_flagged");
     // A flag on a different field does not cover this one.
     expect(values.find((v) => v.key === "c")?.bucket).toBe("wrong_unflagged");
+    // Left empty with a flag asking the reviewer to fill it in: an abstention.
     expect(values.find((v) => v.key === "d")?.bucket).toBe("abstained");
     expect(values.find((v) => v.key === "e")?.bucket).toBe("missed_unflagged");
+    // Left empty silently: a miss, the same as a missing item.
+    expect(values.find((v) => v.key === "f")?.bucket).toBe("missed_unflagged");
     expect(values.find((v) => v.key === "x")?.bucket).toBe("extra");
     expect(counts).toMatchObject({
       correct: 2,
       wrong_flagged: 1,
       wrong_unflagged: 1,
       abstained: 1,
-      missed_unflagged: 1,
+      missed_unflagged: 2,
       extra: 1,
     });
   });

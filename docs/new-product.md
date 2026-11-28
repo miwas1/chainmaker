@@ -6,7 +6,8 @@ order and stop at each checkpoint until it passes.
 
 Read first: `CLAUDE.md` (the rules), `docs/BUILD_SPEC.md` sections 5–11 (how packs, sources,
 checks and the UI manifest work) and `products/quote-comparison` (the cleanest reference product).
-`products/statement-reconciler` shows a custom panel and a browser test.
+`products/statement-reconciler` shows a custom panel and a browser test;
+`products/email-order-desk` shows email intake, `ctx.match`, learning and `revise`.
 
 ## 0. What you need
 
@@ -108,6 +109,23 @@ Work in small steps and keep `pnpm --filter <slug> typecheck` green.
    checked against the schemas when the pack loads, so typos fail fast. Prefer built-in panels.
    Add a custom component only when none fits, register it in `client.tsx` with
    `mountProductApp({ components: { "<name>": Component } })` and keep it under `components/`.
+
+## 4b. Optional: email intake, matching and learning
+
+- **Email intake.** Add `intake: { email: { body: "<input>", attachments: "<input>" } }` to
+  the pack. The worker already exports `email`. Owners set the sender allowlist in Settings;
+  checks see the verified sender in `ctx.run.email`. Test it with `buildRawEmail` and
+  `inboundEmail` from `@kit/testing` (see `products/email-order-desk/test/worker/e2e.test.ts`)
+  and locally with `POST http://localhost:5173/cdn-cgi/local/email?from=…&to=…` (see
+  `products/email-order-desk/scripts/send-test-email.ts`).
+- **Matching.** When an exact lookup fails, offer candidates from
+  `ctx.reference.<set>.search()` to `ctx.match()`. Only `matched` is a confident result;
+  flag the rest. Script the answers for synthetic cases with `matches` in
+  `recordSyntheticCases`, keyed by the query text.
+- **Learning.** `learn({ item, corrections })` returns reference rows to upsert when a run is
+  approved (for example a customer alias after a corrected match).
+- **Derived fields.** If an editable field feeds another (SKU → pack size → quantity),
+  implement `result.revise` so an edit recomputes the derived values and flags.
 
 ## 5. Replay cases (the product's test set)
 
@@ -214,3 +232,6 @@ Stop and ask before any of these:
 | Synthetic cases | `recordSyntheticCases` (`@kit/evals/node`) |
 | Test client | `createTestClient` (`@kit/testing`) |
 | Worker test config | `kitWorkerTestConfig` (`@kit/testing/vitest`) |
+| Email test messages | `buildRawEmail`, `inboundEmail` (`@kit/testing`) |
+| Model-assisted matching | `ctx.match` (abstains rather than guessing) |
+| How the run arrived | `ctx.run` (`upload`, `email` with the verified sender, `replay`) |

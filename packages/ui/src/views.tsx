@@ -127,12 +127,28 @@ function runColumnValue(app: AppInfo, run: Run, column: string): ReactNode {
     const path = column.slice(8);
     return <FieldValue value={getPath(run.summary, path)} meta={app.fields.summary[path]} />;
   }
+  if (column === "channel") {
+    if (run.channel !== "email" || !run.intake)
+      return <span className="text-[var(--muted)]">Upload</span>;
+    return (
+      <span className="flex min-w-0 items-center gap-2">
+        <Badge tone="accent">Email</Badge>
+        <span className="truncate" title={run.intake.from}>
+          {run.intake.fromName ?? run.intake.from}
+          {run.intake.subject ? (
+            <span className="text-[var(--muted)]"> · {run.intake.subject}</span>
+          ) : null}
+        </span>
+      </span>
+    );
+  }
   return String((run as unknown as Record<string, unknown>)[column] ?? "—");
 }
 
 function columnLabel(app: AppInfo, column: string): string {
   if (column === "createdAt") return "Created";
   if (column === "status") return "Status";
+  if (column === "channel") return "Source";
   if (column.startsWith("summary.")) {
     const path = column.slice(8);
     return app.manifest.fields[path]?.label ?? app.fields.summary[path]?.label ?? path;

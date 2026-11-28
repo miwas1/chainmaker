@@ -1,0 +1,62 @@
+{
+  "object": {
+    "customerName": {
+      "value": "Kelvin & Sons Contractors",
+      "quote": "Purchasing, Kelvin & Sons Contractors",
+      "page": 1,
+      "row": null
+    },
+    "customerAccount": {
+      "value": null,
+      "quote": null,
+      "page": null,
+      "row": null
+    },
+    "poNumber": {
+      "value": "KS-2240",
+      "quote": "PO number: KS-2240",
+      "page": 1,
+      "row": null
+    },
+    "requestedDate": {
+      "value": "23/12/2026",
+      "quote": "Required by: 23/12/2026",
+      "page": 1,
+      "row": null
+    },
+    "lines": [
+      {
+        "partNumber": "K-1016",
+        "description": "16mm2 M8 tube lugs",
+        "quantity": "100",
+        "unit": "pcs",
+        "requestedDate": null,
+        "quote": "K-1016 16mm2 M8 tube lugs 100 pcs",
+        "page": 1,
+        "row": null
+      },
+      {
+        "partNumber": "K-2025",
+        "description": "25mm white conduit 3m",
+        "quantity": "40",
+        "unit": "ea",
+        "requestedDate": null,
+        "quote": "K-2025 25mm white conduit 3m 40 ea",
+        "page": 1,
+        "row": null
+      },
+      {
+        "partNumber": "K-4001",
+        "description": "40A 30mA RCD 2 pole",
+        "quantity": "2",
+        "unit": "each",
+        "requestedDate": null,
+        "quote": "K-4001 40A 30mA RCD 2 pole 2 each",
+        "page": 1,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

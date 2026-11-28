@@ -9,20 +9,23 @@ import {
   humanize,
   type Item,
   manifestProblems,
+  normalizeKey,
   type ProductConfig,
   setPath,
   UiOverridesSchema,
 } from "@kit/core";
 import { exportableItems, renderExport } from "@kit/exports";
-import { detectDocType, importReference, prepareDocument, sha256Hex } from "@kit/pipeline";
+import { detectDocType, importReference, prepareDocument } from "@kit/pipeline";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import { type Auth, createAuth } from "./auth/auth";
 import { type Identity, organizationName, type Role, sessionIdentity } from "./auth/identity";
 import { cloudflareMailer, consoleMailer, type Mailer } from "./auth/mailer";
-import { createOrgData, type OrgData, type OrgSettings, type RunRecord } from "./data";
+import { createOrgData, type IntakeSettings, type OrgData, type RunRecord } from "./data";
 import type { KitEnv } from "./env";
 import { createLogger } from "./logger";
+import { activeReferenceVersions, quotaStatus, type RunFile, startRun } from "./runs";
+import { checkSettings, loadReference, runInfo } from "./stages";
 
 export type { Identity, Role };
 
@@ -88,8 +91,10 @@ const BulkAction = z.object({
 });
 
 function runView(run: RunRecord) {
-  const { orgId: _org, workflowId: _wf, ...rest } = run;
-  return rest;
+  const { orgId: _org, workflowId: _wf, intake, ...rest } = run;
+  if (!intake) return { ...rest, intake: null };
+  const { rawKey: _raw, ...shown } = intake;
+  return { ...rest, intake: shown };
 }
 
 /**
@@ -123,13 +128,6 @@ export function resolveManifest(
   }
   manifest.nav = manifest.nav.filter((n) => !n.roles || n.roles.includes(role));
   return manifest;
-}
-
-/** Start and end of the current quota period (calendar month, UTC). */
-export function currentPeriod(now = new Date()): { from: string; to: string } {
-  const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-  const to = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1) - 1);
-  return { from: from.toISOString(), to: to.toISOString() };
 }
 
 const SettingsPatch = z
@@ -243,25 +241,6 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
 
   const requireRole = (c: Context<AppEnv>, role: Role) =>
     ROLE_RANK[c.get("identity").role] >= ROLE_RANK[role];
-
-  async function quotaStatus(data: OrgData, settings: OrgSettings | null) {
-    const period = currentPeriod();
-    const used = await data.runs.countSince(period.from, period.to);
-    const runsLimit = settings?.quotas?.runsPerPeriod ?? null;
-    const pagesLimit = settings?.quotas?.pagesPerPeriod ?? null;
-    const near = (u: number, l: number | null) => l !== null && l > 0 && u / l >= 0.8;
-    const over = (u: number, l: number | null) => l !== null && u >= l;
-    return {
-      periodStart: period.from,
-      periodEnd: period.to,
-      runsUsed: used.runs,
-      runsLimit,
-      pagesUsed: used.pages,
-      pagesLimit,
-      nearLimit: near(used.runs, runsLimit) || near(used.pages, pagesLimit),
-      overLimit: over(used.runs, runsLimit) || over(used.pages, pagesLimit),
-    };
-  }
 
   app.get("/app", async (c) => {
     const identity = c.get("identity");
@@ -530,7 +509,7 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
       if (!input.many && files.filter((f) => f.kind === kind).length > 1)
         return jsonError(c, 400, "too_many", `Only one ${input.label} per run.`);
     }
-    const uploads: { kind: string; file: File; bytes: Uint8Array; sha256: string }[] = [];
+    const uploads: { kind: string; file: File; bytes: Uint8Array }[] = [];
     for (const { kind, file } of files) {
       if (file.size > maxUpload)
         return jsonError(c, 413, "too_large", `${file.name} is larger than the upload limit.`);
@@ -544,51 +523,24 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
           "unsupported_type",
           `${file.name}: this file type is not accepted for ${pack.inputs[kind]?.label}.`,
         );
-      uploads.push({ kind, file, bytes, sha256: await sha256Hex(bytes) });
+      uploads.push({ kind, file, bytes });
     }
-    const referenceVersions: RunRecord["referenceVersions"] = {};
-    for (const [name, def] of Object.entries(pack.reference)) {
-      const active = await data.reference.activeSet(name);
-      if (!active) return jsonError(c, 409, "reference_missing", `Import the ${def.label} first.`);
-      referenceVersions[name] = { setId: active.id, version: active.version };
-    }
-    const run = await data.runs.create({
+    const reference = await activeReferenceVersions(pack, data);
+    if ("missing" in reference)
+      return jsonError(c, 409, "reference_missing", `Import the ${reference.missing} first.`);
+    const run = await startRun(pack, c.env, data, {
       channel: "upload",
-      packVersion: pack.version,
-      referenceVersions,
       createdBy: identity.userId,
-      documentCount: uploads.length,
-    });
-    for (const u of uploads) {
-      const id = crypto.randomUUID();
-      const r2Key = await data.files.put(
-        `runs/${run.id}/documents/${id}`,
-        u.bytes,
-        u.file.type || "application/octet-stream",
-      );
-      await data.documents.create({
-        id,
-        runId: run.id,
-        inputKind: u.kind,
-        filename: u.file.name,
-        contentType: u.file.type || "application/octet-stream",
-        sha256: u.sha256,
-        size: u.bytes.byteLength,
-        r2Key,
-      });
-    }
-    const workflowId = `${run.id}-1`;
-    await c.env.RUN_WORKFLOW.create({
-      id: workflowId,
-      params: { orgId: identity.orgId, runId: run.id },
-    });
-    await data.runs.update(run.id, { workflowId, status: "processing", stage: "queued" });
-    await data.audit.write({
-      userId: identity.userId,
-      action: "run.created",
-      targetType: "run",
-      targetId: run.id,
-      detail: { documents: uploads.length },
+      auditUserId: identity.userId,
+      referenceVersions: reference.versions,
+      files: uploads.map(
+        (u): RunFile => ({
+          kind: u.kind,
+          filename: u.file.name,
+          contentType: u.file.type || "application/octet-stream",
+          bytes: u.bytes,
+        }),
+      ),
     });
     return c.json({ id: run.id }, 201);
   });
@@ -698,6 +650,18 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
       );
       next = valid.data;
       status = "edited";
+      if (pack.result.revise) {
+        const revised = pack.result.revise({
+          item: { ...item, data: next, flags },
+          changed: [...edited],
+          reference: (await loadReference(pack, data, run.referenceVersions)) as never,
+          settings: checkSettings(await data.settings.get()),
+        });
+        const checked = pack.result.itemSchema.safeParse(revised.data);
+        if (!checked.success) return jsonError(c, 422, "invalid_value", "The edit is not valid.");
+        next = checked.data;
+        flags = revised.flags;
+      }
     }
     if (patch.resolveFlags?.length) {
       const at = new Date().toISOString();
@@ -819,8 +783,83 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
       targetId: run.id,
       detail: { autoApproved: pending.length },
     });
-    return c.json({ ok: true });
+    const learned = await learnFromRun(data, run, identity.userId);
+    return c.json({ ok: true, learned });
   });
+
+  /**
+   * Runs the pack's `learn` hook over the run's edited items and upserts the returned rows into
+   * new versions of their reference sets. A failure here never undoes the approval.
+   */
+  async function learnFromRun(data: OrgData, run: RunRecord, userId: string) {
+    if (!pack.learn) return [];
+    const results: { set: string; version: number; added: number; updated: number }[] = [];
+    try {
+      // Items the reviewer edited, or confirmed by resolving one of their flags.
+      const items = (await data.items.listByRun(run.id)).filter(
+        (i) =>
+          i.status === "edited" || (i.status === "approved" && i.flags.some((f) => f.resolved)),
+      );
+      if (items.length === 0) return [];
+      const corrections = await data.corrections.listByRun(run.id);
+      const active = await activeReferenceVersions(pack, data);
+      if ("missing" in active) return [];
+      const reference = await loadReference(pack, data, active.versions);
+      const bySet = new Map<string, { key: string; normKey: string; data: unknown }[]>();
+      for (const item of items) {
+        const learned = pack.learn({
+          item,
+          corrections: corrections
+            .filter((k) => k.itemId === item.id)
+            .map((k) => ({ path: k.path, before: k.before, after: k.after })),
+          reference: reference as never,
+          run: runInfo(run),
+        });
+        for (const { set, row } of learned) {
+          const def = pack.reference[set];
+          const parsed = def?.rowSchema.safeParse(row);
+          if (!def || !parsed?.success) {
+            log.warn("learn.invalid_row", { orgId: data.orgId, runId: run.id, set });
+            continue;
+          }
+          const key = def.key(parsed.data);
+          const list = bySet.get(set) ?? [];
+          list.push({ key, normKey: (def.normalizeKey ?? normalizeKey)(key), data: parsed.data });
+          bySet.set(set, list);
+        }
+      }
+      for (const [set, rows] of bySet) {
+        const out = await data.reference.learn({
+          setName: set,
+          rows,
+          learnedBy: userId,
+          runId: run.id,
+        });
+        if (!out || out.added + out.updated === 0) continue;
+        results.push({ set, version: out.version, added: out.added, updated: out.updated });
+        await data.audit.write({
+          userId,
+          action: "reference.learned",
+          targetType: "reference_set",
+          targetId: out.setId,
+          detail: {
+            set,
+            version: out.version,
+            added: out.added,
+            updated: out.updated,
+            runId: run.id,
+          },
+        });
+      }
+    } catch (error) {
+      log.error("learn.failed", {
+        orgId: data.orgId,
+        runId: run.id,
+        error: error instanceof Error ? error.name : "unknown",
+      });
+    }
+    return results;
+  }
 
   app.post("/runs/:id/retry", async (c) => {
     if (!requireRole(c, "reviewer"))
@@ -869,7 +908,11 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
       pack.exports[0];
     if (!def) return jsonError(c, 404, "not_found", "This product has no exports.");
     const items = await data.items.listByRun(run.id);
-    const rendered = renderExport(def, items, exportColumns(pack, def), pivotFor(pack));
+    // Column order, visibility and headers follow the org's interface overrides, so owners can
+    // shape an export to their own system's import layout.
+    const ui = resolveManifest(pack, c.get("identity").role, await data.uiOverrides.get());
+    const shaped = { ...pack, ui };
+    const rendered = renderExport(def, items, exportColumns(shaped, def), pivotFor(shaped));
     const filename = `${productSlug}-${run.id.slice(0, 8)}-${def.id}.${rendered.extension}`;
     const r2Key = await data.files.put(
       `runs/${run.id}/exports/${crypto.randomUUID()}.${rendered.extension}`,
@@ -934,6 +977,86 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
     if (!doc?.preparedKey) return jsonError(c, 404, "not_found", "Document not prepared.");
     const prepared = await data.files.getJson<unknown>(doc.preparedKey);
     return prepared ? c.json(prepared) : jsonError(c, 404, "not_found", "Prepared data missing.");
+  });
+
+  // ---------- email intake ----------
+
+  const IntakePut = z.object({
+    allowlist: z
+      .array(
+        z
+          .string()
+          .trim()
+          .toLowerCase()
+          .regex(
+            /^(@[a-z0-9-]+(\.[a-z0-9-]+)+|[^@\s]+@[a-z0-9-]+(\.[a-z0-9-]+)+)$/,
+            "Use an address like buyer@customer.com or a domain like @customer.com",
+          ),
+      )
+      .max(200),
+  });
+
+  const newLocalPart = () => {
+    const alphabet = "abcdefghijkmnpqrstuvwxyz23456789";
+    const bytes = crypto.getRandomValues(new Uint8Array(10));
+    return `orders-${[...bytes].map((b) => alphabet[b % alphabet.length]).join("")}`;
+  };
+
+  const intakeView = (env: KitEnv, settings: IntakeSettings | null) => ({
+    enabled: Boolean(pack.intake?.email),
+    domain: env.EMAIL_INTAKE_DOMAIN ?? null,
+    address:
+      settings && env.EMAIL_INTAKE_DOMAIN
+        ? `${settings.localPart}@${env.EMAIL_INTAKE_DOMAIN}`
+        : null,
+    localPart: settings?.localPart ?? null,
+    allowlist: settings?.allowlist ?? [],
+  });
+
+  app.get("/intake", async (c) => {
+    if (!requireRole(c, "owner"))
+      return jsonError(c, 403, "forbidden", "Only owners can manage email intake.");
+    return c.json(intakeView(c.env, await c.get("data").intake.get()));
+  });
+
+  app.put("/intake", async (c) => {
+    if (!requireRole(c, "owner"))
+      return jsonError(c, 403, "forbidden", "Only owners can manage email intake.");
+    if (!pack.intake?.email)
+      return jsonError(c, 404, "not_supported", "This product does not take orders by email.");
+    const parsed = IntakePut.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success)
+      return jsonError(c, 422, "invalid", parsed.error.issues[0]?.message ?? "Invalid allowlist.");
+    const data = c.get("data");
+    const current = await data.intake.get();
+    const settings = {
+      localPart: current?.localPart ?? newLocalPart(),
+      allowlist: [...new Set(parsed.data.allowlist)],
+    };
+    await data.intake.put(settings, c.get("identity").userId);
+    await data.audit.write({
+      userId: c.get("identity").userId,
+      action: "intake.updated",
+      targetType: "intake",
+      detail: { allowlist: settings.allowlist.length, created: !current },
+    });
+    return c.json(intakeView(c.env, settings));
+  });
+
+  app.post("/intake/rotate", async (c) => {
+    if (!requireRole(c, "owner"))
+      return jsonError(c, 403, "forbidden", "Only owners can manage email intake.");
+    const data = c.get("data");
+    const current = await data.intake.get();
+    if (!current) return jsonError(c, 404, "not_found", "Set up email intake first.");
+    const settings = { ...current, localPart: newLocalPart() };
+    await data.intake.put(settings, c.get("identity").userId);
+    await data.audit.write({
+      userId: c.get("identity").userId,
+      action: "intake.rotated",
+      targetType: "intake",
+    });
+    return c.json(intakeView(c.env, settings));
   });
 
   // ---------- usage ----------

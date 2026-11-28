@@ -1,0 +1,17 @@
+From: Ola Ade <ops@deltarail.example>
+To: orders@in.orders.example.com
+Date: 2026-11-30T09:12:00.000Z
+Subject: Order DRS-551
+
+Hi team,
+
+Please supply the following:
+- MCB-16C MCB 16A type C single pole - 10 each
+- CND-25 PVC conduit 25mm x 3m white - 15 ea
+
+PO number: DRS-551
+Required by: 08/12/2026
+
+Thanks,
+Ola Ade
+Purchasing, Delta Rail Services Ltd

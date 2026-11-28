@@ -1,0 +1,52 @@
+{
+  "object": {
+    "customerName": {
+      "value": "Harbour Maintenance Co",
+      "quote": null,
+      "page": null,
+      "row": 1
+    },
+    "customerAccount": {
+      "value": null,
+      "quote": null,
+      "page": null,
+      "row": null
+    },
+    "poNumber": {
+      "value": "HM-3341",
+      "quote": null,
+      "page": null,
+      "row": 2
+    },
+    "requestedDate": {
+      "value": "11/12/2026",
+      "quote": null,
+      "page": null,
+      "row": 3
+    },
+    "lines": [
+      {
+        "partNumber": "H-ROD",
+        "description": "1.2m copper bonded earth rod",
+        "quantity": "10",
+        "unit": "No.",
+        "requestedDate": null,
+        "quote": null,
+        "page": null,
+        "row": 6
+      },
+      {
+        "partNumber": "DB-12W",
+        "description": "Consumer unit 12 way metal",
+        "quantity": "1",
+        "unit": "nr",
+        "requestedDate": null,
+        "quote": null,
+        "page": null,
+        "row": 7
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

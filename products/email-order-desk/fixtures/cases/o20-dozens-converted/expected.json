@@ -1,0 +1,20 @@
+{
+  "summary": {
+    "account": "C1004",
+    "lines": 2
+  },
+  "lines": [
+    {
+      "key": "line:TAPE19BK:1",
+      "sku": "TAPE-19-BK",
+      "quantity": 6,
+      "unit": "pack"
+    },
+    {
+      "key": "line:GLVNITM:1",
+      "sku": "GLV-NIT-M",
+      "quantity": 2,
+      "unit": "box"
+    }
+  ]
+}

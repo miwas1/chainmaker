@@ -1,0 +1,18 @@
+{
+  "tags": [
+    "familiar",
+    "matching",
+    "model-error",
+    "email"
+  ],
+  "settings": {
+    "currency": "USD",
+    "dateOrder": "dmy"
+  },
+  "intake": {
+    "from": "tom@kelvinsons.example",
+    "fromName": "Tom Kelvin",
+    "subject": "Order KS-2263"
+  },
+  "recordedWith": "scripted"
+}

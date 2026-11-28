@@ -1,0 +1,62 @@
+{
+  "object": {
+    "customerName": {
+      "value": "Apex Build Services Ltd",
+      "quote": "Purchasing, Apex Build Services Ltd",
+      "page": null,
+      "row": null
+    },
+    "customerAccount": {
+      "value": null,
+      "quote": null,
+      "page": null,
+      "row": null
+    },
+    "poNumber": {
+      "value": "APX-0102",
+      "quote": "PO number: APX-0102",
+      "page": null,
+      "row": null
+    },
+    "requestedDate": {
+      "value": "03/12/2026",
+      "quote": "Required by: 03/12/2026",
+      "page": null,
+      "row": null
+    },
+    "lines": [
+      {
+        "partNumber": "CT-200-NT",
+        "description": "Cable tie 200 x 2.5mm natural",
+        "quantity": "5",
+        "unit": "box",
+        "requestedDate": null,
+        "quote": "- CT-200-NT Cable tie 200 x 2.5mm natural - 5 box",
+        "page": null,
+        "row": null
+      },
+      {
+        "partNumber": "MCB-16C",
+        "description": "MCB 16A type C single pole",
+        "quantity": "10",
+        "unit": "each",
+        "requestedDate": null,
+        "quote": "- MCB-16C MCB 16A type C single pole - 10 each",
+        "page": null,
+        "row": null
+      },
+      {
+        "partNumber": "CT-200-NT",
+        "description": "Cable tie 200 x 2.5mm natural",
+        "quantity": "5",
+        "unit": "box",
+        "requestedDate": null,
+        "quote": "- CT-200-NT Cable tie 200 x 2.5mm natural - 5 box",
+        "page": null,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

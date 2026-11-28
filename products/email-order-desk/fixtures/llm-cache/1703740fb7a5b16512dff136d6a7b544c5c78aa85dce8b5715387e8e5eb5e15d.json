@@ -1,0 +1,62 @@
+{
+  "object": {
+    "customerName": {
+      "value": "Brightline Electrical Ltd",
+      "quote": "Purchasing, Brightline Electrical Ltd",
+      "page": null,
+      "row": null
+    },
+    "customerAccount": {
+      "value": null,
+      "quote": null,
+      "page": null,
+      "row": null
+    },
+    "poNumber": {
+      "value": "PO-4512",
+      "quote": "PO number: PO-4512",
+      "page": null,
+      "row": null
+    },
+    "requestedDate": {
+      "value": "07/12/2026",
+      "quote": "Required by: 07/12/2026",
+      "page": null,
+      "row": null
+    },
+    "lines": [
+      {
+        "partNumber": "BL-CT300",
+        "description": "300mm black cable ties",
+        "quantity": "10",
+        "unit": "boxes",
+        "requestedDate": null,
+        "quote": "- BL-CT300 300mm black cable ties - 10 boxes",
+        "page": null,
+        "row": null
+      },
+      {
+        "partNumber": "BL-MCB16",
+        "description": "16A type C MCB",
+        "quantity": "24",
+        "unit": "ea",
+        "requestedDate": null,
+        "quote": "- BL-MCB16 16A type C MCB - 24 ea",
+        "page": null,
+        "row": null
+      },
+      {
+        "partNumber": "BL-TE25",
+        "description": "Twin and earth 2.5mm grey",
+        "quantity": "3",
+        "unit": "rolls",
+        "requestedDate": null,
+        "quote": "- BL-TE25 Twin and earth 2.5mm grey - 3 rolls",
+        "page": null,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

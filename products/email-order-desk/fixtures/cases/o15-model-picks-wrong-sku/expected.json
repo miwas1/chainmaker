@@ -1,0 +1,20 @@
+{
+  "summary": {
+    "account": "C1004",
+    "lines": 2
+  },
+  "lines": [
+    {
+      "key": "line:DESC:MCB32ATYPEBSINGLEPOLE:1",
+      "sku": null,
+      "quantity": null,
+      "unit": null
+    },
+    {
+      "key": "line:RCD4030:1",
+      "sku": "RCD-40-30",
+      "quantity": 2,
+      "unit": "each"
+    }
+  ]
+}

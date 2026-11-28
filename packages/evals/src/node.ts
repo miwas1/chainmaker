@@ -19,6 +19,7 @@ import {
   runPipelineInMemory,
 } from "@kit/pipeline";
 import { renderHtmlReport } from "./html";
+import { runInfoFromMeta } from "./record";
 import { caseFailures, resolvedPassRule, scoreCase, summarizeReport } from "./score";
 import type { CaseReport, ReplayReport, Scorer } from "./types";
 
@@ -212,6 +213,7 @@ export async function runReplay(options: ReplayOptions): Promise<ReplayReport> {
         settings,
         meta: { runId: `replay:${def.id}` },
         newId: (i) => `${def.id}:item-${i}`,
+        run: runInfoFromMeta(def.meta),
       });
       const { values, counts } = scoreCase({
         scorer,

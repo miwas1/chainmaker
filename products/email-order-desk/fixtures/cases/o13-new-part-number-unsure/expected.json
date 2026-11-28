@@ -1,0 +1,20 @@
+{
+  "summary": {
+    "account": "C1003",
+    "lines": 2
+  },
+  "lines": [
+    {
+      "key": "line:K9001:1",
+      "sku": "GL-M20",
+      "quantity": 10,
+      "unit": "pack"
+    },
+    {
+      "key": "line:K2025:1",
+      "sku": "CND-25",
+      "quantity": 30,
+      "unit": "each"
+    }
+  ]
+}

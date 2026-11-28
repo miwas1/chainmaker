@@ -1,0 +1,20 @@
+{
+  "summary": {
+    "account": "C1002",
+    "lines": 2
+  },
+  "lines": [
+    {
+      "key": "line:NG40999:1",
+      "sku": "PNL-LED-36",
+      "quantity": 4,
+      "unit": "carton"
+    },
+    {
+      "key": "line:NG50005:1",
+      "sku": "TAPE-19-BK",
+      "quantity": 20,
+      "unit": "pack"
+    }
+  ]
+}
