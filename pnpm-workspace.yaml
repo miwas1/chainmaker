@@ -1,0 +1,14 @@
+packages:
+  - packages/*
+  - products/*
+  - services/*
+  - tools/*
+
+# pnpm 10+ blocks dependency build scripts unless they are allowed here.
+allowBuilds:
+  esbuild: true
+  workerd: true
+  sharp: true
+
+minimumReleaseAgeExclude:
+  - "@cloudflare/workers-types@5.20261128.1"

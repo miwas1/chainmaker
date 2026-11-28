@@ -1,0 +1,86 @@
+import { readFileSync } from "node:fs";
+import type { ProductConfig } from "@kit/core";
+import { type ParseError, parse, printParseErrorCode } from "jsonc-parser";
+
+export interface WranglerRoute {
+  pattern: string;
+  custom_domain?: boolean;
+  zone_name?: string;
+}
+
+export interface WranglerEnvConfig {
+  name?: string;
+  routes?: Array<string | WranglerRoute>;
+  workers_dev?: boolean;
+}
+
+export interface WranglerConfig extends WranglerEnvConfig {
+  main?: string;
+  compatibility_date?: string;
+  assets?: {
+    binding?: string;
+    not_found_handling?: string;
+    run_worker_first?: boolean | string[];
+  };
+  env?: Record<string, WranglerEnvConfig>;
+}
+
+export function readWranglerConfig(file: string): WranglerConfig {
+  const errors: ParseError[] = [];
+  const value = parse(readFileSync(file, "utf8"), errors, { allowTrailingComma: true });
+  if (errors.length > 0) {
+    const detail = errors.map((e) => `${printParseErrorCode(e.error)} at offset ${e.offset}`);
+    throw new Error(`${file}: invalid JSONC (${detail.join(", ")})`);
+  }
+  return value as WranglerConfig;
+}
+
+function hasCustomDomain(env: WranglerEnvConfig | undefined, hostname: string): boolean {
+  return (env?.routes ?? []).some(
+    (route) =>
+      typeof route === "object" && route.pattern === hostname && route.custom_domain === true,
+  );
+}
+
+/**
+ * Compares a product's wrangler config with its product.config.ts.
+ * Returns one message per disagreement; an empty list means they agree.
+ */
+export function wranglerDisagreements(config: ProductConfig, wrangler: WranglerConfig): string[] {
+  const problems: string[] = [];
+
+  if (wrangler.name !== config.slug) {
+    problems.push(`name is "${wrangler.name}" but product.config.ts slug is "${config.slug}"`);
+  }
+  if (!wrangler.compatibility_date) {
+    problems.push("compatibility_date is missing");
+  }
+  if (wrangler.assets?.binding !== "ASSETS") {
+    problems.push('assets.binding must be "ASSETS"');
+  }
+  if (wrangler.assets?.not_found_handling !== "single-page-application") {
+    problems.push('assets.not_found_handling must be "single-page-application"');
+  }
+  const runFirst = wrangler.assets?.run_worker_first;
+  if (!Array.isArray(runFirst) || !runFirst.includes("/api/*")) {
+    problems.push('assets.run_worker_first must include "/api/*"');
+  }
+
+  for (const envName of ["staging", "production"] as const) {
+    const domain = config.domains[envName];
+    const envConfig = wrangler.env?.[envName];
+    if (domain && !hasCustomDomain(envConfig, domain)) {
+      problems.push(
+        `env.${envName}.routes needs { "pattern": "${domain}", "custom_domain": true } to match product.config.ts`,
+      );
+    }
+    if (!domain && envConfig?.routes?.length) {
+      problems.push(`env.${envName} has routes but product.config.ts has no ${envName} domain`);
+    }
+  }
+  if (config.domains.production && wrangler.env?.production?.workers_dev !== false) {
+    problems.push("env.production.workers_dev must be false");
+  }
+
+  return problems;
+}

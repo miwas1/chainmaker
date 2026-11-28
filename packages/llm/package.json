@@ -1,0 +1,13 @@
+{
+  "name": "@kit/llm",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Model access: providers, transports, tiers, fallback, usage, recording.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

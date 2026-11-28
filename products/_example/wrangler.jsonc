@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Must equal `slug` in product.config.ts (checked by tools/repo-checks).
+  "name": "example",
+  "main": "./worker.ts",
+  "compatibility_date": "2026-11-28",
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // The Worker handles the API; everything else is the SPA.
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": {
+    "enabled": true
+  },
+  "upload_source_maps": true
+}

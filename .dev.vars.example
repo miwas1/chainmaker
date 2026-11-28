@@ -1,0 +1,28 @@
+# Copy to products/<slug>/.dev.vars for local development. Never commit .dev.vars.
+# Names follow docs/BUILD_SPEC.md, Appendix B. Values below are placeholders.
+# Bindings (DB, FILES, RUN_WORKFLOW, ASSETS, EMAIL, BILLING) are configured in wrangler.jsonc.
+
+# --- Model access (Phase 1) ---
+# gateway | direct
+LLM_TRANSPORT=direct
+# request | stored (only used when LLM_TRANSPORT=gateway)
+LLM_GATEWAY_KEYS=request
+CF_ACCOUNT_ID=
+AI_GATEWAY_ID=
+CF_AIG_TOKEN=
+ANTHROPIC_API_KEY=
+GEMINI_API_KEY=
+# Optional JSON map of tier to provider:model
+LLM_TIER_OVERRIDES=
+GATEWAY_LOG_PAYLOADS=false
+
+# --- App (Phase 2 onwards) ---
+APP_URL=http://localhost:5173
+# Phase 5
+AUTH_SECRET=
+# Phase 5, for example no-reply@<domain>
+MAIL_FROM=
+
+# --- Billing (Phase 8) ---
+# Product side only. Payment provider keys live in services/billing-hub and nowhere else.
+HUB_EVENT_SECRET=

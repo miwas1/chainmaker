@@ -1,0 +1,13 @@
+{
+  "name": "@kit/exports",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CSV and XLSX writers driven by schemas.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

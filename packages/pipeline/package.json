@@ -1,0 +1,13 @@
+{
+  "name": "@kit/pipeline",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Document preparation, extraction, source verification, checks, assembly.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

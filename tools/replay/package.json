@@ -1,0 +1,13 @@
+{
+  "name": "@tools/replay",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CLI: run replay cases for a product (Phase 3).",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@kit/testing",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Synthetic document generators, fake LLM, test helpers.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

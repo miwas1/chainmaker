@@ -1,0 +1,27 @@
+# dependencies and build output
+node_modules/
+dist/
+.turbo/
+*.tsbuildinfo
+coverage/
+
+# Cloudflare local state
+.wrangler/
+
+# secrets: commit only the .example files
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
+
+# real customer data, added by hand only
+**/fixtures/private/
+
+# replay output
+**/replay-reports/
+
+# editor and OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
