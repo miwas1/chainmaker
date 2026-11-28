@@ -1,0 +1,22 @@
+Supplier,Document Number,Document Date,Document Type,Amount,Status
+Delta Cables Ltd,DEL-7000,2026-10-03,Invoice,"6,634.06",Open
+Delta Cables Ltd,DEL-7001,2026-10-10,Invoice,"878.97",Open
+Delta Cables Ltd,DEL-7002,2026-10-17,Invoice,"2,005.72",Open
+Granite Supply Co,GRA-INV-8920,2026-09-08,Invoice,"4,362.99",Open
+Granite Supply Co,GRA-INV-8921,2026-09-22,Invoice,"3,769.43",Open
+Granite Supply Co,PMT-5400,2026-09-28,Payment,"4,362.99",Posted
+Granite Supply Co,GRA-INV-8922,2026-10-03,Invoice,"1,857.89",Open
+Granite Supply Co,GRA-INV-8923,2026-10-06,Invoice,"6,083.06",Open
+Granite Supply Co,GRA-INV-8924,2026-10-08,Invoice,"471.42",Open
+Granite Supply Co,GRA-CN-742,2026-10-12,Credit Note,"448.68",Posted
+Granite Supply Co,GRA-INV-8925,2026-10-13,Invoice,"6,746.53",Open
+Granite Supply Co,GRA-INV-8926,2026-10-16,Invoice,"6,642.24",Open
+Granite Supply Co,PMT-5401,2026-10-20,Payment,"3,769.43",Posted
+Granite Supply Co,GRA-INV-8928,2026-10-22,Invoice,"4,374.25",Open
+Granite Supply Co,GRA-INV-8929,2026-10-26,Invoice,"4,448.54",Open
+Harbour Packaging Co,HAR-7000,2026-10-03,Invoice,"8,583.56",Open
+Harbour Packaging Co,HAR-7001,2026-10-10,Invoice,"1,951.70",Open
+Harbour Packaging Co,HAR-7002,2026-10-17,Invoice,"948.13",Open
+Sunrise Office Supplies,SUN-7000,2026-10-03,Invoice,"8,143.89",Open
+Sunrise Office Supplies,SUN-7001,2026-10-10,Invoice,"2,758.75",Open
+Sunrise Office Supplies,SUN-7002,2026-10-17,Invoice,"7,787.70",Open

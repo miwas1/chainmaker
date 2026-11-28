@@ -1,0 +1,23 @@
+Supplier,Document Number,Document Date,Document Type,Amount,Status
+Clyde Marine Spares Ltd,CLY-INV-3145,2026-09-08,Invoice,"2,478.58",Open
+Clyde Marine Spares Ltd,CLY-INV-3146,2026-09-22,Invoice,"518.47",Open
+Clyde Marine Spares Ltd,PMT-8706,2026-09-28,Payment,"2,478.58",Posted
+Clyde Marine Spares Ltd,CLY-INV-3147,2026-10-03,Invoice,"7,476.94",Open
+Clyde Marine Spares Ltd,CLY-INV-3148,2026-10-06,Invoice,"678.84",Open
+Clyde Marine Spares Ltd,CLY-INV-3149,2026-10-09,Invoice,"2,023.83",Open
+Clyde Marine Spares Ltd,CLY-CN-878,2026-10-12,Credit Note,"796.54",Posted
+Clyde Marine Spares Ltd,CLY-INV-3150,2026-10-13,Invoice,"5,105.59",Open
+Clyde Marine Spares Ltd,CLY-INV-3151,2026-10-16,Invoice,"1,395.28",Open
+Clyde Marine Spares Ltd,CLY-INV-3152,2026-10-19,Invoice,"3,628.20",Open
+Clyde Marine Spares Ltd,PMT-8707,2026-10-20,Payment,"518.47",Posted
+Clyde Marine Spares Ltd,CLY-INV-3153,2026-10-23,Invoice,"3,968.56",Open
+Clyde Marine Spares Ltd,CLY-INV-3154,2026-10-25,Invoice,"6,023.48",Open
+Delta Cables Ltd,DEL-7000,2026-10-03,Invoice,"8,931.38",Open
+Delta Cables Ltd,DEL-7001,2026-10-10,Invoice,"8,491.02",Open
+Delta Cables Ltd,DEL-7002,2026-10-17,Invoice,"3,266.75",Open
+Harbour Packaging Co,HAR-7000,2026-10-03,Invoice,"2,506.83",Open
+Harbour Packaging Co,HAR-7001,2026-10-10,Invoice,"8,331.34",Open
+Harbour Packaging Co,HAR-7002,2026-10-17,Invoice,"4,746.53",Open
+Sunrise Office Supplies,SUN-7000,2026-10-03,Invoice,"2,086.15",Open
+Sunrise Office Supplies,SUN-7001,2026-10-10,Invoice,"7,614.20",Open
+Sunrise Office Supplies,SUN-7002,2026-10-17,Invoice,"5,862.14",Open

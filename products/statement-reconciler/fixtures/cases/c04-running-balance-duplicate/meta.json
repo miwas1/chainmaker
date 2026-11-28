@@ -1,0 +1,10 @@
+{
+  "tags": ["familiar"],
+  "layout": "running-balance",
+  "supplier": "Pennine Electrical Ltd",
+  "settings": {
+    "currency": "GBP",
+    "dateOrder": "dmy"
+  },
+  "recordedWith": "scripted"
+}

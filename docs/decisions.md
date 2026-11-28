@@ -167,3 +167,103 @@ choice, reason.
 - Choice: in replay mode a miss on the primary tries the fallback's recording; the call fails
   with `RecordingMissError` only when every candidate misses.
 - Reason: replay reproduces what happened when recording, and still fails on a real miss.
+
+## 2026-11-28: Line-level sources with `sourcedRecord`
+
+- Context: section 5.2 wraps every field in `Sourced<T>`. A quote per field makes the model
+  copy the same line five times per statement line.
+- Choice: `sourced(schema)` for single values and `sourcedRecord({...})` for values printed
+  together (a statement line). A record carries one quote/page/row; code checks the quote on
+  the page and that each field's value appears inside it, then gives every field its own
+  `Sourced<T>`.
+- Reason: same provenance guarantee per value, far fewer output tokens.
+
+## 2026-11-28: Values must appear in their quote
+
+- Context: a model can quote a real line but report a different value; checking only that
+  the quote exists would mark a wrong value "verified" (the worst failure).
+- Choice: verification also checks the value is printed inside the quote. Numbers must match
+  a whole printed number regardless of separators ("1284.50" matches "1,284.50", "10" does
+  not match inside "14/10/2026"). Enums are not checked this way.
+- Reason: closes the "real quote, wrong value" gap; tested.
+
+## 2026-11-28: Amounts and dates are extracted as printed and parsed in code
+
+- Context: section 6.7 keeps arithmetic and conversions out of the model.
+- Choice: the model returns amounts and dates exactly as printed; `parseAmount` and
+  `parseDate` in `@kit/core` convert them. Separators that could mean thousands or decimals,
+  and day/month order that could swap, are reported as ambiguous (a flag) unless the org's
+  setting decides.
+- Reason: no guessing; conversions are tested code.
+
+## 2026-11-28: The statement must add up
+
+- Context: if the model drops or misreads a line, every check downstream is wrong.
+- Choice: the reconciler checks opening balance + extracted lines = closing balance. A gap is
+  a run-level block flag and a review flag on every item from that statement. The summary
+  also requires the items to explain statement minus ledger exactly (`total_mismatch` block).
+- Reason: turns silent model omissions into flags; the model-error replay cases prove it.
+
+## 2026-11-28: Synthetic recordings until keys exist
+
+- Context: tests must run offline in replay mode, but there are no API keys yet.
+- Choice: `pnpm --filter statement-reconciler fixtures` generates the cases and records the
+  scripted fake model's answers into `fixtures/llm-cache` through the real `createLlm`
+  record path. `meta.json` marks them `recordedWith: "scripted"`. With keys,
+  `LIVE_LLM=1` replaces them with real recordings using the same keys.
+- Reason: tests exercise exactly the replay path real recordings will use.
+
+## 2026-11-28: Activity statements only, for now
+
+- Context: suppliers send activity statements (opening balance plus transactions) and
+  open-items statements (unpaid invoices only). The checks differ.
+- Choice: product 1 handles activity statements; the generator only produces them.
+- Reason: smallest correct scope. Open-items support should follow real pilot statements.
+
+## 2026-11-28: One step per document, verify inside the extract step
+
+- Context: section 7.1 lists verify as its own stage.
+- Choice: the stage functions stay separate in `@kit/pipeline`, but the Workflow runs
+  verification inside each document's extract step (it is pure and cheap), then one
+  check-and-assemble step. Step retries: prepare 2, extract 1 (the model layer already
+  retries and falls back), check 1.
+- Reason: fewer steps, same idempotency; a failed document retries alone.
+
+## 2026-11-28: Development identity until Phase 5
+
+- Context: routes are org-scoped, but Better Auth arrives in Phase 5.
+- Choice: `DEV_AUTH=true` (local vars only) signs requests in as a seeded org, and only when
+  the request host is localhost. Anything else gets 401.
+- Reason: lets the walking skeleton run end to end without an auth bypass that could reach
+  production.
+
+## 2026-11-28: Replay recordings in local dev
+
+- Context: `pnpm --filter <product> dev` must work offline.
+- Choice: with `LLM_MODE=replay` (local vars), the Worker serves recordings loaded through a
+  lazy `import.meta.glob`, guarded by `import.meta.env.DEV` so production builds drop it
+  (checked: no recordings in the built bundle).
+- Reason: offline development with the same recordings the tests use.
+
+## 2026-11-28: Removed products/_example
+
+- Context: the Phase 0 placeholder had no pack, and `createProductWorker` now takes one.
+- Choice: deleted it; `products/statement-reconciler` is the reference product, and
+  `tools/new-product` (Phase 6) will scaffold from the real products.
+- Reason: a dummy pack would be code to maintain with no user.
+
+## 2026-11-28: SheetJS from its own CDN
+
+- Context: the `xlsx` package on npm is frozen at 0.18.5 with known advisories; SheetJS
+  publishes current versions on cdn.sheetjs.com.
+- Choice: `xlsx` 0.20.3 from `https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`.
+- Reason: current, maintained build that runs in Workers.
+
+## 2026-11-28: Drizzle 0.45 / drizzle-kit 0.31 (stable)
+
+- Context: Drizzle's docs now describe the v1 release candidate (folder-per-migration
+  layout); npm `latest` is 0.45 / 0.31, which writes flat `0000_name.sql` files.
+- Choice: the stable line. Migrations live in `packages/server/migrations` and each product's
+  `wrangler.jsonc` points `migrations_dir` there, so `wrangler d1 migrations apply` and the
+  Vitest `applyD1Migrations` helper both use them. Revisit when v1 is stable.
+- Reason: avoid release-candidate tooling in the base of every product.

@@ -1,0 +1,10 @@
+{
+  "tags": ["familiar"],
+  "layout": "single-amount",
+  "supplier": "Atlas Bearings Inc",
+  "settings": {
+    "currency": "USD",
+    "dateOrder": "dmy"
+  },
+  "recordedWith": "scripted"
+}

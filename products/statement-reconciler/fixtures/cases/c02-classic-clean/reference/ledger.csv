@@ -1,0 +1,23 @@
+Supplier,Document Number,Document Date,Document Type,Amount,Status
+Delta Cables Ltd,DEL-7000,2026-10-03,Invoice,"1,877,391.44",Open
+Delta Cables Ltd,DEL-7001,2026-10-10,Invoice,"585,325.23",Open
+Delta Cables Ltd,DEL-7002,2026-10-17,Invoice,"1,158,166.96",Open
+Harbour Packaging Co,HAR-7000,2026-10-03,Invoice,"971,029.91",Open
+Harbour Packaging Co,HAR-7001,2026-10-10,Invoice,"794,784.71",Open
+Harbour Packaging Co,HAR-7002,2026-10-17,Invoice,"1,162,649.14",Open
+Lagos Industrial Supplies Ltd,LAG-INV-6504,2026-09-08,Invoice,"2,468,284.92",Open
+Lagos Industrial Supplies Ltd,LAG-INV-6505,2026-09-22,Invoice,"1,761,456.80",Open
+Lagos Industrial Supplies Ltd,PMT-8023,2026-09-28,Payment,"2,468,284.92",Posted
+Lagos Industrial Supplies Ltd,LAG-INV-6506,2026-10-02,Invoice,"1,547,495.10",Open
+Lagos Industrial Supplies Ltd,LAG-INV-6507,2026-10-06,Invoice,"1,718,120.88",Open
+Lagos Industrial Supplies Ltd,LAG-INV-6508,2026-10-09,Invoice,"1,288,041.91",Open
+Lagos Industrial Supplies Ltd,LAG-CN-535,2026-10-12,Credit Note,"112,950.41",Posted
+Lagos Industrial Supplies Ltd,LAG-INV-6509,2026-10-13,Invoice,"795,581.83",Open
+Lagos Industrial Supplies Ltd,LAG-INV-6510,2026-10-16,Invoice,"1,869,484.28",Open
+Lagos Industrial Supplies Ltd,LAG-INV-6511,2026-10-19,Invoice,"1,302,826.12",Open
+Lagos Industrial Supplies Ltd,PMT-8024,2026-10-20,Payment,"1,761,456.80",Posted
+Lagos Industrial Supplies Ltd,LAG-INV-6512,2026-10-23,Invoice,"415,270.46",Open
+Lagos Industrial Supplies Ltd,LAG-INV-6513,2026-10-25,Invoice,"410,757.48",Open
+Sunrise Office Supplies,SUN-7000,2026-10-03,Invoice,"1,371,841.29",Open
+Sunrise Office Supplies,SUN-7001,2026-10-10,Invoice,"262,576.30",Open
+Sunrise Office Supplies,SUN-7002,2026-10-17,Invoice,"1,875,492.53",Open

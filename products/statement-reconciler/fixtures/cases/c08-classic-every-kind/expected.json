@@ -1,0 +1,60 @@
+{
+  "currency": "NGN",
+  "summary": {
+    "supplierName": "Abuja Steel Traders Ltd",
+    "statementDate": "2026-10-31",
+    "statementBalanceMinor": 1537487042,
+    "ledgerBalanceMinor": 1750919781,
+    "differenceMinor": -213432739
+  },
+  "items": [
+    {
+      "kind": "missing_in_ledger",
+      "key": "missing_in_ledger:ABUINV4412",
+      "reference": "ABU-INV-4412",
+      "statementAmountMinor": 76284705,
+      "ledgerAmountMinor": null,
+      "differenceMinor": 76284705
+    },
+    {
+      "kind": "missing_on_statement",
+      "key": "missing_on_statement:ABUINV4414",
+      "reference": "ABU-INV-4414",
+      "statementAmountMinor": null,
+      "ledgerAmountMinor": 137420621,
+      "differenceMinor": -137420621
+    },
+    {
+      "kind": "amount_mismatch",
+      "key": "amount_mismatch:ABUINV4408",
+      "reference": "ABU-INV-4408",
+      "statementAmountMinor": 109267891,
+      "ledgerAmountMinor": 108267891,
+      "differenceMinor": 1000000
+    },
+    {
+      "kind": "duplicate_invoice",
+      "key": "duplicate_invoice:ABUINV4402",
+      "reference": "ABU-INV-4402",
+      "statementAmountMinor": 232684233,
+      "ledgerAmountMinor": 232684233,
+      "differenceMinor": -232684233
+    },
+    {
+      "kind": "unposted_credit",
+      "key": "unposted_credit:ABUCN392",
+      "reference": "ABU-CN-392",
+      "statementAmountMinor": -5755787,
+      "ledgerAmountMinor": null,
+      "differenceMinor": -5755787
+    },
+    {
+      "kind": "payment_not_shown",
+      "key": "payment_not_shown:PMT7989",
+      "reference": "PMT-7989",
+      "statementAmountMinor": null,
+      "ledgerAmountMinor": -85143197,
+      "differenceMinor": 85143197
+    }
+  ]
+}

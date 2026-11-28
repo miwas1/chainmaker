@@ -6,7 +6,7 @@ Updated at the end of every phase. Phases are defined in `docs/BUILD_SPEC.md`, s
 |---|---|---|
 | 0 | Repository and tooling | Done (2026-11-28) |
 | 1 | Model layer (`@kit/llm`) | Done (2026-11-28), live smoke test waiting for keys |
-| 2 | Walking skeleton with product 1 (statement reconciler) | Not started |
+| 2 | Walking skeleton with product 1 (statement reconciler) | Done (2026-11-28) |
 | 3 | Replay tests | Not started |
 | 4 | Dynamic UI | Not started |
 | 5 | Accounts, isolation, metering | Not started |
@@ -14,6 +14,53 @@ Updated at the end of every phase. Phases are defined in `docs/BUILD_SPEC.md`, s
 | 7 | Email intake and product 3 (email-to-order desk) | Not started |
 | 8 | Payments | Not started |
 | 9 | Ready to deploy | Not started |
+
+## Phase 2: Walking skeleton with product 1 (done)
+
+What exists:
+
+- `@kit/core`: `SourceRef`, `Sourced<T>`, `sourced()` and `sourcedRecord()` (one quote per
+  printed line), `Verified<T>`, items and flags (kit flag codes), integer money with
+  `parseAmount` (credit markers, separators, ambiguity), `parseDate` (ambiguous day/month is
+  an error unless the org's order is set), key/name normalisers, schema-path helpers, and
+  `definePack()` with build-time validation.
+- `@kit/pipeline`: prepare (unpdf per-page text, scanned-page detection, SheetJS rows with
+  row numbers, unreadable/encrypted/empty/oversized → `document_unreadable`), extract (PDF and
+  images as files, spreadsheets as text with row numbers, split by page range above the
+  provider limit), verify (quote on the page and value inside the quote; spreadsheet row
+  contains the value), reference import with header aliases, checks, assemble, and
+  `runPipelineInMemory()`.
+- `@kit/server`: Drizzle schema and migration, org-scoped data layer (all D1/R2 access),
+  pipeline Workflow, Hono routes for app info, runs, items (edit → correction, approve,
+  reject, resolve flags, bulk approve unflagged), run approval (blocked by unresolved block
+  flags), retry, exports, documents, reference import/search, usage, review-time heartbeat.
+  Structured JSON logs with IDs only. Development sign-in on localhost only.
+- `@kit/exports`: schema-driven CSV (BOM, CRLF, formula-injection protection).
+- `@kit/testing`: synthetic statements in six formats (classic, single-amount,
+  running-balance and scanned PDFs; XLSX; CSV) with matching ledger CSVs, planted
+  discrepancies of every kind, a known answer file, and scripted model answers with optional
+  deliberate mistakes (fabricated amount, wrong amount with a real quote, dropped line,
+  abstention).
+- `products/statement-reconciler`: pack (schemas, prompt, checks for all six finding kinds,
+  statement arithmetic, total explanation), 15 synthetic cases with recorded (scripted)
+  model answers, plain review page from `@kit/ui`.
+
+Verified:
+
+- Workers-runtime integration test (local D1, R2, Workflows; recorded model answers): import
+  ledger → upload statement → run reaches review → planted discrepancies appear with
+  verified PDF sources and correct differences → edit (stored as a correction; invalid edits
+  rejected) → approve → CSV download containing the findings and the edit.
+- A fabricated quote is marked unverified, flagged as blocking, and the run cannot be
+  approved until it is resolved (pipeline unit test and runtime test).
+- `pnpm --filter statement-reconciler dev` (after `db:migrate`): ledger import, upload and
+  review work in the browser with the recordings; the production build contains no
+  recordings.
+
+Deferred:
+
+- XLSX export (Phase 6, with product 2). Open-items statements (see decisions).
+- Server-level isolation tests across routes (Phase 5, with real sessions).
 
 ## Phase 1: Model layer (done, live smoke pending keys)
 

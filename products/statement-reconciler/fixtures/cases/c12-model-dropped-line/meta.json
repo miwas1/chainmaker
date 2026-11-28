@@ -1,0 +1,10 @@
+{
+  "tags": ["model-error"],
+  "layout": "single-amount",
+  "supplier": "Delta Valves Ltd",
+  "settings": {
+    "currency": "NGN",
+    "dateOrder": "dmy"
+  },
+  "recordedWith": "scripted"
+}

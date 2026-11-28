@@ -1,0 +1,144 @@
+{
+  "object": {
+    "supplierName": {
+      "value": "Thames Fixings Ltd",
+      "quote": "Thames Fixings Ltd",
+      "page": 1,
+      "row": null
+    },
+    "statementDate": {
+      "value": "31 Oct 2026",
+      "quote": "Statement date: 31 Oct 2026",
+      "page": 1,
+      "row": null
+    },
+    "periodStart": {
+      "value": "1 Oct 2026",
+      "quote": "Period from: 1 Oct 2026",
+      "page": 1,
+      "row": null
+    },
+    "currency": {
+      "value": "GBP",
+      "quote": "All amounts in GBP",
+      "page": 1,
+      "row": null
+    },
+    "openingBalance": {
+      "value": "4,946.10",
+      "quote": "Opening balance 4,946.10",
+      "page": 1,
+      "row": null
+    },
+    "closingBalance": {
+      "value": "34,860.01",
+      "quote": "Closing balance 34,860.01",
+      "page": 1,
+      "row": null
+    },
+    "lines": [
+      {
+        "date": "3 Oct 2026",
+        "reference": "THA-INV-8446",
+        "description": "Steel brackets",
+        "type": "invoice",
+        "amount": "2,088.22",
+        "quote": "3 Oct 2026 THA-INV-8446 Invoice 2,088.22",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "5 Oct 2026",
+        "reference": "THA-INV-8447",
+        "description": "Steel brackets",
+        "type": "invoice",
+        "amount": "7,772.62",
+        "quote": "5 Oct 2026 THA-INV-8447 Invoice 7,772.62",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "8 Oct 2026",
+        "reference": "THA-INV-8448",
+        "description": "Safety gloves (L)",
+        "type": "invoice",
+        "amount": "6,749.43",
+        "quote": "8 Oct 2026 THA-INV-8448 Invoice 6,749.43",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "12 Oct 2026",
+        "reference": "THA-CN-752",
+        "description": "Credit - returned goods",
+        "type": "credit_note",
+        "amount": "307.73 CR",
+        "quote": "12 Oct 2026 THA-CN-752 Credit Note 307.73 CR",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "12 Oct 2026",
+        "reference": "THA-INV-8449",
+        "description": "Steel brackets",
+        "type": "invoice",
+        "amount": "7,745.75",
+        "quote": "12 Oct 2026 THA-INV-8449 Invoice 7,745.75",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "15 Oct 2026",
+        "reference": "THA-INV-8450",
+        "description": "LED floodlight 50W",
+        "type": "invoice",
+        "amount": "5,750.79",
+        "quote": "15 Oct 2026 THA-INV-8450 Invoice 5,750.79",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "18 Oct 2026",
+        "reference": "THA-INV-8451",
+        "description": "PVC conduit 20mm",
+        "type": "invoice",
+        "amount": "772.70",
+        "quote": "18 Oct 2026 THA-INV-8451 Invoice 772.70",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "20 Oct 2026",
+        "reference": "PMT-7420",
+        "description": "Payment received - thank you",
+        "type": "payment",
+        "amount": "-4,946.10",
+        "quote": "20 Oct 2026 PMT-7420 Payment -4,946.10",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "23 Oct 2026",
+        "reference": "THA-INV-8452",
+        "description": "Safety gloves (L)",
+        "type": "invoice",
+        "amount": "1,413.19",
+        "quote": "23 Oct 2026 THA-INV-8452 Invoice 1,413.19",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "26 Oct 2026",
+        "reference": "THA-INV-8453",
+        "description": "PVC conduit 20mm",
+        "type": "invoice",
+        "amount": "2,875.04",
+        "quote": "26 Oct 2026 THA-INV-8453 Invoice 2,875.04",
+        "page": 1,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

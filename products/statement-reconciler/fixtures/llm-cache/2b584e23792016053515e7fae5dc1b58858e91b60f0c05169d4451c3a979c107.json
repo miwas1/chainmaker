@@ -1,0 +1,145 @@
+{
+  "object": {
+    "supplierName": {
+      "value": "Summit Pumps Inc",
+      "quote": "Summit Pumps Inc",
+      "page": 1,
+      "row": null
+    },
+    "statementDate": {
+      "value": "31 Oct 2026",
+      "quote": "Statement date: 31 Oct 2026",
+      "page": 1,
+      "row": null
+    },
+    "periodStart": {
+      "value": "1 Oct 2026",
+      "quote": "Period from: 1 Oct 2026",
+      "page": 1,
+      "row": null
+    },
+    "currency": {
+      "value": "USD",
+      "quote": "All amounts in USD",
+      "page": 1,
+      "row": null
+    },
+    "openingBalance": {
+      "value": "4,507.74",
+      "quote": "Opening balance 4,507.74",
+      "page": 1,
+      "row": null
+    },
+    "closingBalance": {
+      "value": "43,013.18",
+      "quote": "Closing balance 43,013.18",
+      "page": 1,
+      "row": null
+    },
+    "lines": [
+      {
+        "date": "3 Oct 2026",
+        "reference": "SUM-INV-6737",
+        "description": "PVC conduit 20mm",
+        "type": "invoice",
+        "amount": "8,793.28",
+        "quote": "3 Oct 2026 SUM-INV-6737 PVC conduit 20mm 8,793.28 13,301.02",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "6 Oct 2026",
+        "reference": "SUM-INV-6738",
+        "description": "Steel brackets",
+        "type": "invoice",
+        "amount": null,
+        "quote": "6 Oct 2026 SUM-INV-6738 Steel brackets 7,410.94 20,711.96",
+        "page": 1,
+        "row": null,
+        "note": "amount illegible"
+      },
+      {
+        "date": "9 Oct 2026",
+        "reference": "SUM-INV-6739",
+        "description": "Welding rods 3.2mm",
+        "type": "invoice",
+        "amount": "7,213.94",
+        "quote": "9 Oct 2026 SUM-INV-6739 Welding rods 3.2mm 7,213.94 27,925.90",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "12 Oct 2026",
+        "reference": "SUM-CN-668",
+        "description": "Credit - returned goods",
+        "type": "credit_note",
+        "amount": "(496.89)",
+        "quote": "12 Oct 2026 SUM-CN-668 Credit - returned goods (496.89) 27,429.01",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "13 Oct 2026",
+        "reference": "SUM-INV-6740",
+        "description": "Steel brackets",
+        "type": "invoice",
+        "amount": "5,612.32",
+        "quote": "13 Oct 2026 SUM-INV-6740 Steel brackets 5,612.32 33,041.33",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "15 Oct 2026",
+        "reference": "SUM-INV-6741",
+        "description": "LED floodlight 50W",
+        "type": "invoice",
+        "amount": "5,056.52",
+        "quote": "15 Oct 2026 SUM-INV-6741 LED floodlight 50W 5,056.52 38,097.85",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "19 Oct 2026",
+        "reference": "SUM-INV-6742",
+        "description": "LED floodlight 50W",
+        "type": "invoice",
+        "amount": "1,549.65",
+        "quote": "19 Oct 2026 SUM-INV-6742 LED floodlight 50W 1,549.65 39,647.50",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "20 Oct 2026",
+        "reference": "PMT-6882",
+        "description": "Payment received - thank you",
+        "type": "payment",
+        "amount": "(4,507.74)",
+        "quote": "20 Oct 2026 PMT-6882 Payment received - thank you (4,507.74) 35,139.76",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "22 Oct 2026",
+        "reference": "SUM-INV-6743",
+        "description": "PVC conduit 20mm",
+        "type": "invoice",
+        "amount": "669.08",
+        "quote": "22 Oct 2026 SUM-INV-6743 PVC conduit 20mm 669.08 35,808.84",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "25 Oct 2026",
+        "reference": "SUM-INV-6744",
+        "description": "Steel brackets",
+        "type": "invoice",
+        "amount": "7,204.34",
+        "quote": "25 Oct 2026 SUM-INV-6744 Steel brackets 7,204.34 43,013.18",
+        "page": 1,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

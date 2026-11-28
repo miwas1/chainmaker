@@ -1,0 +1,17 @@
+Statement of account - Keystone Tools LLC
+Statement date: 2026-10-31
+All amounts in USD
+Period from: 2026-10-01
+"Opening balance 1,543.89"
+Date,Reference,Description,Type,Amount
+2026-10-02,KEY-INV-8607,PVC conduit 20mm,Invoice,"6,412.18"
+2026-10-05,KEY-INV-8608,Cable ties 300mm,Invoice,"3,237.82"
+2026-10-09,KEY-INV-8609,Hex bolts M8,Invoice,"5,394.54"
+2026-10-12,KEY-CN-386,Credit - returned goods,Credit Note,-452.42
+2026-10-13,KEY-INV-8610,LED floodlight 50W,Invoice,"2,081.35"
+2026-10-16,KEY-INV-8611,Drill bits HSS set,Invoice,"7,299.54"
+2026-10-18,KEY-INV-8612,LED floodlight 50W,Invoice,"8,060.40"
+2026-10-20,PMT-7789,Payment received - thank you,Payment,"-1,543.89"
+2026-10-22,KEY-INV-8613,Drill bits HSS set,Invoice,601.78
+2026-10-25,KEY-INV-8614,Hex bolts M8,Invoice,128.72
+"Closing balance 32,763.91"

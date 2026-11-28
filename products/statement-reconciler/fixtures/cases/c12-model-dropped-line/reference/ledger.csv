@@ -1,0 +1,23 @@
+Supplier,Document Number,Document Date,Document Type,Amount,Status
+Delta Cables Ltd,DEL-7000,2026-10-03,Invoice,"582,099.63",Open
+Delta Cables Ltd,DEL-7001,2026-10-10,Invoice,"676,115.39",Open
+Delta Cables Ltd,DEL-7002,2026-10-17,Invoice,"2,002,332.33",Open
+Delta Valves Ltd,DEL-INV-5919,2026-09-08,Invoice,"899,237.14",Open
+Delta Valves Ltd,DEL-INV-5920,2026-09-22,Invoice,"1,056,424.93",Open
+Delta Valves Ltd,PMT-7204,2026-09-28,Payment,"899,237.14",Posted
+Delta Valves Ltd,DEL-INV-5921,2026-10-03,Invoice,"2,386,387.18",Open
+Delta Valves Ltd,DEL-INV-5922,2026-10-05,Invoice,"621,330.29",Open
+Delta Valves Ltd,DEL-INV-5923,2026-10-08,Invoice,"750,706.75",Open
+Delta Valves Ltd,DEL-CN-634,2026-10-12,Credit Note,"205,281.36",Posted
+Delta Valves Ltd,DEL-INV-5924,2026-10-12,Invoice,"785,413.82",Open
+Delta Valves Ltd,DEL-INV-5925,2026-10-15,Invoice,"1,217,863.30",Open
+Delta Valves Ltd,DEL-INV-5926,2026-10-18,Invoice,"1,976,921.65",Open
+Delta Valves Ltd,PMT-7205,2026-10-20,Payment,"1,056,424.93",Posted
+Delta Valves Ltd,DEL-INV-5927,2026-10-22,Invoice,"408,759.69",Open
+Delta Valves Ltd,DEL-INV-5928,2026-10-25,Invoice,"2,412,442.03",Open
+Harbour Packaging Co,HAR-7000,2026-10-03,Invoice,"1,417,393.46",Open
+Harbour Packaging Co,HAR-7001,2026-10-10,Invoice,"516,906.66",Open
+Harbour Packaging Co,HAR-7002,2026-10-17,Invoice,"327,200.13",Open
+Sunrise Office Supplies,SUN-7000,2026-10-03,Invoice,"333,927.26",Open
+Sunrise Office Supplies,SUN-7001,2026-10-10,Invoice,"164,226.68",Open
+Sunrise Office Supplies,SUN-7002,2026-10-17,Invoice,"687,818.92",Open

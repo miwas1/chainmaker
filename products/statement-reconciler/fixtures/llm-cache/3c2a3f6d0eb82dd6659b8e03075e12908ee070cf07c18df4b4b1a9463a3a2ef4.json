@@ -1,0 +1,144 @@
+{
+  "object": {
+    "supplierName": {
+      "value": "Granite Supply Co",
+      "quote": "Granite Supply Co",
+      "page": 1,
+      "row": null
+    },
+    "statementDate": {
+      "value": "2026-10-31",
+      "quote": "Statement date: 2026-10-31",
+      "page": 1,
+      "row": null
+    },
+    "periodStart": {
+      "value": "2026-10-01",
+      "quote": "Period from: 2026-10-01",
+      "page": 1,
+      "row": null
+    },
+    "currency": {
+      "value": "USD",
+      "quote": "All amounts in USD",
+      "page": 1,
+      "row": null
+    },
+    "openingBalance": {
+      "value": "3,769.43",
+      "quote": "Opening balance 3,769.43",
+      "page": 1,
+      "row": null
+    },
+    "closingBalance": {
+      "value": "36,096.81",
+      "quote": "Closing balance 36,096.81",
+      "page": 1,
+      "row": null
+    },
+    "lines": [
+      {
+        "date": "2026-10-03",
+        "reference": "GRA-INV-8922",
+        "description": "Drill bits HSS set",
+        "type": "invoice",
+        "amount": "1,857.89",
+        "quote": "2026-10-03 GRA-INV-8922 Drill bits HSS set 1,857.89",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "2026-10-06",
+        "reference": "GRA-INV-8923",
+        "description": "Hydraulic oil 20L",
+        "type": "invoice",
+        "amount": "6,083.06",
+        "quote": "2026-10-06 GRA-INV-8923 Hydraulic oil 20L 6,083.06",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "2026-10-08",
+        "reference": "GRA-INV-8924",
+        "description": "Hex bolts M8",
+        "type": "invoice",
+        "amount": "471.45",
+        "quote": "2026-10-08 GRA-INV-8924 Hex bolts M8 471.45",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "2026-10-12",
+        "reference": "GRA-CN-742",
+        "description": "Credit - returned goods",
+        "type": "credit_note",
+        "amount": "448.68",
+        "quote": "2026-10-12 GRA-CN-742 Credit - returned goods 448.68",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "2026-10-13",
+        "reference": "GRA-INV-8925",
+        "description": "Welding rods 3.2mm",
+        "type": "invoice",
+        "amount": "6,746.53",
+        "quote": "2026-10-13 GRA-INV-8925 Welding rods 3.2mm 6,746.53",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "2026-10-16",
+        "reference": "GRA-INV-8926",
+        "description": "PVC conduit 20mm",
+        "type": "invoice",
+        "amount": "6,642.24",
+        "quote": "2026-10-16 GRA-INV-8926 PVC conduit 20mm 6,642.24",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "2026-10-18",
+        "reference": "GRA-INV-8927",
+        "description": "Bearings 6204",
+        "type": "invoice",
+        "amount": "5,921.56",
+        "quote": "2026-10-18 GRA-INV-8927 Bearings 6204 5,921.56",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "2026-10-20",
+        "reference": "PMT-5401",
+        "description": "Payment received - thank you",
+        "type": "payment",
+        "amount": "3,769.43",
+        "quote": "2026-10-20 PMT-5401 Payment received - thank you 3,769.43",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "2026-10-22",
+        "reference": "GRA-INV-8928",
+        "description": "Cable ties 300mm",
+        "type": "invoice",
+        "amount": "4,374.25",
+        "quote": "2026-10-22 GRA-INV-8928 Cable ties 300mm 4,374.25",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "2026-10-26",
+        "reference": "GRA-INV-8929",
+        "description": "Hex bolts M8",
+        "type": "invoice",
+        "amount": "4,448.54",
+        "quote": "2026-10-26 GRA-INV-8929 Hex bolts M8 4,448.54",
+        "page": 1,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

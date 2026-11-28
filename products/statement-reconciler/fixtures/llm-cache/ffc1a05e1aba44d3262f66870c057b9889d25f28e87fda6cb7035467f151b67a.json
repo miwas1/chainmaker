@@ -1,0 +1,144 @@
+{
+  "object": {
+    "supplierName": {
+      "value": "Northwind Fasteners Ltd",
+      "quote": "Northwind Fasteners Ltd",
+      "page": 1,
+      "row": null
+    },
+    "statementDate": {
+      "value": "31/10/2026",
+      "quote": "Statement date: 31/10/2026",
+      "page": 1,
+      "row": null
+    },
+    "periodStart": {
+      "value": "01/10/2026",
+      "quote": "Period from: 01/10/2026",
+      "page": 1,
+      "row": null
+    },
+    "currency": {
+      "value": "NGN",
+      "quote": "All amounts in NGN",
+      "page": 1,
+      "row": null
+    },
+    "openingBalance": {
+      "value": "1,530,676.96",
+      "quote": "Opening balance 1,530,676.96",
+      "page": 1,
+      "row": null
+    },
+    "closingBalance": {
+      "value": "9,938,201.09",
+      "quote": "Closing balance 9,938,201.09",
+      "page": 1,
+      "row": null
+    },
+    "lines": [
+      {
+        "date": "02/10/2026",
+        "reference": "NOR-INV-2087",
+        "description": "Cable ties 300mm",
+        "type": "invoice",
+        "amount": "1,131,635.02",
+        "quote": "02/10/2026 NOR-INV-2087 Cable ties 300mm 1,131,635.02",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "05/10/2026",
+        "reference": "NOR-INV-2088",
+        "description": "Hex bolts M8",
+        "type": "invoice",
+        "amount": "1,937,292.27",
+        "quote": "05/10/2026 NOR-INV-2088 Hex bolts M8 1,937,292.27",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "09/10/2026",
+        "reference": "NOR-INV-2089",
+        "description": "Hydraulic oil 20L",
+        "type": "invoice",
+        "amount": "1,670,950.04",
+        "quote": "09/10/2026 NOR-INV-2089 Hydraulic oil 20L 1,670,950.04",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "12/10/2026",
+        "reference": "NOR-CN-711",
+        "description": "Credit - returned goods",
+        "type": "credit_note",
+        "amount": "24,624.10",
+        "quote": "12/10/2026 NOR-CN-711 Credit - returned goods 24,624.10",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "12/10/2026",
+        "reference": "NOR-INV-2090",
+        "description": "Drill bits HSS set",
+        "type": "invoice",
+        "amount": "273,710.43",
+        "quote": "12/10/2026 NOR-INV-2090 Drill bits HSS set 273,710.43",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "16/10/2026",
+        "reference": "NOR-INV-2091",
+        "description": "LED floodlight 50W",
+        "type": "invoice",
+        "amount": "1,172,749.74",
+        "quote": "16/10/2026 NOR-INV-2091 LED floodlight 50W 1,172,749.74",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "18/10/2026",
+        "reference": "NOR-INV-2092",
+        "description": "Cable ties 300mm",
+        "type": "invoice",
+        "amount": "1,624,260.06",
+        "quote": "18/10/2026 NOR-INV-2092 Cable ties 300mm 1,624,260.06",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "20/10/2026",
+        "reference": "PMT-7163",
+        "description": "Payment received - thank you",
+        "type": "payment",
+        "amount": "1,530,676.96",
+        "quote": "20/10/2026 PMT-7163 Payment received - thank you 1,530,676.96",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "22/10/2026",
+        "reference": "NOR-INV-2093",
+        "description": "Hex bolts M8",
+        "type": "invoice",
+        "amount": "492,341.51",
+        "quote": "22/10/2026 NOR-INV-2093 Hex bolts M8 492,341.51",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "25/10/2026",
+        "reference": "NOR-INV-2094",
+        "description": "Cable ties 300mm",
+        "type": "invoice",
+        "amount": "1,659,886.12",
+        "quote": "25/10/2026 NOR-INV-2094 Cable ties 300mm 1,659,886.12",
+        "page": 1,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

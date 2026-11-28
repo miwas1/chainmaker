@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.worker.json",
+  "compilerOptions": {
+    "types": ["@cloudflare/workers-types", "@cloudflare/vitest-plugin/types", "vite/client"]
+  },
+  "include": [
+    "worker.ts",
+    "product.config.ts",
+    "pack.ts",
+    "definition.ts",
+    "schemas.ts",
+    "checks.ts",
+    "prompts",
+    "env.d.ts",
+    "test/worker"
+  ]
+}

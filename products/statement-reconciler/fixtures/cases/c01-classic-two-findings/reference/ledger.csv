@@ -1,0 +1,22 @@
+Supplier,Document Number,Document Date,Document Type,Amount,Status
+Delta Cables Ltd,DEL-7000,2026-10-03,Invoice,"1,959,082.33",Open
+Delta Cables Ltd,DEL-7001,2026-10-10,Invoice,"656,007.47",Open
+Delta Cables Ltd,DEL-7002,2026-10-17,Invoice,"488,941.27",Open
+Harbour Packaging Co,HAR-7000,2026-10-03,Invoice,"2,381,975.43",Open
+Harbour Packaging Co,HAR-7001,2026-10-10,Invoice,"1,941,275.11",Open
+Harbour Packaging Co,HAR-7002,2026-10-17,Invoice,"1,623,847.57",Open
+Northwind Fasteners Ltd,NOR-INV-2085,2026-09-08,Invoice,"1,661,089.38",Open
+Northwind Fasteners Ltd,NOR-INV-2086,2026-09-22,Invoice,"1,530,676.96",Open
+Northwind Fasteners Ltd,PMT-7162,2026-09-28,Payment,"1,661,089.38",Posted
+Northwind Fasteners Ltd,NOR-INV-2087,2026-10-02,Invoice,"1,131,635.02",Open
+Northwind Fasteners Ltd,NOR-INV-2088,2026-10-05,Invoice,"1,927,292.27",Open
+Northwind Fasteners Ltd,NOR-INV-2089,2026-10-09,Invoice,"1,670,950.04",Open
+Northwind Fasteners Ltd,NOR-CN-711,2026-10-12,Credit Note,"24,624.10",Posted
+Northwind Fasteners Ltd,NOR-INV-2091,2026-10-16,Invoice,"1,172,749.74",Open
+Northwind Fasteners Ltd,NOR-INV-2092,2026-10-18,Invoice,"1,624,260.06",Open
+Northwind Fasteners Ltd,PMT-7163,2026-10-20,Payment,"1,530,676.96",Posted
+Northwind Fasteners Ltd,NOR-INV-2093,2026-10-22,Invoice,"492,341.51",Open
+Northwind Fasteners Ltd,NOR-INV-2094,2026-10-25,Invoice,"1,659,886.12",Open
+Sunrise Office Supplies,SUN-7000,2026-10-03,Invoice,"2,210,142.36",Open
+Sunrise Office Supplies,SUN-7001,2026-10-10,Invoice,"525,669.33",Open
+Sunrise Office Supplies,SUN-7002,2026-10-17,Invoice,"1,662,159.09",Open

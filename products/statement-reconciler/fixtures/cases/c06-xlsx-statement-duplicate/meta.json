@@ -1,0 +1,10 @@
+{
+  "tags": ["unfamiliar", "spreadsheet"],
+  "layout": "xlsx",
+  "supplier": "Harmattan Paints Ltd",
+  "settings": {
+    "currency": "NGN",
+    "dateOrder": "dmy"
+  },
+  "recordedWith": "scripted"
+}

@@ -8,6 +8,19 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@kit/core": "workspace:*",
+    "@kit/llm": "workspace:*",
+    "pdf-lib": "^1.17.1",
+    "unpdf": "^2.2.3",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@kit/testing": "workspace:*",
+    "@types/node": "^22.19.0"
   }
 }

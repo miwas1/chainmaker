@@ -1,0 +1,144 @@
+{
+  "object": {
+    "supplierName": {
+      "value": "Eko Hardware Ltd",
+      "quote": "Eko Hardware Ltd",
+      "page": 1,
+      "row": null
+    },
+    "statementDate": {
+      "value": "31/10/2026",
+      "quote": "Statement date: 31/10/2026",
+      "page": 1,
+      "row": null
+    },
+    "periodStart": {
+      "value": "01/10/2026",
+      "quote": "Period from: 01/10/2026",
+      "page": 1,
+      "row": null
+    },
+    "currency": {
+      "value": "NGN",
+      "quote": "All amounts in NGN",
+      "page": 1,
+      "row": null
+    },
+    "openingBalance": {
+      "value": "2,139,242.91",
+      "quote": "Opening balance 2,139,242.91",
+      "page": 1,
+      "row": null
+    },
+    "closingBalance": {
+      "value": "11,173,910.62",
+      "quote": "Closing balance 11,173,910.62",
+      "page": 1,
+      "row": null
+    },
+    "lines": [
+      {
+        "date": "02/10/2026",
+        "reference": "EKO-INV-2050",
+        "description": "LED floodlight 50W",
+        "type": "invoice",
+        "amount": "2,464,438.91",
+        "quote": "02/10/2026 EKO-INV-2050 LED floodlight 50W 2,464,438.91",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "06/10/2026",
+        "reference": "EKO-INV-2051",
+        "description": "Hex bolts M8",
+        "type": "invoice",
+        "amount": "1,200,169.74",
+        "quote": "06/10/2026 EKO-INV-2051 Hex bolts M8 1,200,169.74",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "08/10/2026",
+        "reference": "EKO-INV-2052",
+        "description": "Steel brackets",
+        "type": "invoice",
+        "amount": "1,550,976.09",
+        "quote": "08/10/2026 EKO-INV-2052 Steel brackets 1,550,976.09",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "12/10/2026",
+        "reference": "EKO-CN-348",
+        "description": "Credit - returned goods",
+        "type": "credit_note",
+        "amount": "247,219.42",
+        "quote": "12/10/2026 EKO-CN-348 Credit - returned goods 247,219.42",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "12/10/2026",
+        "reference": "EKO-INV-2053",
+        "description": "Drill bits HSS set",
+        "type": "invoice",
+        "amount": "646,890.58",
+        "quote": "12/10/2026 EKO-INV-2053 Drill bits HSS set 646,890.58",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "15/10/2026",
+        "reference": "EKO-INV-2054",
+        "description": "PVC conduit 20mm",
+        "type": "invoice",
+        "amount": "2,107,051.36",
+        "quote": "15/10/2026 EKO-INV-2054 PVC conduit 20mm 2,107,051.36",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "19/10/2026",
+        "reference": "EKO-INV-2055",
+        "description": "Welding rods 3.2mm",
+        "type": "invoice",
+        "amount": "493,301.03",
+        "quote": "19/10/2026 EKO-INV-2055 Welding rods 3.2mm 493,301.03",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "20/10/2026",
+        "reference": "PMT-8768",
+        "description": "Payment received - thank you",
+        "type": "payment",
+        "amount": "2,139,242.91",
+        "quote": "20/10/2026 PMT-8768 Payment received - thank you 2,139,242.91",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "23/10/2026",
+        "reference": "EKO-INV-2056",
+        "description": "Cable ties 300mm",
+        "type": "invoice",
+        "amount": "655,052.54",
+        "quote": "23/10/2026 EKO-INV-2056 Cable ties 300mm 655,052.54",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "26/10/2026",
+        "reference": "EKO-INV-2057",
+        "description": "Safety gloves (L)",
+        "type": "invoice",
+        "amount": "2,303,249.79",
+        "quote": "26/10/2026 EKO-INV-2057 Safety gloves (L) 2,303,249.79",
+        "page": 1,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

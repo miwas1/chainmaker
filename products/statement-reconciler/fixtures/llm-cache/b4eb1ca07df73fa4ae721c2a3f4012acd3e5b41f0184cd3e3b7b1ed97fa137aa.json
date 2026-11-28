@@ -1,0 +1,144 @@
+{
+  "object": {
+    "supplierName": {
+      "value": "Clyde Marine Spares Ltd",
+      "quote": "Clyde Marine Spares Ltd",
+      "page": 1,
+      "row": null
+    },
+    "statementDate": {
+      "value": "31 Oct 2026",
+      "quote": "Statement date: 31 Oct 2026",
+      "page": 1,
+      "row": null
+    },
+    "periodStart": {
+      "value": "1 Oct 2026",
+      "quote": "Period from: 1 Oct 2026",
+      "page": 1,
+      "row": null
+    },
+    "currency": {
+      "value": "GBP",
+      "quote": "All amounts in GBP",
+      "page": 1,
+      "row": null
+    },
+    "openingBalance": {
+      "value": "518.47",
+      "quote": "Opening balance 518.47",
+      "page": 1,
+      "row": null
+    },
+    "closingBalance": {
+      "value": "29,504.18",
+      "quote": "Closing balance 29,504.18",
+      "page": 1,
+      "row": null
+    },
+    "lines": [
+      {
+        "date": "3 Oct 2026",
+        "reference": "CLY-INV-3147",
+        "description": "Hydraulic oil 20L",
+        "type": "invoice",
+        "amount": "7,476.94",
+        "quote": "3 Oct 2026 CLY-INV-3147 Hydraulic oil 20L 7,476.94",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "6 Oct 2026",
+        "reference": "CLY-INV-3148",
+        "description": "Steel brackets",
+        "type": "invoice",
+        "amount": "678.84",
+        "quote": "6 Oct 2026 CLY-INV-3148 Steel brackets 678.84",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "9 Oct 2026",
+        "reference": "CLY-INV-3149",
+        "description": "Safety gloves (L)",
+        "type": "invoice",
+        "amount": "2,023.83",
+        "quote": "9 Oct 2026 CLY-INV-3149 Safety gloves (L) 2,023.83",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "12 Oct 2026",
+        "reference": "CLY-CN-878",
+        "description": "Credit - returned goods",
+        "type": "credit_note",
+        "amount": "796.54",
+        "quote": "12 Oct 2026 CLY-CN-878 Credit - returned goods 796.54",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "13 Oct 2026",
+        "reference": "CLY-INV-3150",
+        "description": "Bearings 6204",
+        "type": "invoice",
+        "amount": "5,105.59",
+        "quote": "13 Oct 2026 CLY-INV-3150 Bearings 6204 5,105.59",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "16 Oct 2026",
+        "reference": "CLY-INV-3151",
+        "description": "LED floodlight 50W",
+        "type": "invoice",
+        "amount": "1,395.28",
+        "quote": "16 Oct 2026 CLY-INV-3151 LED floodlight 50W 1,395.28",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "19 Oct 2026",
+        "reference": "CLY-INV-3152",
+        "description": "Steel brackets",
+        "type": "invoice",
+        "amount": "3,628.20",
+        "quote": "19 Oct 2026 CLY-INV-3152 Steel brackets 3,628.20",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "20 Oct 2026",
+        "reference": "PMT-8707",
+        "description": "Payment received - thank you",
+        "type": "payment",
+        "amount": "518.47",
+        "quote": "20 Oct 2026 PMT-8707 Payment received - thank you 518.47",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "23 Oct 2026",
+        "reference": "CLY-INV-3153",
+        "description": "Welding rods 3.2mm",
+        "type": "invoice",
+        "amount": "3,968.56",
+        "quote": "23 Oct 2026 CLY-INV-3153 Welding rods 3.2mm 3,968.56",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "25 Oct 2026",
+        "reference": "CLY-INV-3154",
+        "description": "Drill bits HSS set",
+        "type": "invoice",
+        "amount": "6,023.48",
+        "quote": "25 Oct 2026 CLY-INV-3154 Drill bits HSS set 6,023.48",
+        "page": 1,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

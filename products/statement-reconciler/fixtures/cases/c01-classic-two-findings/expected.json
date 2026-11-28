@@ -1,0 +1,28 @@
+{
+  "currency": "NGN",
+  "summary": {
+    "supplierName": "Northwind Fasteners Ltd",
+    "statementDate": "2026-10-31",
+    "statementBalanceMinor": 993820109,
+    "ledgerBalanceMinor": 965449066,
+    "differenceMinor": 28371043
+  },
+  "items": [
+    {
+      "kind": "missing_in_ledger",
+      "key": "missing_in_ledger:NORINV2090",
+      "reference": "NOR-INV-2090",
+      "statementAmountMinor": 27371043,
+      "ledgerAmountMinor": null,
+      "differenceMinor": 27371043
+    },
+    {
+      "kind": "amount_mismatch",
+      "key": "amount_mismatch:NORINV2088",
+      "reference": "NOR-INV-2088",
+      "statementAmountMinor": 193729227,
+      "ledgerAmountMinor": 192729227,
+      "differenceMinor": 1000000
+    }
+  ]
+}

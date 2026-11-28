@@ -1,0 +1,23 @@
+Supplier,Document Number,Document Date,Document Type,Amount,Status
+Delta Cables Ltd,DEL-7000,2026-10-03,Invoice,"1,836,779.33",Open
+Delta Cables Ltd,DEL-7001,2026-10-10,Invoice,"213,326.63",Open
+Delta Cables Ltd,DEL-7002,2026-10-17,Invoice,"1,416,623.71",Open
+Harbour Packaging Co,HAR-7000,2026-10-03,Invoice,"1,116,595.54",Open
+Harbour Packaging Co,HAR-7001,2026-10-10,Invoice,"1,167,629.50",Open
+Harbour Packaging Co,HAR-7002,2026-10-17,Invoice,"1,502,476.49",Open
+Harmattan Paints Ltd,HAR-INV-2675,2026-09-08,Invoice,"2,021,482.24",Open
+Harmattan Paints Ltd,HAR-INV-2676,2026-09-22,Invoice,"2,023,269.80",Open
+Harmattan Paints Ltd,PMT-5472,2026-09-28,Payment,"2,021,482.24",Posted
+Harmattan Paints Ltd,HAR-INV-2677,2026-10-02,Invoice,"1,804,383.97",Open
+Harmattan Paints Ltd,HAR-INV-2678,2026-10-06,Invoice,"429,257.57",Open
+Harmattan Paints Ltd,HAR-INV-2679,2026-10-09,Invoice,"624,365.14",Open
+Harmattan Paints Ltd,HAR-CN-623,2026-10-12,Credit Note,"143,309.80",Posted
+Harmattan Paints Ltd,HAR-INV-2680,2026-10-12,Invoice,"763,754.90",Open
+Harmattan Paints Ltd,HAR-INV-2681,2026-10-15,Invoice,"693,206.34",Open
+Harmattan Paints Ltd,HAR-INV-2682,2026-10-18,Invoice,"2,243,651.52",Open
+Harmattan Paints Ltd,PMT-5473,2026-10-20,Payment,"2,023,269.80",Posted
+Harmattan Paints Ltd,HAR-INV-2683,2026-10-23,Invoice,"758,575.53",Open
+Harmattan Paints Ltd,HAR-INV-2684,2026-10-25,Invoice,"182,067.29",Open
+Sunrise Office Supplies,SUN-7000,2026-10-03,Invoice,"1,218,415.01",Open
+Sunrise Office Supplies,SUN-7001,2026-10-10,Invoice,"1,336,594.40",Open
+Sunrise Office Supplies,SUN-7002,2026-10-17,Invoice,"1,021,400.10",Open

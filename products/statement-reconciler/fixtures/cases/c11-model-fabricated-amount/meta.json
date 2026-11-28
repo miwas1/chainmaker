@@ -1,0 +1,10 @@
+{
+  "tags": ["model-error"],
+  "layout": "classic",
+  "supplier": "Granite Supply Co",
+  "settings": {
+    "currency": "USD",
+    "dateOrder": "dmy"
+  },
+  "recordedWith": "scripted"
+}

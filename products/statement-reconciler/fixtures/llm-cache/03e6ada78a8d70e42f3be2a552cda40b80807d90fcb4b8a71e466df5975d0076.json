@@ -1,0 +1,134 @@
+{
+  "object": {
+    "supplierName": {
+      "value": "Delta Valves Ltd",
+      "quote": "Delta Valves Ltd",
+      "page": 1,
+      "row": null
+    },
+    "statementDate": {
+      "value": "31/10/2026",
+      "quote": "Statement date: 31/10/2026",
+      "page": 1,
+      "row": null
+    },
+    "periodStart": {
+      "value": "01/10/2026",
+      "quote": "Period from: 01/10/2026",
+      "page": 1,
+      "row": null
+    },
+    "currency": {
+      "value": "NGN",
+      "quote": "All amounts in NGN",
+      "page": 1,
+      "row": null
+    },
+    "openingBalance": {
+      "value": "1,056,424.93",
+      "quote": "Opening balance 1,056,424.93",
+      "page": 1,
+      "row": null
+    },
+    "closingBalance": {
+      "value": "10,364,543.35",
+      "quote": "Closing balance 10,364,543.35",
+      "page": 1,
+      "row": null
+    },
+    "lines": [
+      {
+        "date": "03/10/2026",
+        "reference": "DEL-INV-5921",
+        "description": "Bearings 6204",
+        "type": "invoice",
+        "amount": "2,386,387.18",
+        "quote": "03/10/2026 DEL-INV-5921 Invoice 2,386,387.18",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "05/10/2026",
+        "reference": "DEL-INV-5922",
+        "description": "Steel brackets",
+        "type": "invoice",
+        "amount": "621,330.29",
+        "quote": "05/10/2026 DEL-INV-5922 Invoice 621,330.29",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "08/10/2026",
+        "reference": "DEL-INV-5923",
+        "description": "Cable ties 300mm",
+        "type": "invoice",
+        "amount": "750,706.75",
+        "quote": "08/10/2026 DEL-INV-5923 Invoice 750,706.75",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "12/10/2026",
+        "reference": "DEL-INV-5924",
+        "description": "Steel brackets",
+        "type": "invoice",
+        "amount": "795,413.82",
+        "quote": "12/10/2026 DEL-INV-5924 Invoice 795,413.82",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "15/10/2026",
+        "reference": "DEL-INV-5925",
+        "description": "Bearings 6204",
+        "type": "invoice",
+        "amount": "1,217,863.30",
+        "quote": "15/10/2026 DEL-INV-5925 Invoice 1,217,863.30",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "18/10/2026",
+        "reference": "DEL-INV-5926",
+        "description": "Hydraulic oil 20L",
+        "type": "invoice",
+        "amount": "1,976,921.65",
+        "quote": "18/10/2026 DEL-INV-5926 Invoice 1,976,921.65",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "20/10/2026",
+        "reference": "PMT-7205",
+        "description": "Payment received - thank you",
+        "type": "payment",
+        "amount": "-1,056,424.93",
+        "quote": "20/10/2026 PMT-7205 Payment -1,056,424.93",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "22/10/2026",
+        "reference": "DEL-INV-5927",
+        "description": "Cable ties 300mm",
+        "type": "invoice",
+        "amount": "408,759.69",
+        "quote": "22/10/2026 DEL-INV-5927 Invoice 408,759.69",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "25/10/2026",
+        "reference": "DEL-INV-5928",
+        "description": "Welding rods 3.2mm",
+        "type": "invoice",
+        "amount": "2,412,442.03",
+        "quote": "25/10/2026 DEL-INV-5928 Invoice 2,412,442.03",
+        "page": 1,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

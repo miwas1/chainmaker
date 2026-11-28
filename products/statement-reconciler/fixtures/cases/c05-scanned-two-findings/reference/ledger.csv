@@ -1,0 +1,22 @@
+Supplier,Document Number,Document Date,Document Type,Amount,Status
+Delta Cables Ltd,DEL-7000,2026-10-03,Invoice,"1,675,074.12",Open
+Delta Cables Ltd,DEL-7001,2026-10-10,Invoice,"976,870.66",Open
+Delta Cables Ltd,DEL-7002,2026-10-17,Invoice,"1,213,068.43",Open
+Eko Hardware Ltd,EKO-INV-2048,2026-09-08,Invoice,"1,925,314.61",Open
+Eko Hardware Ltd,EKO-INV-2049,2026-09-22,Invoice,"2,139,242.91",Open
+Eko Hardware Ltd,PMT-8767,2026-09-28,Payment,"1,925,314.61",Posted
+Eko Hardware Ltd,EKO-INV-2050,2026-10-02,Invoice,"2,464,438.91",Open
+Eko Hardware Ltd,EKO-INV-2051,2026-10-06,Invoice,"1,200,169.74",Open
+Eko Hardware Ltd,EKO-INV-2052,2026-10-08,Invoice,"1,550,976.09",Open
+Eko Hardware Ltd,EKO-CN-348,2026-10-12,Credit Note,"247,219.42",Posted
+Eko Hardware Ltd,EKO-INV-2053,2026-10-12,Invoice,"646,890.58",Open
+Eko Hardware Ltd,EKO-INV-2055,2026-10-19,Invoice,"493,301.03",Open
+Eko Hardware Ltd,PMT-8768,2026-10-20,Payment,"2,139,242.91",Posted
+Eko Hardware Ltd,EKO-INV-2056,2026-10-23,Invoice,"645,052.54",Open
+Eko Hardware Ltd,EKO-INV-2057,2026-10-26,Invoice,"2,303,249.79",Open
+Harbour Packaging Co,HAR-7000,2026-10-03,Invoice,"2,154,665.28",Open
+Harbour Packaging Co,HAR-7001,2026-10-10,Invoice,"1,604,754.43",Open
+Harbour Packaging Co,HAR-7002,2026-10-17,Invoice,"747,774.36",Open
+Sunrise Office Supplies,SUN-7000,2026-10-03,Invoice,"2,077,716.51",Open
+Sunrise Office Supplies,SUN-7001,2026-10-10,Invoice,"539,495.30",Open
+Sunrise Office Supplies,SUN-7002,2026-10-17,Invoice,"1,692,322.62",Open

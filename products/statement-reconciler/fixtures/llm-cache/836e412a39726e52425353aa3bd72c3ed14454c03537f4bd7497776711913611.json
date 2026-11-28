@@ -1,0 +1,194 @@
+{
+  "object": {
+    "supplierName": {
+      "value": "Abuja Steel Traders Ltd",
+      "quote": "Abuja Steel Traders Ltd",
+      "page": 1,
+      "row": null
+    },
+    "statementDate": {
+      "value": "31/10/2026",
+      "quote": "Statement date: 31/10/2026",
+      "page": 1,
+      "row": null
+    },
+    "periodStart": {
+      "value": "01/10/2026",
+      "quote": "Period from: 01/10/2026",
+      "page": 1,
+      "row": null
+    },
+    "currency": {
+      "value": "NGN",
+      "quote": "All amounts in NGN",
+      "page": 1,
+      "row": null
+    },
+    "openingBalance": {
+      "value": "1,100,986.43",
+      "quote": "Opening balance 1,100,986.43",
+      "page": 1,
+      "row": null
+    },
+    "closingBalance": {
+      "value": "15,374,870.42",
+      "quote": "Closing balance 15,374,870.42",
+      "page": 1,
+      "row": null
+    },
+    "lines": [
+      {
+        "date": "03/10/2026",
+        "reference": "ABU-INV-4402",
+        "description": "Hex bolts M8",
+        "type": "invoice",
+        "amount": "2,326,842.33",
+        "quote": "03/10/2026 ABU-INV-4402 Hex bolts M8 2,326,842.33",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "05/10/2026",
+        "reference": "ABU-INV-4403",
+        "description": "Hydraulic oil 20L",
+        "type": "invoice",
+        "amount": "728,913.40",
+        "quote": "05/10/2026 ABU-INV-4403 Hydraulic oil 20L 728,913.40",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "07/10/2026",
+        "reference": "ABU-INV-4404",
+        "description": "Welding rods 3.2mm",
+        "type": "invoice",
+        "amount": "1,462,448.81",
+        "quote": "07/10/2026 ABU-INV-4404 Welding rods 3.2mm 1,462,448.81",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "08/10/2026",
+        "reference": "ABU-INV-4405",
+        "description": "Safety gloves (L)",
+        "type": "invoice",
+        "amount": "358,230.74",
+        "quote": "08/10/2026 ABU-INV-4405 Safety gloves (L) 358,230.74",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "11/10/2026",
+        "reference": "ABU-INV-4406",
+        "description": "Welding rods 3.2mm",
+        "type": "invoice",
+        "amount": "2,415,648.00",
+        "quote": "11/10/2026 ABU-INV-4406 Welding rods 3.2mm 2,415,648.00",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "12/10/2026",
+        "reference": "ABU-CN-391",
+        "description": "Credit - returned goods",
+        "type": "credit_note",
+        "amount": "100,586.22",
+        "quote": "12/10/2026 ABU-CN-391 Credit - returned goods 100,586.22",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "13/10/2026",
+        "reference": "ABU-INV-4407",
+        "description": "Safety gloves (L)",
+        "type": "invoice",
+        "amount": "1,689,952.43",
+        "quote": "13/10/2026 ABU-INV-4407 Safety gloves (L) 1,689,952.43",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "16/10/2026",
+        "reference": "ABU-INV-4408",
+        "description": "Drill bits HSS set",
+        "type": "invoice",
+        "amount": "1,092,678.91",
+        "quote": "16/10/2026 ABU-INV-4408 Drill bits HSS set 1,092,678.91",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "17/10/2026",
+        "reference": "ABU-INV-4409",
+        "description": "Cable ties 300mm",
+        "type": "invoice",
+        "amount": "626,329.68",
+        "quote": "17/10/2026 ABU-INV-4409 Cable ties 300mm 626,329.68",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "20/10/2026",
+        "reference": "ABU-INV-4410",
+        "description": "Cable ties 300mm",
+        "type": "invoice",
+        "amount": "1,009,997.18",
+        "quote": "20/10/2026 ABU-INV-4410 Cable ties 300mm 1,009,997.18",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "20/10/2026",
+        "reference": "PMT-7988",
+        "description": "Payment received - thank you",
+        "type": "payment",
+        "amount": "1,100,986.43",
+        "quote": "20/10/2026 PMT-7988 Payment received - thank you 1,100,986.43",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "22/10/2026",
+        "reference": "ABU-INV-4411",
+        "description": "Steel brackets",
+        "type": "invoice",
+        "amount": "927,318.76",
+        "quote": "22/10/2026 ABU-INV-4411 Steel brackets 927,318.76",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "25/10/2026",
+        "reference": "ABU-INV-4412",
+        "description": "LED floodlight 50W",
+        "type": "invoice",
+        "amount": "762,847.05",
+        "quote": "25/10/2026 ABU-INV-4412 LED floodlight 50W 762,847.05",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "25/10/2026",
+        "reference": "ABU-CN-392",
+        "description": "Credit - price adjustment",
+        "type": "credit_note",
+        "amount": "57,557.87",
+        "quote": "25/10/2026 ABU-CN-392 Credit - price adjustment 57,557.87",
+        "page": 1,
+        "row": null
+      },
+      {
+        "date": "27/10/2026",
+        "reference": "ABU-INV-4413",
+        "description": "Hydraulic oil 20L",
+        "type": "invoice",
+        "amount": "2,131,807.22",
+        "quote": "27/10/2026 ABU-INV-4413 Hydraulic oil 20L 2,131,807.22",
+        "page": 1,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

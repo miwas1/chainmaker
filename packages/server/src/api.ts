@@ -1,0 +1,683 @@
+import {
+  type AnyPack,
+  type Flag,
+  getPath,
+  hasUnresolvedBlock,
+  type Item,
+  setPath,
+} from "@kit/core";
+import { exportableItems, renderExport } from "@kit/exports";
+import { detectDocType, importReference, prepareDocument, sha256Hex } from "@kit/pipeline";
+import { type Context, Hono } from "hono";
+import { z } from "zod";
+import { createOrgData, type OrgData, type RunRecord } from "./data";
+import type { KitEnv } from "./env";
+import { createLogger } from "./logger";
+
+export type Role = "owner" | "reviewer" | "viewer";
+
+export interface Identity {
+  userId: string;
+  orgId: string;
+  role: Role;
+  email?: string;
+  name?: string;
+}
+
+export type ResolveIdentity = (
+  c: Context<{ Bindings: KitEnv }>,
+) => Promise<Identity | null> | Identity | null;
+
+export interface ApiOptions {
+  productName: string;
+  productSlug: string;
+  resolveIdentity?: ResolveIdentity;
+  /** Largest accepted upload per file, in bytes. Default 25 MiB. */
+  maxUploadBytes?: number;
+}
+
+type Vars = { identity: Identity; data: OrgData };
+type AppEnv = { Bindings: KitEnv; Variables: Vars };
+
+export const DEV_IDENTITY: Identity = {
+  userId: "user_dev",
+  orgId: "org_dev",
+  role: "owner",
+  email: "dev@localhost",
+  name: "Developer",
+};
+
+/** Phase 2 identity: the seeded development org, only when DEV_AUTH is "true" on localhost. */
+export const devIdentity: ResolveIdentity = (c) => {
+  if (c.env.DEV_AUTH !== "true") return null;
+  // Defence in depth: the development sign-in only ever works on a local host.
+  const host = new URL(c.req.url).hostname;
+  return host === "localhost" || host === "127.0.0.1" || host === "[::1]" ? DEV_IDENTITY : null;
+};
+
+const REVIEWABLE = new Set(["ready_for_review", "in_review"]);
+const ROLE_RANK: Record<Role, number> = { viewer: 0, reviewer: 1, owner: 2 };
+
+function jsonError(
+  c: Context,
+  status: 400 | 401 | 403 | 404 | 409 | 413 | 422,
+  error: string,
+  message: string,
+) {
+  return c.json({ error, message }, status);
+}
+
+const ItemPatch = z
+  .object({
+    set: z.record(z.string(), z.unknown()).optional(),
+    status: z.enum(["approved", "rejected", "proposed"]).optional(),
+    resolveFlags: z.array(z.number().int().nonnegative()).optional(),
+    note: z.string().max(500).optional(),
+  })
+  .strict();
+
+const BulkAction = z.object({
+  action: z.enum(["approve", "reject"]),
+  itemIds: z.array(z.string()).optional(),
+  /** Approve every item without unresolved review/block flags. */
+  unflaggedOnly: z.boolean().optional(),
+});
+
+function runView(run: RunRecord) {
+  const { orgId: _org, workflowId: _wf, ...rest } = run;
+  return rest;
+}
+
+/** Builds the `/api` routes for a pack. All routes are org-scoped and validated. */
+export function createApi(pack: AnyPack, options: ApiOptions) {
+  const resolve = options.resolveIdentity ?? devIdentity;
+  const maxUpload = options.maxUploadBytes ?? 25 * 1024 * 1024;
+  const log = createLogger({ product: options.productSlug });
+  const app = new Hono<AppEnv>();
+
+  app.get("/health", (c) => c.json({ ok: true as const, product: options.productSlug }));
+
+  // Everything below needs a signed-in member of an org.
+  app.use("*", async (c, next) => {
+    const identity = await resolve(c as unknown as Context<{ Bindings: KitEnv }>);
+    if (!identity) return jsonError(c, 401, "unauthenticated", "Sign in to continue.");
+    c.set("identity", identity);
+    const data = createOrgData(c.env, identity.orgId);
+    c.set("data", data);
+    if (!(await data.settings.get())) {
+      await data.settings.upsert({
+        currency: c.env.DEV_CURRENCY ?? "USD",
+        locale: "en",
+        timezone: "UTC",
+        dateOrder: "dmy",
+        gatewayLogPayloads: false,
+      });
+    }
+    await next();
+  });
+
+  const requireRole = (c: Context<AppEnv>, role: Role) =>
+    ROLE_RANK[c.get("identity").role] >= ROLE_RANK[role];
+
+  app.get("/app", (c) => {
+    const identity = c.get("identity");
+    return c.json({
+      product: { slug: options.productSlug, name: options.productName },
+      pack: {
+        id: pack.id,
+        version: pack.version,
+        inputs: Object.fromEntries(
+          Object.entries(pack.inputs).map(([k, v]) => [
+            k,
+            { label: v.label, accept: v.accept, many: v.many ?? false },
+          ]),
+        ),
+        reference: Object.fromEntries(
+          Object.entries(pack.reference).map(([k, v]) => [
+            k,
+            { label: v.label, importFrom: v.importFrom },
+          ]),
+        ),
+        kinds: pack.result.kinds,
+        exports: pack.exports.map((e) => ({ id: e.id, label: e.label, format: e.format })),
+      },
+      user: {
+        id: identity.userId,
+        email: identity.email,
+        name: identity.name,
+        role: identity.role,
+      },
+      org: { id: identity.orgId },
+    });
+  });
+
+  // ---------- reference data ----------
+
+  app.get("/reference/:set", async (c) => {
+    const set = c.req.param("set");
+    if (!pack.reference[set]) return jsonError(c, 404, "not_found", "Unknown reference set.");
+    const data = c.get("data");
+    const versions = await data.reference.listSets(set);
+    const active = versions.find((v) => v.active) ?? null;
+    const q = c.req.query("q");
+    const limit = Math.min(Number(c.req.query("limit") ?? 100), 500);
+    const offset = Number(c.req.query("offset") ?? 0);
+    let rows: unknown[] = [];
+    if (active) {
+      if (q) {
+        const { createReferenceAccessor } = await import("@kit/pipeline");
+        const accessor = createReferenceAccessor({
+          setId: active.id,
+          version: active.version,
+          rows: await data.reference.rows(active.id),
+        });
+        rows = accessor.search(q, limit);
+      } else rows = await data.reference.rows(active.id, { limit, offset });
+    }
+    return c.json({
+      set,
+      label: pack.reference[set]?.label,
+      versions: versions.map(({ orgId: _o, sourceKey: _k, ...v }) => v),
+      active: active ? { id: active.id, version: active.version, rowCount: active.rowCount } : null,
+      rows,
+    });
+  });
+
+  app.post("/reference/:set", async (c) => {
+    if (!requireRole(c, "reviewer"))
+      return jsonError(c, 403, "forbidden", "Your role cannot import reference data.");
+    const set = c.req.param("set");
+    const def = pack.reference[set];
+    if (!def) return jsonError(c, 404, "not_found", "Unknown reference set.");
+    const body = await c.req.parseBody();
+    const file = body.file;
+    if (!(file instanceof File))
+      return jsonError(c, 400, "no_file", 'Attach the file in a field named "file".');
+    if (file.size > maxUpload) return jsonError(c, 413, "too_large", "The file is too large.");
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const data = c.get("data");
+    const identity = c.get("identity");
+    const prepared = await prepareDocument({
+      documentId: "reference",
+      filename: file.name,
+      contentType: file.type,
+      bytes,
+      inputKind: set,
+    });
+    const imported = importReference(def, prepared);
+    if (imported.fatal) return jsonError(c, 422, "import_failed", imported.fatal);
+    const sourceKey = await data.files.put(
+      `reference/${set}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, "_")}`,
+      bytes,
+      file.type || "application/octet-stream",
+    );
+    const { setId, version } = await data.reference.createVersion({
+      setName: set,
+      filename: file.name,
+      sourceKey,
+      importedBy: identity.userId,
+      rows: imported.rows,
+      errorCount: imported.errors.length,
+    });
+    await data.audit.write({
+      userId: identity.userId,
+      action: "reference.imported",
+      targetType: "reference_set",
+      targetId: setId,
+      detail: { set, version, rows: imported.rows.length, errors: imported.errors.length },
+    });
+    log.info("reference.imported", { orgId: identity.orgId, setId, rows: imported.rows.length });
+    return c.json({ setId, version, rowCount: imported.rows.length, errors: imported.errors }, 201);
+  });
+
+  // ---------- runs ----------
+
+  app.post("/runs", async (c) => {
+    if (!requireRole(c, "reviewer"))
+      return jsonError(c, 403, "forbidden", "Your role cannot start runs.");
+    const data = c.get("data");
+    const identity = c.get("identity");
+    const body = await c.req.parseBody({ all: true });
+    const files: { kind: string; file: File }[] = [];
+    for (const [field, value] of Object.entries(body)) {
+      if (!pack.inputs[field]) continue;
+      for (const v of Array.isArray(value) ? value : [value])
+        if (v instanceof File) files.push({ kind: field, file: v });
+    }
+    if (files.length === 0) {
+      return jsonError(
+        c,
+        400,
+        "no_files",
+        `Attach at least one file in a field named after an input: ${Object.keys(pack.inputs).join(", ")}.`,
+      );
+    }
+    for (const [kind, input] of Object.entries(pack.inputs)) {
+      if (!input.many && files.filter((f) => f.kind === kind).length > 1)
+        return jsonError(c, 400, "too_many", `Only one ${input.label} per run.`);
+    }
+    const uploads: { kind: string; file: File; bytes: Uint8Array; sha256: string }[] = [];
+    for (const { kind, file } of files) {
+      if (file.size > maxUpload)
+        return jsonError(c, 413, "too_large", `${file.name} is larger than the upload limit.`);
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const { type } = detectDocType(bytes, file.name, file.type);
+      const accept = pack.inputs[kind]?.accept ?? [];
+      if (type === "unknown" || !accept.includes(type))
+        return jsonError(
+          c,
+          400,
+          "unsupported_type",
+          `${file.name}: this file type is not accepted for ${pack.inputs[kind]?.label}.`,
+        );
+      uploads.push({ kind, file, bytes, sha256: await sha256Hex(bytes) });
+    }
+    const referenceVersions: RunRecord["referenceVersions"] = {};
+    for (const [name, def] of Object.entries(pack.reference)) {
+      const active = await data.reference.activeSet(name);
+      if (!active) return jsonError(c, 409, "reference_missing", `Import the ${def.label} first.`);
+      referenceVersions[name] = { setId: active.id, version: active.version };
+    }
+    const run = await data.runs.create({
+      channel: "upload",
+      packVersion: pack.version,
+      referenceVersions,
+      createdBy: identity.userId,
+      documentCount: uploads.length,
+    });
+    for (const u of uploads) {
+      const id = crypto.randomUUID();
+      const r2Key = await data.files.put(
+        `runs/${run.id}/documents/${id}`,
+        u.bytes,
+        u.file.type || "application/octet-stream",
+      );
+      await data.documents.create({
+        id,
+        runId: run.id,
+        inputKind: u.kind,
+        filename: u.file.name,
+        contentType: u.file.type || "application/octet-stream",
+        sha256: u.sha256,
+        size: u.bytes.byteLength,
+        r2Key,
+      });
+    }
+    const workflowId = `${run.id}-1`;
+    await c.env.RUN_WORKFLOW.create({
+      id: workflowId,
+      params: { orgId: identity.orgId, runId: run.id },
+    });
+    await data.runs.update(run.id, { workflowId, status: "processing", stage: "queued" });
+    await data.audit.write({
+      userId: identity.userId,
+      action: "run.created",
+      targetType: "run",
+      targetId: run.id,
+      detail: { documents: uploads.length },
+    });
+    return c.json({ id: run.id }, 201);
+  });
+
+  app.get("/runs", async (c) => {
+    const status = c.req.query("status") as RunRecord["status"] | undefined;
+    const runs = await c
+      .get("data")
+      .runs.list({ status, limit: Math.min(Number(c.req.query("limit") ?? 50), 200) });
+    return c.json({ runs: runs.map(runView) });
+  });
+
+  app.get("/runs/:id", async (c) => {
+    const data = c.get("data");
+    let run = await data.runs.get(c.req.param("id"));
+    if (!run) return jsonError(c, 404, "not_found", "Run not found.");
+    if (run.status === "ready_for_review" && requireRole(c, "reviewer")) {
+      await data.runs.update(run.id, {
+        status: "in_review",
+        firstOpenedAt: run.firstOpenedAt ?? new Date().toISOString(),
+      });
+      run = (await data.runs.get(run.id)) ?? run;
+    }
+    const [items, documents, extractions] = await Promise.all([
+      data.items.listByRun(run.id),
+      data.documents.listByRun(run.id),
+      data.extractions.listByRun(run.id),
+    ]);
+    return c.json({
+      run: runView(run),
+      items,
+      documents: documents.map(({ r2Key: _k, preparedKey: _p, ...d }) => d),
+      extractions: extractions.map((e) => ({
+        documentId: e.documentId,
+        status: e.status,
+        stats: e.stats,
+        model: e.model,
+      })),
+      canApprove: canApprove(run, items),
+    });
+  });
+
+  function canApprove(run: RunRecord, items: Item[]): boolean {
+    return (
+      REVIEWABLE.has(run.status) &&
+      !hasUnresolvedBlock(run.runFlags) &&
+      !items.some((i) => i.status !== "rejected" && hasUnresolvedBlock(i.flags))
+    );
+  }
+
+  async function reviewableRun(c: Context<AppEnv>) {
+    const run = await c.get("data").runs.get(c.req.param("id") ?? "");
+    if (!run) return { error: jsonError(c, 404, "not_found", "Run not found.") };
+    if (!REVIEWABLE.has(run.status))
+      return {
+        error: jsonError(c, 409, "not_reviewable", `The run is ${run.status.replace(/_/g, " ")}.`),
+      };
+    if (!requireRole(c, "reviewer"))
+      return { error: jsonError(c, 403, "forbidden", "Your role cannot review runs.") };
+    return { run };
+  }
+
+  app.patch("/runs/:id/items/:itemId", async (c) => {
+    const { run, error } = await reviewableRun(c);
+    if (error) return error;
+    const parsed = ItemPatch.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return jsonError(c, 400, "invalid", "The edit is not valid.");
+    const data = c.get("data");
+    const identity = c.get("identity");
+    const item = await data.items.get(run.id, c.req.param("itemId"));
+    if (!item) return jsonError(c, 404, "not_found", "Item not found.");
+    const patch = parsed.data;
+    let next = item.data;
+    let status = item.status;
+    let flags = item.flags;
+    if (patch.set && Object.keys(patch.set).length > 0) {
+      for (const [path, value] of Object.entries(patch.set)) next = setPath(next, path, value);
+      const valid = pack.result.itemSchema.safeParse(next);
+      if (!valid.success)
+        return jsonError(
+          c,
+          422,
+          "invalid_value",
+          valid.error.issues
+            .map(
+              (i: { path: PropertyKey[]; message: string }) => `${i.path.join(".")}: ${i.message}`,
+            )
+            .join("; "),
+        );
+      for (const [path, value] of Object.entries(patch.set)) {
+        await data.corrections.add({
+          runId: run.id,
+          itemId: item.id,
+          path,
+          before: getPath(item.data, path) ?? null,
+          after: value,
+          userId: identity.userId,
+        });
+      }
+      // Editing a field resolves the flags pointing at it: the reviewer has set the value.
+      const at = new Date().toISOString();
+      const edited = new Set(Object.keys(patch.set));
+      flags = flags.map((f) =>
+        f.path && edited.has(f.path) && !f.resolved
+          ? { ...f, resolved: { by: identity.userId, at, note: "value edited" } }
+          : f,
+      );
+      next = valid.data;
+      status = "edited";
+    }
+    if (patch.resolveFlags?.length) {
+      const at = new Date().toISOString();
+      flags = flags.map((f, i) =>
+        patch.resolveFlags?.includes(i) && !f.resolved
+          ? { ...f, resolved: { by: identity.userId, at, note: patch.note } }
+          : f,
+      );
+    }
+    if (patch.status)
+      status = patch.status === "approved" && status === "edited" ? "edited" : patch.status;
+    await data.items.update(run.id, item.id, { data: next, flags, status });
+    await data.audit.write({
+      userId: identity.userId,
+      action: patch.set ? "item.edited" : "item.updated",
+      targetType: "item",
+      targetId: item.id,
+      detail: {
+        runId: run.id,
+        paths: Object.keys(patch.set ?? {}),
+        status,
+        resolved: patch.resolveFlags?.length ?? 0,
+      },
+    });
+    return c.json({ item: await data.items.get(run.id, item.id) });
+  });
+
+  app.post("/runs/:id/items/bulk", async (c) => {
+    const { run, error } = await reviewableRun(c);
+    if (error) return error;
+    const parsed = BulkAction.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return jsonError(c, 400, "invalid", "The bulk action is not valid.");
+    const data = c.get("data");
+    const items = await data.items.listByRun(run.id);
+    const targets = items.filter((i) => {
+      if (parsed.data.itemIds && !parsed.data.itemIds.includes(i.id)) return false;
+      if (parsed.data.unflaggedOnly && i.flags.some((f) => !f.resolved && f.severity !== "info"))
+        return false;
+      return i.status === "proposed";
+    });
+    await data.items.setStatus(
+      run.id,
+      targets.map((i) => i.id),
+      parsed.data.action === "approve" ? "approved" : "rejected",
+    );
+    await data.audit.write({
+      userId: c.get("identity").userId,
+      action: `items.bulk_${parsed.data.action}`,
+      targetType: "run",
+      targetId: run.id,
+      detail: { count: targets.length },
+    });
+    return c.json({ updated: targets.length });
+  });
+
+  app.post("/runs/:id/flags/resolve", async (c) => {
+    const { run, error } = await reviewableRun(c);
+    if (error) return error;
+    const parsed = z
+      .object({
+        indices: z.array(z.number().int().nonnegative()),
+        note: z.string().max(500).optional(),
+      })
+      .safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return jsonError(c, 400, "invalid", "Give the flag indices to resolve.");
+    const identity = c.get("identity");
+    const at = new Date().toISOString();
+    const runFlags: Flag[] = run.runFlags.map((f, i) =>
+      parsed.data.indices.includes(i) && !f.resolved
+        ? { ...f, resolved: { by: identity.userId, at, note: parsed.data.note } }
+        : f,
+    );
+    await c.get("data").runs.update(run.id, { runFlags });
+    await c.get("data").audit.write({
+      userId: identity.userId,
+      action: "run.flags_resolved",
+      targetType: "run",
+      targetId: run.id,
+      detail: { count: parsed.data.indices.length },
+    });
+    return c.json({ runFlags });
+  });
+
+  app.post("/runs/:id/review-time", async (c) => {
+    const parsed = z
+      .object({ seconds: z.number().int().min(1).max(300) })
+      .safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return jsonError(c, 400, "invalid", "seconds must be 1-300.");
+    const run = await c.get("data").runs.get(c.req.param("id"));
+    if (!run || !REVIEWABLE.has(run.status)) return c.json({ ok: false });
+    await c.get("data").runs.addReviewSeconds(run.id, parsed.data.seconds);
+    return c.json({ ok: true });
+  });
+
+  app.post("/runs/:id/approve", async (c) => {
+    const { run, error } = await reviewableRun(c);
+    if (error) return error;
+    const data = c.get("data");
+    const identity = c.get("identity");
+    const items = await data.items.listByRun(run.id);
+    if (!canApprove(run, items))
+      return jsonError(
+        c,
+        409,
+        "blocked",
+        "Resolve every blocking flag (on the run and its items) before approving.",
+      );
+    const pending = items.filter((i) => i.status === "proposed").map((i) => i.id);
+    await data.items.setStatus(run.id, pending, "approved");
+    await data.runs.update(run.id, {
+      status: "approved",
+      approvedAt: new Date().toISOString(),
+      approvedBy: identity.userId,
+    });
+    await data.audit.write({
+      userId: identity.userId,
+      action: "run.approved",
+      targetType: "run",
+      targetId: run.id,
+      detail: { autoApproved: pending.length },
+    });
+    return c.json({ ok: true });
+  });
+
+  app.post("/runs/:id/retry", async (c) => {
+    if (!requireRole(c, "reviewer"))
+      return jsonError(c, 403, "forbidden", "Your role cannot retry runs.");
+    const data = c.get("data");
+    const run = await data.runs.get(c.req.param("id"));
+    if (!run) return jsonError(c, 404, "not_found", "Run not found.");
+    if (run.status !== "failed")
+      return jsonError(c, 409, "not_failed", "Only failed runs can be retried.");
+    const attempts = run.attempts + 1;
+    const workflowId = `${run.id}-${attempts}`;
+    await data.runs.update(run.id, {
+      attempts,
+      workflowId,
+      status: "processing",
+      stage: "queued",
+      failureReason: null,
+    });
+    await c.env.RUN_WORKFLOW.create({
+      id: workflowId,
+      params: { orgId: run.orgId, runId: run.id },
+    });
+    await data.audit.write({
+      userId: c.get("identity").userId,
+      action: "run.retried",
+      targetType: "run",
+      targetId: run.id,
+      detail: { attempts },
+    });
+    return c.json({ ok: true });
+  });
+
+  // ---------- exports ----------
+
+  app.post("/runs/:id/exports", async (c) => {
+    const data = c.get("data");
+    const run = await data.runs.get(c.req.param("id"));
+    if (!run) return jsonError(c, 404, "not_found", "Run not found.");
+    if (run.status !== "approved" && run.status !== "exported")
+      return jsonError(c, 409, "not_approved", "Approve the run before exporting.");
+    const parsed = z
+      .object({ exportId: z.string().optional() })
+      .safeParse(await c.req.json().catch(() => ({})));
+    const def =
+      pack.exports.find((e) => e.id === (parsed.success ? parsed.data.exportId : undefined)) ??
+      pack.exports[0];
+    if (!def) return jsonError(c, 404, "not_found", "This product has no exports.");
+    const items = await data.items.listByRun(run.id);
+    const rendered = renderExport(def, items);
+    const filename = `${options.productSlug}-${run.id.slice(0, 8)}-${def.id}.${rendered.extension}`;
+    const r2Key = await data.files.put(
+      `runs/${run.id}/exports/${crypto.randomUUID()}.${rendered.extension}`,
+      rendered.bytes,
+      rendered.contentType,
+    );
+    const record = await data.exports.create({
+      runId: run.id,
+      exportId: def.id,
+      format: def.format,
+      filename,
+      r2Key,
+      createdBy: c.get("identity").userId,
+    });
+    await data.runs.update(run.id, { status: "exported", exportedAt: new Date().toISOString() });
+    await data.audit.write({
+      userId: c.get("identity").userId,
+      action: "export.created",
+      targetType: "export",
+      targetId: record.id,
+      detail: { runId: run.id, rows: exportableItems(def, items).length },
+    });
+    return c.json({ id: record.id, filename }, 201);
+  });
+
+  app.get("/exports/:id", async (c) => {
+    const data = c.get("data");
+    const record = await data.exports.get(c.req.param("id"));
+    if (!record) return jsonError(c, 404, "not_found", "Export not found.");
+    const obj = await data.files.get(record.r2Key);
+    if (!obj) return jsonError(c, 404, "not_found", "Export file missing.");
+    return new Response(obj.body, {
+      headers: {
+        "content-type": obj.httpMetadata?.contentType ?? "application/octet-stream",
+        "content-disposition": `attachment; filename="${record.filename}"`,
+        "cache-control": "private, no-store",
+      },
+    });
+  });
+
+  // ---------- documents ----------
+
+  app.get("/documents/:id/content", async (c) => {
+    const data = c.get("data");
+    const doc = await data.documents.get(c.req.param("id"));
+    if (!doc) return jsonError(c, 404, "not_found", "Document not found.");
+    const obj = await data.files.get(doc.r2Key);
+    if (!obj) return jsonError(c, 404, "not_found", "Document file missing.");
+    return new Response(obj.body, {
+      headers: {
+        "content-type": doc.contentType,
+        "content-disposition": `inline; filename="${doc.filename.replace(/"/g, "")}"`,
+        "cache-control": "private, no-store",
+        "x-content-type-options": "nosniff",
+      },
+    });
+  });
+
+  app.get("/documents/:id/prepared", async (c) => {
+    const data = c.get("data");
+    const doc = await data.documents.get(c.req.param("id"));
+    if (!doc?.preparedKey) return jsonError(c, 404, "not_found", "Document not prepared.");
+    const prepared = await data.files.getJson<unknown>(doc.preparedKey);
+    return prepared ? c.json(prepared) : jsonError(c, 404, "not_found", "Prepared data missing.");
+  });
+
+  // ---------- usage ----------
+
+  app.get("/usage", async (c) => {
+    if (!requireRole(c, "owner"))
+      return jsonError(c, 403, "forbidden", "Only owners can see usage.");
+    const data = c.get("data");
+    const to = c.req.query("to") ?? new Date().toISOString();
+    const from = c.req.query("from") ?? new Date(Date.now() - 30 * 86400_000).toISOString();
+    const [runs, llm] = await Promise.all([
+      data.runs.countSince(from, to),
+      data.llmCalls.usage(from, to),
+    ]);
+    return c.json({ from, to, runs: runs.runs, pages: runs.pages, ...llm });
+  });
+
+  app.all("*", (c) => jsonError(c, 404, "not_found", "No such API route."));
+
+  return new Hono<AppEnv>().route("/api", app);
+}

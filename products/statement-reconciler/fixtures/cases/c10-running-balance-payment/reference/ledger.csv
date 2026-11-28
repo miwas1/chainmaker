@@ -1,0 +1,24 @@
+Supplier,Document Number,Document Date,Document Type,Amount,Status
+Delta Cables Ltd,DEL-7000,2026-10-03,Invoice,"1,833,136.55",Open
+Delta Cables Ltd,DEL-7001,2026-10-10,Invoice,"541,595.83",Open
+Delta Cables Ltd,DEL-7002,2026-10-17,Invoice,"1,332,670.00",Open
+Harbour Packaging Co,HAR-7000,2026-10-03,Invoice,"1,854,780.45",Open
+Harbour Packaging Co,HAR-7001,2026-10-10,Invoice,"1,679,145.09",Open
+Harbour Packaging Co,HAR-7002,2026-10-17,Invoice,"2,172,261.62",Open
+Kano Agro Chemicals Ltd,KAN-INV-2019,2026-09-08,Invoice,"1,928,348.23",Open
+Kano Agro Chemicals Ltd,KAN-INV-2020,2026-09-22,Invoice,"1,869,368.05",Open
+Kano Agro Chemicals Ltd,PMT-8309,2026-09-28,Payment,"1,928,348.23",Posted
+Kano Agro Chemicals Ltd,KAN-INV-2021,2026-10-03,Invoice,"791,829.19",Open
+Kano Agro Chemicals Ltd,KAN-INV-2022,2026-10-05,Invoice,"1,844,849.73",Open
+Kano Agro Chemicals Ltd,KAN-INV-2023,2026-10-09,Invoice,"1,847,109.42",Open
+Kano Agro Chemicals Ltd,KAN-CN-715,2026-10-12,Credit Note,"74,968.98",Posted
+Kano Agro Chemicals Ltd,KAN-INV-2024,2026-10-12,Invoice,"361,957.11",Open
+Kano Agro Chemicals Ltd,KAN-INV-2025,2026-10-16,Invoice,"2,357,987.10",Open
+Kano Agro Chemicals Ltd,KAN-INV-2026,2026-10-19,Invoice,"2,309,358.34",Open
+Kano Agro Chemicals Ltd,PMT-8310,2026-10-20,Payment,"1,869,368.05",Posted
+Kano Agro Chemicals Ltd,KAN-INV-2027,2026-10-23,Invoice,"2,435,911.62",Open
+Kano Agro Chemicals Ltd,KAN-INV-2028,2026-10-25,Invoice,"420,808.15",Open
+Kano Agro Chemicals Ltd,PMT-8311,2026-10-30,Payment,"262,804.58",Posted
+Sunrise Office Supplies,SUN-7000,2026-10-03,Invoice,"1,009,255.45",Open
+Sunrise Office Supplies,SUN-7001,2026-10-10,Invoice,"1,524,947.07",Open
+Sunrise Office Supplies,SUN-7002,2026-10-17,Invoice,"1,129,338.98",Open

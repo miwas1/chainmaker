@@ -1,0 +1,29 @@
+Supplier,Document Number,Document Date,Document Type,Amount,Status
+Abuja Steel Traders Ltd,ABU-INV-4400,2026-09-08,Invoice,"2,102,636.52",Open
+Abuja Steel Traders Ltd,ABU-INV-4401,2026-09-22,Invoice,"1,100,986.43",Open
+Abuja Steel Traders Ltd,PMT-7987,2026-09-28,Payment,"2,102,636.52",Posted
+Abuja Steel Traders Ltd,ABU-INV-4402,2026-10-03,Invoice,"2,326,842.33",Open
+Abuja Steel Traders Ltd,ABU-INV-4403,2026-10-05,Invoice,"728,913.40",Open
+Abuja Steel Traders Ltd,ABU-INV-4402,2026-10-06,Invoice,"2,326,842.33",Open
+Abuja Steel Traders Ltd,ABU-INV-4404,2026-10-07,Invoice,"1,462,448.81",Open
+Abuja Steel Traders Ltd,ABU-INV-4405,2026-10-08,Invoice,"358,230.74",Open
+Abuja Steel Traders Ltd,ABU-INV-4406,2026-10-11,Invoice,"2,415,648.00",Open
+Abuja Steel Traders Ltd,ABU-CN-391,2026-10-12,Credit Note,"100,586.22",Posted
+Abuja Steel Traders Ltd,ABU-INV-4407,2026-10-13,Invoice,"1,689,952.43",Open
+Abuja Steel Traders Ltd,ABU-INV-4408,2026-10-16,Invoice,"1,082,678.91",Open
+Abuja Steel Traders Ltd,ABU-INV-4409,2026-10-17,Invoice,"626,329.68",Open
+Abuja Steel Traders Ltd,ABU-INV-4410,2026-10-20,Invoice,"1,009,997.18",Open
+Abuja Steel Traders Ltd,PMT-7988,2026-10-20,Payment,"1,100,986.43",Posted
+Abuja Steel Traders Ltd,ABU-INV-4411,2026-10-22,Invoice,"927,318.76",Open
+Abuja Steel Traders Ltd,ABU-INV-4413,2026-10-27,Invoice,"2,131,807.22",Open
+Abuja Steel Traders Ltd,ABU-INV-4414,2026-10-29,Invoice,"1,374,206.21",Open
+Abuja Steel Traders Ltd,PMT-7989,2026-10-30,Payment,"851,431.97",Posted
+Delta Cables Ltd,DEL-7000,2026-10-03,Invoice,"2,036,699.62",Open
+Delta Cables Ltd,DEL-7001,2026-10-10,Invoice,"1,425,968.66",Open
+Delta Cables Ltd,DEL-7002,2026-10-17,Invoice,"1,265,427.55",Open
+Harbour Packaging Co,HAR-7000,2026-10-03,Invoice,"1,035,954.59",Open
+Harbour Packaging Co,HAR-7001,2026-10-10,Invoice,"2,215,810.88",Open
+Harbour Packaging Co,HAR-7002,2026-10-17,Invoice,"287,149.95",Open
+Sunrise Office Supplies,SUN-7000,2026-10-03,Invoice,"1,900,892.84",Open
+Sunrise Office Supplies,SUN-7001,2026-10-10,Invoice,"328,662.20",Open
+Sunrise Office Supplies,SUN-7002,2026-10-17,Invoice,"689,672.35",Open

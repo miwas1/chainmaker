@@ -1,0 +1,10 @@
+{
+  "tags": ["unfamiliar", "scanned", "clean"],
+  "layout": "scanned",
+  "supplier": "Clyde Marine Spares Ltd",
+  "settings": {
+    "currency": "GBP",
+    "dateOrder": "dmy"
+  },
+  "recordedWith": "scripted"
+}

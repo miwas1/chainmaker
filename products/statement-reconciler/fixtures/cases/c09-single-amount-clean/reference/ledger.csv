@@ -1,0 +1,23 @@
+Supplier,Document Number,Document Date,Document Type,Amount,Status
+Delta Cables Ltd,DEL-7000,2026-10-03,Invoice,"1,543.69",Open
+Delta Cables Ltd,DEL-7001,2026-10-10,Invoice,"5,312.01",Open
+Delta Cables Ltd,DEL-7002,2026-10-17,Invoice,"5,420.40",Open
+Harbour Packaging Co,HAR-7000,2026-10-03,Invoice,"3,105.60",Open
+Harbour Packaging Co,HAR-7001,2026-10-10,Invoice,"2,504.95",Open
+Harbour Packaging Co,HAR-7002,2026-10-17,Invoice,"7,047.17",Open
+Sunrise Office Supplies,SUN-7000,2026-10-03,Invoice,"367.27",Open
+Sunrise Office Supplies,SUN-7001,2026-10-10,Invoice,"7,855.84",Open
+Sunrise Office Supplies,SUN-7002,2026-10-17,Invoice,"3,683.79",Open
+Thames Fixings Ltd,THA-INV-8444,2026-09-08,Invoice,"1,459.32",Open
+Thames Fixings Ltd,THA-INV-8445,2026-09-22,Invoice,"4,946.10",Open
+Thames Fixings Ltd,PMT-7419,2026-09-28,Payment,"1,459.32",Posted
+Thames Fixings Ltd,THA-INV-8446,2026-10-03,Invoice,"2,088.22",Open
+Thames Fixings Ltd,THA-INV-8447,2026-10-05,Invoice,"7,772.62",Open
+Thames Fixings Ltd,THA-INV-8448,2026-10-08,Invoice,"6,749.43",Open
+Thames Fixings Ltd,THA-CN-752,2026-10-12,Credit Note,"307.73",Posted
+Thames Fixings Ltd,THA-INV-8449,2026-10-12,Invoice,"7,745.75",Open
+Thames Fixings Ltd,THA-INV-8450,2026-10-15,Invoice,"5,750.79",Open
+Thames Fixings Ltd,THA-INV-8451,2026-10-18,Invoice,"772.70",Open
+Thames Fixings Ltd,PMT-7420,2026-10-20,Payment,"4,946.10",Posted
+Thames Fixings Ltd,THA-INV-8452,2026-10-23,Invoice,"1,413.19",Open
+Thames Fixings Ltd,THA-INV-8453,2026-10-26,Invoice,"2,875.04",Open

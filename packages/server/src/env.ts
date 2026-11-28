@@ -1,13 +1,24 @@
+import type { LlmEnv } from "@kit/llm";
+
 /**
- * Bindings and variables every product Worker can rely on.
- * Later phases add DB, FILES, RUN_WORKFLOW, EMAIL and the model and billing settings
- * (docs/BUILD_SPEC.md, Appendix B).
- *
- * @provisional
+ * Bindings and variables of a product Worker (docs/BUILD_SPEC.md, Appendix B).
+ * @provisional Auth, email and billing bindings are added in Phases 5, 7 and 8.
  */
-export interface KitEnv {
-  /** Static assets binding for the web UI. Absent in some unit tests. */
+export interface KitEnv extends LlmEnv {
+  DB: D1Database;
+  FILES: R2Bucket;
+  RUN_WORKFLOW: Workflow<RunParams>;
   ASSETS?: Fetcher;
-  /** Public base URL of the product, on its own domain. */
   APP_URL?: string;
+  /** "replay" serves recorded model responses (local development and tests only). */
+  LLM_MODE?: string;
+  /** "true" signs every request in as the seeded development org. Local only; never in production. */
+  DEV_AUTH?: string;
+  /** Default currency for the seeded development org. */
+  DEV_CURRENCY?: string;
+}
+
+export interface RunParams {
+  orgId: string;
+  runId: string;
 }

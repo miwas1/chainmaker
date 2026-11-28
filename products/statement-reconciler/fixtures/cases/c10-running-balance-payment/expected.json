@@ -1,0 +1,28 @@
+{
+  "currency": "NGN",
+  "summary": {
+    "supplierName": "Kano Agro Chemicals Ltd",
+    "statementDate": "2026-10-31",
+    "statementBalanceMinor": 1230484168,
+    "ledgerBalanceMinor": 1203203710,
+    "differenceMinor": 27280458
+  },
+  "items": [
+    {
+      "kind": "payment_not_shown",
+      "key": "payment_not_shown:PMT8311",
+      "reference": "PMT-8311",
+      "statementAmountMinor": null,
+      "ledgerAmountMinor": -26280458,
+      "differenceMinor": 26280458
+    },
+    {
+      "kind": "amount_mismatch",
+      "key": "amount_mismatch:KANINV2026",
+      "reference": "KAN-INV-2026",
+      "statementAmountMinor": 231935834,
+      "ledgerAmountMinor": 230935834,
+      "differenceMinor": 1000000
+    }
+  ]
+}

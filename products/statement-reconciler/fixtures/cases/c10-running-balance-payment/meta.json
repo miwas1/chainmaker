@@ -1,0 +1,10 @@
+{
+  "tags": ["familiar"],
+  "layout": "running-balance",
+  "supplier": "Kano Agro Chemicals Ltd",
+  "settings": {
+    "currency": "NGN",
+    "dateOrder": "dmy"
+  },
+  "recordedWith": "scripted"
+}
