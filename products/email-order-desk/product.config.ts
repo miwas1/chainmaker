@@ -6,6 +6,33 @@ export default defineProductConfig({
   name: "Order Desk",
   signup: "open",
   domains: { production: "orders.example.com" },
+  // Placeholder prices (minor units). Replace with real ones before going live.
+  billing: {
+    trial: { days: 14, limits: { runsPerPeriod: 50, pagesPerPeriod: 500, seats: 3 } },
+    graceDays: 7,
+    plans: [
+      {
+        key: "desk",
+        name: "Desk",
+        interval: "monthly",
+        limits: { runsPerPeriod: 1500, pagesPerPeriod: 15000, seats: 10 },
+        prices: [
+          { currency: "NGN", amountMinor: 15000000, provider: "paystack" },
+          { currency: "USD", amountMinor: 14900, provider: "stripe" },
+        ],
+      },
+      {
+        key: "branch",
+        name: "Branch",
+        interval: "monthly",
+        limits: { runsPerPeriod: 6000, pagesPerPeriod: 60000, seats: 30 },
+        prices: [
+          { currency: "NGN", amountMinor: 40000000, provider: "paystack" },
+          { currency: "USD", amountMinor: 39900, provider: "stripe" },
+        ],
+      },
+    ],
+  },
   marketing: {
     pitch:
       "Turn customer order emails and PDFs into draft order lines your desk checks once, instead of retyping every line.",

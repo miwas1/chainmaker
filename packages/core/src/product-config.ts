@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BillingConfigSchema } from "./billing-config";
 
 /**
  * Worker names and product slugs: lowercase letters, digits and dashes, starting with a letter.
@@ -53,6 +54,8 @@ export const ProductConfigSchema = z
       .default({ fromLocalPart: "no-reply", intakeSubdomain: "in" }),
     /** `open`: anyone can create an org and start a trial. `invite`: the operator creates orgs. */
     signup: z.enum(["open", "invite"]),
+    /** Plans, trial and grace period (Phase 8). Without it the product has no billing. */
+    billing: BillingConfigSchema.optional(),
     /** Public home page copy (section 10.6). */
     marketing: z
       .object({
@@ -73,7 +76,6 @@ export type ProductEnvironment = "staging" | "production";
  * Validates a product's config and fills defaults. Throws with every problem listed if the
  * config is invalid, so a bad `product.config.ts` fails the build and the tests.
  *
- * Fields are added as phases need them (plans arrive in Phase 8).
  */
 export function defineProductConfig(input: ProductConfigInput): ProductConfig {
   const result = ProductConfigSchema.safeParse(input);

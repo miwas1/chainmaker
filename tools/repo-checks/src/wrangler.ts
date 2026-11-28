@@ -8,10 +8,18 @@ export interface WranglerRoute {
   zone_name?: string;
 }
 
+export interface WranglerService {
+  binding: string;
+  service: string;
+  entrypoint?: string;
+  props?: Record<string, unknown>;
+}
+
 export interface WranglerEnvConfig {
   name?: string;
   routes?: Array<string | WranglerRoute>;
   workers_dev?: boolean;
+  services?: WranglerService[];
 }
 
 export interface WranglerConfig extends WranglerEnvConfig {
@@ -80,6 +88,24 @@ export function wranglerDisagreements(config: ProductConfig, wrangler: WranglerC
   }
   if (config.domains.production && wrangler.env?.production?.workers_dev !== false) {
     problems.push("env.production.workers_dev must be false");
+  }
+
+  // Billing: the hub learns the calling product from the binding's props, so they must name
+  // this product and nothing else (docs/BUILD_SPEC.md, section 13.2).
+  const bindings = [wrangler, ...Object.values(wrangler.env ?? {})]
+    .flatMap((e) => e.services ?? [])
+    .filter((s) => s.binding === "BILLING");
+  if (config.billing && bindings.length === 0)
+    problems.push(
+      'product.config.ts has billing but wrangler has no "BILLING" service binding to billing-hub',
+    );
+  for (const b of bindings) {
+    if (b.entrypoint !== "BillingApi")
+      problems.push('the BILLING binding must use entrypoint "BillingApi"');
+    if (b.props?.product !== config.slug)
+      problems.push(
+        `the BILLING binding's props.product is "${String(b.props?.product)}" but the slug is "${config.slug}"`,
+      );
   }
 
   return problems;

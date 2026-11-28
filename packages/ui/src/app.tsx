@@ -11,6 +11,7 @@ import {
 import { type CSSProperties, type ReactElement, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { ApiError, useAppInfo } from "./api";
+import { BillingView } from "./billing";
 import { ErrorState, Spinner } from "./components/primitives";
 import { type CustomComponents, CustomComponentsContext } from "./panels";
 import {
@@ -137,6 +138,7 @@ function AcceptRoute() {
 
 const IntakeRoute = () => <AppOnly view="intake" render={(app) => <IntakeView app={app} />} />;
 const UsageRoute = () => <AppOnly view="usage" render={() => <UsageView />} />;
+const BillingRoute = () => <AppOnly view="billing" render={(app) => <BillingView app={app} />} />;
 const SettingsRoute = () => (
   <AppOnly view="settings" render={(app) => <SettingsView app={app} />} />
 );
@@ -164,6 +166,7 @@ const routes = [
   route("/reference/$set", ReferenceRoute),
   route("/usage", UsageRoute),
   route("/settings", SettingsRoute),
+  route("/billing", BillingRoute),
   route("/sign-in", SignInRoute),
   route("/sign-up", SignUpRoute),
   route("/forgot-password", ForgotPasswordPage),

@@ -1,0 +1,32 @@
+{
+  "name": "billing-hub",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The only Worker that holds payment keys and talks to Paystack and Stripe.",
+  "scripts": {
+    "dev": "vite dev --port 8787",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "registry": "tsx scripts/gen-registry.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "wrangler d1 migrations apply billing-hub --local"
+  },
+  "dependencies": {
+    "@kit/billing": "workspace:*",
+    "@kit/core": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.23",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.70.2",
+    "@cloudflare/vitest-plugin": "^1.10.0",
+    "@cloudflare/workers-types": "^5.20261128.1",
+    "@types/node": "^22.19.0",
+    "drizzle-kit": "^0.31.11",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.0"
+  }
+}

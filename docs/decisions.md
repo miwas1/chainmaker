@@ -564,3 +564,76 @@ choice, reason.
   so the interface overrides owners already have (hide, reorder, relabel) shape the file.
   `reviewColumns: false` leaves out kind, review status and flags for import files.
 - Reason: no second configuration screen, and the file matches what the reviewer saw.
+
+## 2026-11-28: Product identity at the hub comes from service-binding props
+
+- Context: section 13.2 asks to verify whether a service binding can pin the caller.
+  Cloudflare's docs (read today): a service binding can carry `props`, read by the callee as
+  `this.ctx.props`, and only someone who can deploy the calling Worker can set them.
+- Choice: each product binds `BILLING` to the hub's named entrypoint `BillingApi` with
+  `props: { product: "<slug>" }`; the hub takes the product only from there, and every
+  checkout and subscription lookup is scoped to it. A repo check fails if a product's props
+  name another slug. Verified locally: the binding and props work across Vite dev sessions.
+- Reason: one product cannot pass another product's slug.
+
+## 2026-11-28: Stripe over fetch, verified by hand
+
+- Context: Stripe's docs (read today) document manual signature verification (HMAC-SHA256
+  of `t.rawBody`, any `v1`, five-minute tolerance) and the current API version
+  `2026-11-18.endive`; the SDK's Workers helpers could not be confirmed from the docs.
+- Choice: plain `fetch` with form encoding, `Stripe-Version` pinned, manual verification.
+  The period end is read from `items.data[].current_period_end` (it moved off the
+  subscription), and the invoice's subscription from `parent.subscription_details` with the
+  old field as a fallback.
+- Reason: no SDK to keep compatible with the Workers runtime; behaviour pinned to a version.
+
+## 2026-11-28: Paystack from its SDK, unverified parts fail closed
+
+- Context: paystack.com/docs returned 403 to automated reads.
+- Choice: endpoints and request fields follow Paystack's official SDK
+  (`@paystack/paystack-sdk` 1.2.2, generated from its OpenAPI spec): `/transaction/initialize`
+  with `plan`, `/transaction/verify/:reference`, `/plan`, `/subscription/:code`,
+  `/subscription/:code/manage/link`. Webhooks are accepted only with a valid
+  `x-paystack-signature` (HMAC-SHA512 of the raw body with the secret key); the newer
+  `Paystack-Signature` scheme the spec mentions is rejected until its format is confirmed.
+  Response fields are read defensively. Event IDs are derived (`event:reference` or code)
+  because the payloads carry no event ID.
+- Reason: wrong guesses must reject, not accept. The first real test-mode run confirms or
+  corrects these, and replay-style sample payloads in the hub tests are updated then.
+
+## 2026-11-28: Hub admin and fake routes are off unless enabled
+
+- Context: section 13.2 lists only the two webhook routes as public, but the operator CLI
+  needs to sync plans (which needs the hub's keys) and list undelivered events.
+- Choice: `/admin/*` exists only while `HUB_ADMIN_TOKEN` is set (constant-time bearer check;
+  otherwise 404), so production can keep it unset and set it briefly when needed, or put it
+  behind Cloudflare Access. `/fake/*` exists only with `FAKE_PROVIDER=true` (local vars).
+  Products have the same pattern for `/api/admin/*` with `ADMIN_TOKEN`.
+- Reason: no standing public surface beyond the webhooks.
+
+## 2026-11-28: Plan state is computed lazily and corrected daily
+
+- Choice: trial end, grace end, cancelled-at-period-end and manual-until are time rules
+  applied whenever a plan is read (and saved, audited and notified when they change), plus a
+  daily cron that does the same for every org, sends trial-ending notices and asks the hub
+  for each provider-sourced subscription's state to correct drift. Events are idempotent
+  (applied-event IDs per org; payments unique by reference, kind and status); period ends
+  only move forward; events for another subscription than the current one are ignored.
+- Reason: access is right even if a webhook is late or lost, and replays change nothing.
+
+## 2026-11-28: Read-only blocks new work, never data
+
+- Choice: `read_only` and over-limit block new runs (upload and email), reference imports
+  and invitations with 402 and a plain message; viewing, reviewing, approving, exporting and
+  downloading always work. Seats count members plus pending invitations. Plan limits and
+  operator quotas combine as the stricter of the two.
+- Reason: section 13.4: never lock a customer out of their own data.
+
+## 2026-11-28: Local multi-Worker development runs under the Vite plugin
+
+- Context: products run under `vite dev`; a hub under `wrangler dev` was not visible to them
+  in the local dev registry, while Vite sessions saw each other.
+- Choice: the hub also runs under `@cloudflare/vite-plugin` (`pnpm --filter billing-hub
+  dev`, port 8787). Products return customers to the host they came from (the request
+  origin), so several products on different local ports work side by side.
+- Reason: one way to run every Worker locally, and service bindings connect.

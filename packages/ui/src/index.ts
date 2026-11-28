@@ -9,6 +9,7 @@ export {
   useRuns,
 } from "./api";
 export { brandingStyle, type MountOptions, mountProductApp } from "./app";
+export { BillingView } from "./billing";
 export { Badge, Button, Card, EmptyState, ErrorState, Spinner } from "./components/primitives";
 export { FieldEditor, FieldValue } from "./fields";
 export { formatValue, itemValue, parseMoneyInput } from "./format";

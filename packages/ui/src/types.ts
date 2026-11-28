@@ -37,6 +37,20 @@ export interface AppInfo {
     timezone: string;
     dateOrder: string | null;
   } | null;
+  /** Null when the product has no billing. */
+  billing?: {
+    status: "trialing" | "active" | "past_due" | "read_only" | "manual";
+    planKey: string | null;
+    readOnly: boolean;
+    blockedReason: string | null;
+    banner: {
+      kind: "trial_ending" | "past_due" | "read_only" | "ending";
+      until: string | null;
+    } | null;
+    trialEndsAt: string | null;
+    periodEnd: string | null;
+    graceEndsAt: string | null;
+  } | null;
 }
 
 export type RunStatus =

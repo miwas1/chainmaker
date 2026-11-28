@@ -15,9 +15,10 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@kit/billing": "workspace:*",
+    "@kit/core": "workspace:*",
     "@kit/llm": "workspace:*",
-    "zod": "^4.6.7",
-    "@kit/core": "workspace:*"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.1",

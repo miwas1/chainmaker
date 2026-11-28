@@ -31,6 +31,17 @@
     // Local test mail has no Authentication-Results header from Cloudflare.
     "EMAIL_REQUIRE_DMARC": "false"
   },
+  // The billing hub's internal API. `props.product` tells the hub which product is calling.
+  "services": [
+    {
+      "binding": "BILLING",
+      "service": "billing-hub",
+      "entrypoint": "BillingApi",
+      "props": { "product": "email-order-desk" }
+    }
+  ],
+  // Daily billing job: trial and grace transitions, notices, reconciliation (UTC).
+  "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true },
   "upload_source_maps": true,
   "env": {

@@ -251,3 +251,57 @@ export const intakeAddresses = sqliteTable("intake_addresses", {
   updatedBy: text("updated_by").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
+
+/** One row per org: plan, status, limits and period (docs/BUILD_SPEC.md, section 13.4). */
+export const orgPlan = sqliteTable("org_plan", {
+  orgId: text("org_id").primaryKey(),
+  planKey: text("plan_key"),
+  status: text("status").notNull(),
+  limits: json("limits").notNull(),
+  source: text("source").notNull(),
+  provider: text("provider"),
+  subscriptionRef: text("subscription_ref"),
+  currency: text("currency"),
+  periodEnd: text("period_end"),
+  trialEndsAt: text("trial_ends_at"),
+  graceEndsAt: text("grace_ends_at"),
+  cancelAtPeriodEnd: integer("cancel_at_period_end", { mode: "boolean" }).notNull().default(false),
+  readOnlyReason: text("read_only_reason"),
+  note: text("note"),
+  /** Notices already sent for the current state, so each goes out once. */
+  noticesSent: json("notices_sent"),
+  updatedAt: text("updated_at").notNull(),
+});
+
+/** Payments recorded for the org. Provider references only; never card details. */
+export const payments = sqliteTable(
+  "payments",
+  {
+    id: id(),
+    orgId: orgId(),
+    provider: text("provider").notNull(),
+    reference: text("reference").notNull(),
+    amountMinor: integer("amount_minor").notNull(),
+    currency: text("currency").notNull(),
+    kind: text("kind").notNull(),
+    status: text("status").notNull(),
+    paidAt: text("paid_at").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("payments_org_ref_kind").on(t.orgId, t.reference, t.kind, t.status),
+    index("payments_org_paid").on(t.orgId, t.paidAt),
+  ],
+);
+
+/** IDs of billing events already applied, so each is processed once. */
+export const billingEvents = sqliteTable(
+  "billing_events",
+  {
+    id: text("id").notNull(),
+    orgId: orgId(),
+    type: text("type").notNull(),
+    appliedAt: text("applied_at").notNull(),
+  },
+  (t) => [uniqueIndex("billing_events_org_id").on(t.orgId, t.id)],
+);

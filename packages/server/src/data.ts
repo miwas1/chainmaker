@@ -1,7 +1,9 @@
+import type { OrgPlan, PaymentRecord } from "@kit/billing";
 import type { Flag, Item, ReferenceRow } from "@kit/core";
 import type { UsageRecord } from "@kit/llm";
 import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
+import * as authSchema from "./db/auth-schema";
 import * as schema from "./db/schema";
 
 /** Storage bindings the data layer needs. Nothing outside this file touches D1 or R2. */
@@ -667,6 +669,86 @@ export function createOrgData(storage: Storage, orgId: string) {
       },
     },
 
+    billing: {
+      async get(): Promise<(OrgPlan & { noticesSent: string[] }) | null> {
+        const [row] = await db.select().from(t.orgPlan).where(eq(t.orgPlan.orgId, orgId)).limit(1);
+        if (!row) return null;
+        const { orgId: _o, updatedAt: _u, noticesSent, ...rest } = row;
+        return {
+          ...rest,
+          status: rest.status as OrgPlan["status"],
+          limits: (rest.limits ?? {}) as OrgPlan["limits"],
+          source: rest.source as OrgPlan["source"],
+          provider: rest.provider as OrgPlan["provider"],
+          readOnlyReason: rest.readOnlyReason as OrgPlan["readOnlyReason"],
+          noticesSent: (noticesSent ?? []) as string[],
+        };
+      },
+      async put(plan: OrgPlan, noticesSent: string[] = []): Promise<void> {
+        const values = { orgId, ...plan, noticesSent, updatedAt: now() };
+        await db
+          .insert(t.orgPlan)
+          .values(values)
+          .onConflictDoUpdate({ target: t.orgPlan.orgId, set: values });
+      },
+      /** Records a payment once (same reference, kind and status → no second row). */
+      async recordPayment(p: PaymentRecord): Promise<void> {
+        await db
+          .insert(t.payments)
+          .values({ id: newId(), orgId, ...p, createdAt: now() })
+          .onConflictDoNothing();
+      },
+      async payments(limit = 50) {
+        const rows = await db
+          .select()
+          .from(t.payments)
+          .where(eq(t.payments.orgId, orgId))
+          .orderBy(desc(t.payments.paidAt))
+          .limit(limit);
+        return rows.map(({ orgId: _o, ...r }) => r);
+      },
+      /** True the first time an event ID is seen for this org; false for a repeat. */
+      async markEventApplied(eventId: string, type: string): Promise<boolean> {
+        const rows = await db
+          .insert(t.billingEvents)
+          .values({ id: eventId, orgId, type, appliedAt: now() })
+          .onConflictDoNothing()
+          .returning({ id: t.billingEvents.id });
+        return rows.length > 0;
+      },
+    },
+
+    members: {
+      /** Email addresses of the org's owners, for billing notices. */
+      async ownerEmails(): Promise<string[]> {
+        const rows = await db
+          .select({ email: authSchema.user.email })
+          .from(authSchema.member)
+          .innerJoin(authSchema.user, eq(authSchema.member.userId, authSchema.user.id))
+          .where(
+            and(eq(authSchema.member.organizationId, orgId), eq(authSchema.member.role, "owner")),
+          );
+        return rows.map((r) => r.email);
+      },
+      /** Members plus pending invitations, for the plan's seat limit. */
+      async seatsUsed(): Promise<number> {
+        const [m] = await db
+          .select({ n: sql<number>`count(*)` })
+          .from(authSchema.member)
+          .where(eq(authSchema.member.organizationId, orgId));
+        const [i] = await db
+          .select({ n: sql<number>`count(*)` })
+          .from(authSchema.invitation)
+          .where(
+            and(
+              eq(authSchema.invitation.organizationId, orgId),
+              eq(authSchema.invitation.status, "pending"),
+            ),
+          );
+        return (m?.n ?? 0) + (i?.n ?? 0);
+      },
+    },
+
     intake: {
       async get(): Promise<IntakeSettings | null> {
         const [row] = await db
@@ -783,4 +865,14 @@ export const SYSTEM_AUDIT_ORG = "_system";
 /** Audit entries with no org, readable only by the operator (tools/admin). */
 export function systemAudit(storage: Storage) {
   return createOrgData(storage, SYSTEM_AUDIT_ORG).audit;
+}
+
+/**
+ * Org IDs with a billing plan, for the daily billing job (IDs only; each org's plan is then
+ * read through `createOrgData`).
+ */
+export async function listBillingOrgs(storage: Storage): Promise<string[]> {
+  const db = drizzle(storage.DB, { schema });
+  const rows = await db.select({ orgId: schema.orgPlan.orgId }).from(schema.orgPlan);
+  return rows.map((r) => r.orgId);
 }

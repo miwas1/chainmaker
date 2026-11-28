@@ -1,0 +1,12 @@
+# Copy to services/billing-hub/.dev.vars for local development. Never commit .dev.vars.
+# Locally the fake provider stands in for both (FAKE_PROVIDER=true in wrangler.jsonc vars),
+# so no keys are needed. Test-mode keys only until the owner approves live mode.
+PAYSTACK_SECRET_KEY=
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
+# One event secret per product; each product's HUB_EVENT_SECRET must hold the same value.
+EVENT_SECRET_STATEMENT_RECONCILER=
+EVENT_SECRET_QUOTE_COMPARISON=
+EVENT_SECRET_EMAIL_ORDER_DESK=
+# Enables /admin/* for tools/admin while set.
+HUB_ADMIN_TOKEN=

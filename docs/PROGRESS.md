@@ -12,8 +12,81 @@ Updated at the end of every phase. Phases are defined in `docs/BUILD_SPEC.md`, s
 | 5 | Accounts, isolation, metering | Done (2026-11-28) |
 | 6 | Product 2 (quote comparison), then consolidate | Done (2026-11-28) |
 | 7 | Email intake and product 3 (email-to-order desk) | Done (2026-11-28) |
-| 8 | Payments | Not started |
+| 8 | Payments | Done (2026-11-28), real test-mode runs waiting for keys and go-ahead |
 | 9 | Ready to deploy | Not started |
+
+## Phase 8: Payments (done; real test-mode runs pending keys and go-ahead)
+
+What exists:
+
+- `services/billing-hub`: the only Worker with payment keys. Its own D1 (`checkouts`,
+  `subscriptions`, `provider_plans`, `events`), a product registry generated from every
+  `product.config.ts` (`pnpm --filter billing-hub registry`; a repo check fails when stale),
+  adapters for `paystack` and `stripe` (fetch-based) and `fake` (stand-in checkout page and
+  emitted events, no keys). Public routes: `POST /webhooks/paystack`, `POST /webhooks/stripe`
+  (signature verified on the raw body before parsing; each provider event ID applied once).
+  Events are routed by checkout reference or subscription, translated to the kit's
+  `BillingEvent`, signed with that product's own secret and POSTed to
+  `https://<product domain>/api/billing/events`; failures retry with backoff (1, 5, 30, 120,
+  720 minutes, cron every 5 minutes) and then show as undelivered; unknown products or orgs
+  are parked. Internal API as a named entrypoint `BillingApi` (`createCheckout`,
+  `confirmCheckout`, `getManageLink`, `getState`) that takes the calling product from the
+  service binding's `props`. `/fake/*` exists only with `FAKE_PROVIDER=true`; `/admin/*`
+  only while `HUB_ADMIN_TOKEN` is set.
+- `@kit/billing` (pure): `BillingEvent` schema, hub↔product signatures (HMAC-SHA256 over
+  timestamp and body, five-minute window), the plan state machine (`trialing`, `active`,
+  `past_due`, `read_only`, `manual`) with lazy time transitions, idempotent `applyEvent`,
+  entitlements, banners and notices, and the `HubClient` contract.
+- `@kit/server`: `org_plan`, `payments`, `billing_events`; trial on first use; one
+  entitlement check before new runs (upload and email), reference imports and invitations
+  (with seat limits); plan limits replace quotas (the stricter of plan and operator quota
+  wins); `GET /api/billing`, `POST /api/billing/checkout`, `GET /api/billing/return`
+  (access only after the hub confirms with the provider), `POST /api/billing/manage`,
+  `POST /api/billing/events`; email notices (trial ending, payment failed, plan changed,
+  read-only), each sent once per state; a daily cron (`scheduled`) saving transitions,
+  sending trial notices and reconciling drift with the provider; `POST /api/admin/plan` for
+  manual plans while `ADMIN_TOKEN` is set.
+- `@kit/ui`: Billing page for owners (added to the nav automatically), banners (trial
+  ending, past due, ending, read-only), read-only hides "New run", pricing and trial length
+  on the public home page; prices format with each currency's own decimals.
+- `tools/admin`: `plan:set`, `plan:get`, `billing:sync` (refuses live without
+  `--confirm-live`), `events:undelivered`, `events:retry`, `fake:event`.
+- Placeholder plans in all three products; products bind `BILLING` with
+  `props.product = <slug>` and run the daily cron; `pnpm new-product` adds billing by
+  default and regenerates the hub registry.
+- Repo checks: payment key names, key values, payment SDK imports and dependencies, and
+  provider API hosts fail the build anywhere outside `services/billing-hub`; a product's
+  `BILLING` binding must name its own slug.
+
+Verified:
+
+- Product lifecycle with a stand-in hub (Workers runtime, real sessions): sign up → trial →
+  checkout (returning before paying grants nothing) → pay → `active`; renewal extends the
+  period (duplicate delivery applied once); failed payment → `past_due` with banner and
+  email → `read_only` after the grace period; read-only can view, approve and export but not
+  start runs, import or invite (402); paying again restores access; cancellation keeps access
+  until the period ends; trial ends read-only with one notice three days before; daily
+  reconciliation corrects drift; manual plan only with the admin token.
+- Hub (Workers runtime, real D1): Stripe and Paystack sample webhooks: valid signature
+  accepted, bad or stale rejected, duplicate applied once, unknown product parked and listed;
+  Paystack subscription linked through the customer after the first charge; two products
+  each receive only their own events, signed with their own secrets; retries end in
+  undelivered; fake provider checkout → pay → confirm → renewal → failed payment →
+  cancellation; another product cannot confirm a checkout.
+- Products: hub events with a bad signature, a stale timestamp or another product's slug are
+  rejected.
+- Locally, three Workers under the Vite plugin (hub plus products 1 and 2): each product's
+  checkout went through its service binding (identity from `props`), the fake payment
+  delivered signed events over HTTP to the right product only, and a renewal sent with
+  `pnpm admin fake:event` reached product 1 alone and extended its period.
+
+Deferred (needs the user's keys and go-ahead):
+
+- One real test-mode subscription per provider, from checkout to renewal event. Paystack's
+  docs site refused automated reads, so its response fields and webhook signature scheme
+  are implemented from its official SDK and common usage and must be confirmed in that run.
+- `billing:sync --env test` against real test-mode accounts, webhook URLs in the Paystack
+  and Stripe dashboards, hub secrets.
 
 ## Phase 7: Email intake and product 3 (done)
 

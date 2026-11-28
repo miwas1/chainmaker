@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "billing-hub",
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-11-28",
+  // Its own database, for payment routing only. No binding to any product's data.
+  "d1_databases": [
+    {
+      "binding": "HUB_DB",
+      "database_name": "billing-hub",
+      // Placeholder for local development.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "./migrations"
+    }
+  ],
+  // Retry event deliveries that are due.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  // Local development only: the fake provider, local product URLs. Keys and event secrets go
+  // in .dev.vars locally and in Worker secrets when deployed (never in this file).
+  "vars": {
+    "HUB_ENV": "local",
+    "HUB_URL": "http://localhost:8787",
+    "FAKE_PROVIDER": "true",
+    "PRODUCT_URLS": "{\"statement-reconciler\":\"http://localhost:5173\",\"quote-comparison\":\"http://localhost:5174\",\"email-order-desk\":\"http://localhost:5175\"}"
+  },
+  "observability": { "enabled": true }
+}

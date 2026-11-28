@@ -20,6 +20,8 @@ export interface EmailIntakeOptions {
   maxBytes?: number;
   /** Attachments beyond this many are skipped (and flagged on the run). Default 10. */
   maxAttachments?: number;
+  /** Why the org may not start a run now (read-only plan, limit reached); null when it may. */
+  blockedReason?: (env: KitEnv, data: OrgData) => Promise<string | null>;
 }
 
 /** "Name" <a@b.com> → a@b.com, lowercased; plus-tags on the local part are kept. */
@@ -179,6 +181,10 @@ export function createEmailHandler(pack: AnyPack, options: EmailIntakeOptions = 
         );
       if (!(await data.limits.hit("upload", 60, 30)))
         return await reject("rate_limited", "Too many messages. Try again in a few minutes.", {
+          senderDomain,
+        });
+      if (options.blockedReason && (await options.blockedReason(env, data)))
+        return await reject("plan_required", "This account cannot accept new orders right now.", {
           senderDomain,
         });
       if ((await quotaStatus(data, await data.settings.get())).overLimit)

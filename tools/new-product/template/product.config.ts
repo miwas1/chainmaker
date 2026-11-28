@@ -6,6 +6,23 @@ export default defineProductConfig({
   name: "__NAME__",
   signup: "open",
   domains: { production: "__DOMAIN__" },
+  // Placeholder plan and prices (minor units). Replace them before going live.
+  billing: {
+    trial: { days: 14, limits: { runsPerPeriod: 20, pagesPerPeriod: 400, seats: 3 } },
+    graceDays: 7,
+    plans: [
+      {
+        key: "standard",
+        name: "Standard",
+        interval: "monthly",
+        limits: { runsPerPeriod: 300, pagesPerPeriod: 6000, seats: 5 },
+        prices: [
+          { currency: "NGN", amountMinor: 10000000, provider: "paystack" },
+          { currency: "USD", amountMinor: 9900, provider: "stripe" },
+        ],
+      },
+    ],
+  },
   marketing: {
     pitch: "Replace this pitch with one sentence on the job this product does for the buyer.",
     benefits: [

@@ -28,6 +28,8 @@ export async function kitWorkerTestConfig(options: {
             AUTH_RATE_LIMIT: "off",
             APP_URL: "https://app.test",
             DEV_AUTH: "true",
+            HUB_EVENT_SECRET: "test-hub-event-secret",
+            ADMIN_TOKEN: "test-admin-token",
             ...options.bindings,
           },
         },

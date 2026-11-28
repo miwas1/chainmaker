@@ -1,3 +1,4 @@
+import { safeEqual } from "@kit/billing";
 import {
   type AnyPack,
   applyUiOverrides,
@@ -21,6 +22,7 @@ import { z } from "zod";
 import { type Auth, createAuth } from "./auth/auth";
 import { type Identity, organizationName, type Role, sessionIdentity } from "./auth/identity";
 import { cloudflareMailer, consoleMailer, type Mailer } from "./auth/mailer";
+import { type Billing, createBilling } from "./billing";
 import { createOrgData, type IntakeSettings, type OrgData, type RunRecord } from "./data";
 import type { KitEnv } from "./env";
 import { createLogger } from "./logger";
@@ -41,6 +43,8 @@ export interface ApiOptions {
   mailer?: (env: KitEnv) => Mailer;
   /** Largest accepted upload per file, in bytes. Default 25 MiB. */
   maxUploadBytes?: number;
+  /** Product billing (created from the config when omitted). */
+  billing?: Billing;
 }
 
 type Vars = { identity: Identity; data: OrgData };
@@ -67,7 +71,7 @@ const ROLE_RANK: Record<Role, number> = { viewer: 0, reviewer: 1, owner: 2 };
 
 function jsonError(
   c: Context,
-  status: 400 | 401 | 403 | 404 | 409 | 413 | 422 | 429,
+  status: 400 | 401 | 402 | 403 | 404 | 409 | 413 | 422 | 429 | 503,
   error: string,
   message: string,
 ) {
@@ -154,6 +158,21 @@ const SettingsPatch = z
   .strict();
 
 /** Comparison-sheet layout for XLSX exports, from the manifest's compare panel. */
+/** Products with plans get a Billing page for owners without declaring it in the manifest. */
+function withBillingNav<M extends { nav: { view: string; label?: string; roles?: Role[] }[] }>(
+  manifest: M,
+  show: boolean,
+): M {
+  if (!show || manifest.nav.some((n) => n.view === "billing")) return manifest;
+  return {
+    ...manifest,
+    nav: [
+      ...manifest.nav,
+      { view: "billing" as const, label: "Billing", roles: ["owner" as Role] },
+    ],
+  };
+}
+
 export function pivotFor(pack: AnyPack) {
   const panel = pack.ui.views.review.panels.find((p) => p.type === "compare");
   if (!panel || panel.type !== "compare") return undefined;
@@ -189,11 +208,27 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
   };
   const maxUpload = options.maxUploadBytes ?? 25 * 1024 * 1024;
   const log = createLogger({ product: productSlug });
+  const billing = options.billing ?? createBilling(options.config, { mailerFor, log });
   const app = new Hono<AppEnv>();
 
   app.get("/health", (c) => c.json({ ok: true as const, product: productSlug }));
 
   // Better Auth: sign-up, sign-in, sessions, organisations, members and invitations.
+  // Inviting needs an entitled plan with a free seat (docs/BUILD_SPEC.md, section 13.4).
+  app.post("/auth/organization/invite-member", async (c) => {
+    if (billing.enabled) {
+      const session = await sessionIdentity(authFor(c.env), c.env, c);
+      if (session.kind === "member") {
+        const reason = await billing.blockedReason(
+          c.env,
+          createOrgData(c.env, session.identity.orgId),
+          "invite",
+        );
+        if (reason) return jsonError(c, 402, "plan_required", reason);
+      }
+    }
+    return authFor(c.env).handler(c.req.raw);
+  });
   app.on(["GET", "POST"], "/auth/*", (c) => authFor(c.env).handler(c.req.raw));
 
   // Public product information for the home, sign-up and sign-in pages.
@@ -203,8 +238,60 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
       branding: pack.ui.branding,
       signup: options.config.signup,
       marketing: options.config.marketing ?? null,
+      pricing: billing.config
+        ? {
+            trialDays: billing.config.trial.days,
+            plans: billing.config.plans.map(({ key, name, interval, limits, prices }) => ({
+              key,
+              name,
+              interval,
+              limits,
+              prices: prices.map(({ currency, amountMinor }) => ({ currency, amountMinor })),
+            })),
+          }
+        : null,
     }),
   );
+
+  // Events from the billing hub. Trusted only with a valid, fresh hub signature.
+  app.post("/billing/events", async (c) => {
+    const result = await billing.receive(c.env, c.req.raw);
+    return c.json(result.body, result.status as 200);
+  });
+
+  // Operator routes for tools/admin. They exist only while ADMIN_TOKEN is set.
+  app.use("/admin/*", async (c, next) => {
+    const token = c.env.ADMIN_TOKEN;
+    const given = c.req.header("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
+    if (!token) return jsonError(c, 404, "not_found", "No such API route.");
+    if (!safeEqual(given, token)) return jsonError(c, 401, "unauthenticated", "Bad admin token.");
+    await next();
+  });
+
+  const ManualPlan = z.object({
+    orgId: z.string().min(1),
+    planKey: z.string().min(1),
+    until: z.string().date(),
+    note: z.string().min(1).max(500),
+  });
+
+  app.post("/admin/plan", async (c) => {
+    const parsed = ManualPlan.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success)
+      return jsonError(c, 400, "invalid", "Give orgId, planKey, until (YYYY-MM-DD) and note.");
+    const data = createOrgData(c.env, parsed.data.orgId);
+    const plan = await billing.setManual(c.env, data, parsed.data);
+    if (!plan)
+      return jsonError(c, 404, "not_found", "Unknown plan, or this product has no billing.");
+    log.info("admin.plan_set", { orgId: parsed.data.orgId, planKey: parsed.data.planKey });
+    return c.json({ plan });
+  });
+
+  app.get("/admin/plan", async (c) => {
+    const orgId = c.req.query("orgId");
+    if (!orgId) return jsonError(c, 400, "invalid", "Give orgId.");
+    return c.json({ plan: await billing.plan(c.env, createOrgData(c.env, orgId)) });
+  });
 
   // Everything below needs a signed-in member of an org.
   app.use("*", async (c, next) => {
@@ -252,10 +339,30 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
     ]);
     return c.json({
       product: { slug: productSlug, name: productName },
-      manifest: resolveManifest(pack, identity.role, overrides, (problems) =>
-        log.warn("ui_overrides.invalid", { orgId: identity.orgId, problems: problems.length }),
+      manifest: withBillingNav(
+        resolveManifest(pack, identity.role, overrides, (problems) =>
+          log.warn("ui_overrides.invalid", { orgId: identity.orgId, problems: problems.length }),
+        ),
+        billing.enabled && identity.role === "owner",
       ),
-      quota: await quotaStatus(data, settings),
+      ...(await (async () => {
+        const e = await billing.entitlementFor(c.env, data);
+        return {
+          quota: await quotaStatus(data, settings, e?.plan.limits),
+          billing: e
+            ? {
+                status: e.status,
+                planKey: e.plan.planKey,
+                readOnly: e.readOnly,
+                blockedReason: e.blockedReason,
+                banner: billing.banner(e.plan),
+                trialEndsAt: e.plan.trialEndsAt,
+                periodEnd: e.plan.periodEnd,
+                graceEndsAt: e.plan.graceEndsAt,
+              }
+            : null,
+        };
+      })()),
       settings,
       fields: {
         item: describeFields(pack.result.itemSchema, pack.ui.fields),
@@ -417,6 +524,8 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
     const set = c.req.param("set");
     const def = pack.reference[set];
     if (!def) return jsonError(c, 404, "not_found", "Unknown reference set.");
+    const importBlocked = await billing.blockedReason(c.env, c.get("data"), "import");
+    if (importBlocked) return jsonError(c, 402, "plan_required", importBlocked);
     if (!(await c.get("data").limits.hit("upload", 60, 30))) {
       return jsonError(
         c,
@@ -481,6 +590,8 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
         "Too many uploads in a minute. Wait a moment and try again.",
       );
     }
+    const blocked = await billing.blockedReason(c.env, data, "run");
+    if (blocked) return jsonError(c, 402, "plan_required", blocked);
     const quota = await quotaStatus(data, await data.settings.get());
     if (quota.overLimit) {
       return jsonError(
@@ -977,6 +1088,140 @@ export function createApi(pack: AnyPack, options: ApiOptions) {
     if (!doc?.preparedKey) return jsonError(c, 404, "not_found", "Document not prepared.");
     const prepared = await data.files.getJson<unknown>(doc.preparedKey);
     return prepared ? c.json(prepared) : jsonError(c, 404, "not_found", "Prepared data missing.");
+  });
+
+  // ---------- billing (owners) ----------
+
+  const Checkout = z
+    .object({
+      planKey: z.string().optional(),
+      oneOffKey: z.string().optional(),
+      currency: z.string().regex(/^[A-Z]{3}$/),
+    })
+    .refine((v) => Boolean(v.planKey) !== Boolean(v.oneOffKey), "Choose one plan or one one-off.");
+
+  app.get("/billing", async (c) => {
+    if (!requireRole(c, "owner"))
+      return jsonError(c, 403, "forbidden", "Only owners can manage billing.");
+    if (!billing.config) return c.json({ enabled: false });
+    const data = c.get("data");
+    const e = await billing.entitlementFor(c.env, data);
+    const settings = await data.settings.get();
+    return c.json({
+      enabled: true,
+      plan: e?.plan ?? null,
+      entitlement: e
+        ? {
+            readOnly: e.readOnly,
+            blockedReason: e.blockedReason,
+            nearLimit: e.nearLimit,
+            overLimit: e.overLimit,
+          }
+        : null,
+      banner: e ? billing.banner(e.plan) : null,
+      usage: { ...(await billing.usage(data)), seats: await data.members.seatsUsed() },
+      currency: e?.plan.currency ?? settings?.currency ?? "USD",
+      plans: billing.config.plans.map(({ key, name, interval, limits, prices }) => ({
+        key,
+        name,
+        interval,
+        limits,
+        prices: prices.map(({ currency, amountMinor }) => ({ currency, amountMinor })),
+      })),
+      oneOff: billing.config.oneOff.map(({ key, name, prices, grants }) => ({
+        key,
+        name,
+        grants: grants ?? null,
+        prices: prices.map(({ currency, amountMinor }) => ({ currency, amountMinor })),
+      })),
+      payments: await data.billing.payments(),
+      canManage: Boolean(
+        e?.plan.source === "provider" && e.plan.subscriptionRef && billing.hubFor(c.env),
+      ),
+    });
+  });
+
+  app.post("/billing/checkout", async (c) => {
+    if (!requireRole(c, "owner"))
+      return jsonError(c, 403, "forbidden", "Only owners can manage billing.");
+    const parsed = Checkout.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success)
+      return jsonError(c, 400, "invalid", parsed.error.issues[0]?.message ?? "Invalid checkout.");
+    const offer = parsed.data.planKey
+      ? billing.config?.plans.find((p) => p.key === parsed.data.planKey)
+      : billing.config?.oneOff.find((o) => o.key === parsed.data.oneOffKey);
+    if (!offer) return jsonError(c, 404, "not_found", "Unknown plan.");
+    if (!offer.prices.some((p) => p.currency === parsed.data.currency))
+      return jsonError(c, 400, "no_price", `This plan has no price in ${parsed.data.currency}.`);
+    const hub = billing.hubFor(c.env);
+    if (!hub)
+      return jsonError(
+        c,
+        503,
+        "billing_unavailable",
+        "Billing is not connected yet. Try again later.",
+      );
+    const data = c.get("data");
+    const identity = c.get("identity");
+    const email = identity.email ?? (await data.members.ownerEmails())[0];
+    if (!email) return jsonError(c, 400, "no_email", "Your account has no email address.");
+    // The browser comes back to the host it left from (each product runs on its own host).
+    const origin = new URL(c.req.url).origin;
+    const checkout = await hub.createCheckout({
+      orgId: identity.orgId,
+      planKey: parsed.data.planKey,
+      oneOffKey: parsed.data.oneOffKey,
+      currency: parsed.data.currency,
+      customerEmail: email,
+      returnUrl: `${origin}/api/billing/return`,
+    });
+    await data.audit.write({
+      userId: identity.userId,
+      action: "billing.checkout_started",
+      targetType: "checkout",
+      targetId: checkout.reference,
+      detail: {
+        planKey: parsed.data.planKey ?? null,
+        oneOffKey: parsed.data.oneOffKey ?? null,
+        currency: parsed.data.currency,
+      },
+    });
+    return c.json(checkout, 201);
+  });
+
+  // The provider sends the customer back here. Access starts only once the hub has confirmed
+  // the payment with the provider; the redirect itself proves nothing.
+  app.get("/billing/return", async (c) => {
+    const reference = c.req.query("reference") ?? c.req.query("trxref") ?? "";
+    const hub = billing.hubFor(c.env);
+    let status = "unknown";
+    if (reference && hub) {
+      const result = await hub.confirmCheckout(reference);
+      status = result.status;
+      const identity = c.get("identity");
+      if (
+        result.status === "paid" &&
+        result.event &&
+        result.event.orgId === identity.orgId &&
+        result.event.product === productSlug
+      )
+        await billing.apply(c.env, c.get("data"), result.event);
+    }
+    return c.redirect(`/billing?checkout=${encodeURIComponent(status)}`, 302);
+  });
+
+  app.post("/billing/manage", async (c) => {
+    if (!requireRole(c, "owner"))
+      return jsonError(c, 403, "forbidden", "Only owners can manage billing.");
+    const hub = billing.hubFor(c.env);
+    if (!hub)
+      return jsonError(
+        c,
+        503,
+        "billing_unavailable",
+        "Billing is not connected yet. Try again later.",
+      );
+    return c.json(await hub.getManageLink(c.get("identity").orgId));
   });
 
   // ---------- email intake ----------

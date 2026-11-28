@@ -1,8 +1,11 @@
 import type { AnyPack, ProductConfig } from "@kit/core";
 import { type ApiOptions, createApi, type ResolveIdentity } from "./api";
+import { cloudflareMailer, consoleMailer } from "./auth/mailer";
+import { type BillingOptions, createBilling } from "./billing";
 import { createEmailHandler, type EmailIntakeOptions, type InboundEmail } from "./email";
 import type { KitEnv } from "./env";
 import type { LlmOptions } from "./llm";
+import { createLogger } from "./logger";
 import { createRunWorkflow } from "./workflow";
 
 export interface ProductWorkerOptions extends LlmOptions {
@@ -11,6 +14,7 @@ export interface ProductWorkerOptions extends LlmOptions {
   mailer?: ApiOptions["mailer"];
   maxUploadBytes?: ApiOptions["maxUploadBytes"];
   email?: EmailIntakeOptions;
+  billing?: BillingOptions;
 }
 
 /**
@@ -19,15 +23,27 @@ export interface ProductWorkerOptions extends LlmOptions {
  * pipeline Workflow class. The product's worker.ts exports them:
  *
  *   const product = createProductWorker(pack, { config });
- *   export default { fetch: product.fetch, email: product.email };
+ *   export default { fetch: product.fetch, email: product.email, scheduled: product.scheduled };
  *   export const RunWorkflow = product.Workflow;
  */
 export function createProductWorker(pack: AnyPack, options: ProductWorkerOptions) {
+  const mailerFor =
+    options.mailer ??
+    ((env: KitEnv) =>
+      env.EMAIL && env.MAIL_FROM
+        ? cloudflareMailer(env.EMAIL, env.MAIL_FROM, options.config.name)
+        : consoleMailer());
+  const billing = createBilling(options.config, {
+    mailerFor,
+    log: createLogger({ product: options.config.slug }),
+    options: options.billing,
+  });
   const api = createApi(pack, {
     config: options.config,
     resolveIdentity: options.resolveIdentity,
-    mailer: options.mailer,
+    mailer: mailerFor,
     maxUploadBytes: options.maxUploadBytes,
+    billing,
   });
   const Workflow = createRunWorkflow(pack, {
     recordings: options.recordings,
@@ -39,8 +55,14 @@ export function createProductWorker(pack: AnyPack, options: ProductWorkerOptions
     if (env.ASSETS) return env.ASSETS.fetch(request);
     return new Response("Not found", { status: 404 });
   };
-  const handleEmail = createEmailHandler(pack, options.email);
+  const handleEmail = createEmailHandler(pack, {
+    ...options.email,
+    blockedReason: (env, data) => billing.blockedReason(env, data, "run"),
+  });
   const email = (message: InboundEmail, env: KitEnv, _ctx?: ExecutionContext) =>
     handleEmail(message, env);
-  return { fetch, email, Workflow, api };
+  /** Daily cron: billing transitions, trial notices and reconciliation with the hub. */
+  const scheduled = (_controller: ScheduledController, env: KitEnv, ctx: ExecutionContext) =>
+    ctx.waitUntil(billing.daily(env));
+  return { fetch, email, scheduled, Workflow, api, billing };
 }

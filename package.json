@@ -16,7 +16,8 @@
     "check": "pnpm lint && turbo run typecheck test build",
     "replay": "tsx tools/replay/src/cli.ts",
     "llm:smoke": "tsx tools/llm-smoke/src/smoke.ts",
-    "new-product": "tsx tools/new-product/src/cli.ts"
+    "new-product": "tsx tools/new-product/src/cli.ts",
+    "admin": "tsx tools/admin/src/cli.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

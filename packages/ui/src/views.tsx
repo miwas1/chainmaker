@@ -74,6 +74,7 @@ export function Shell({ app, children }: { app: AppInfo; children: ReactNode }) 
           <SignOut />
         </span>
       </header>
+      <BillingBanner app={app} />
       <QuotaBanner app={app} />
       <main>{children}</main>
     </div>
@@ -99,6 +100,48 @@ function SignOut() {
 }
 
 /** Notice at 80% of a limit; at 100% new runs are blocked by the server. */
+const day = (iso: string | null) =>
+  iso
+    ? new Date(iso).toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : "";
+
+/** Trial ending, payment past due, ending subscription, read-only (docs/BUILD_SPEC.md, 13.5). */
+function BillingBanner({ app }: { app: AppInfo }) {
+  const b = app.billing?.banner;
+  if (!b) return null;
+  const owner = app.user.role === "owner";
+  const text = {
+    trial_ending: `Your free trial ends on ${day(b.until)}.`,
+    past_due: `A payment failed. Update your payment details before ${day(b.until)} to keep full access.`,
+    ending: `Your plan will not renew. Full access continues until ${day(b.until)}.`,
+    read_only:
+      app.billing?.blockedReason ??
+      "The account is read-only. You can still view and export everything.",
+  }[b.kind];
+  const tone =
+    b.kind === "read_only" || b.kind === "past_due"
+      ? "border-[var(--bad)] bg-[var(--bad-soft)] text-[var(--bad)]"
+      : "border-[var(--warn)] bg-[var(--warn-soft)] text-[var(--warn)]";
+  return (
+    <div
+      role="status"
+      data-testid="billing-banner"
+      className={cx("flex items-center gap-3 border-b px-4 py-2 text-sm", tone)}
+    >
+      <span>{text}</span>
+      {owner && (
+        <Link to="/billing" className="font-medium underline">
+          {b.kind === "past_due" ? "Update payment" : "Choose a plan"}
+        </Link>
+      )}
+    </div>
+  );
+}
+
 function QuotaBanner({ app }: { app: AppInfo }) {
   const q = app.quota;
   if (!q || (!q.nearLimit && !q.overLimit)) return null;
@@ -160,7 +203,7 @@ export function RunsView({ app }: { app: AppInfo }) {
   const runs = useRuns();
   const navigate = useNavigate();
   const view = app.manifest.views.runs;
-  const canStart = app.manifest.nav.some((n) => n.view === "intake");
+  const canStart = app.manifest.nav.some((n) => n.view === "intake") && !app.billing?.readOnly;
   return (
     <div className="mx-auto max-w-6xl p-6">
       <div className="mb-4 flex items-center justify-between">

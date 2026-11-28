@@ -33,4 +33,7 @@ EMAIL_REQUIRE_DMARC=false
 
 # --- Billing (Phase 8) ---
 # Product side only. Payment provider keys live in services/billing-hub and nowhere else.
+# Same value as the hub's EVENT_SECRET_<PRODUCT> for this product.
 HUB_EVENT_SECRET=
+# Enables /api/admin/* for tools/admin (pnpm admin plan:set) while set.
+ADMIN_TOKEN=

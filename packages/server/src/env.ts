@@ -2,7 +2,7 @@ import type { LlmEnv } from "@kit/llm";
 
 /**
  * Bindings and variables of a product Worker (docs/BUILD_SPEC.md, Appendix B).
- * @provisional Billing bindings are added in Phase 8.
+ * @provisional
  */
 export interface KitEnv extends LlmEnv {
   DB: D1Database;
@@ -30,7 +30,19 @@ export interface KitEnv extends LlmEnv {
   EMAIL_INTAKE_DOMAIN?: string;
   /** "false" skips the DMARC check on inbound mail (local development and tests only). */
   EMAIL_REQUIRE_DMARC?: string;
+  /**
+   * The billing hub's internal API (service binding to services/billing-hub with
+   * `props: { product: "<slug>" }`, so the hub knows which product is calling).
+   */
+  BILLING?: HubBinding;
+  /** Verifies events the hub delivers to /api/billing/events. Same value as the hub's secret for this product. */
+  HUB_EVENT_SECRET?: string;
+  /** Enables /api/admin/* for the operator CLI (tools/admin). Unset: those routes do not exist. */
+  ADMIN_TOKEN?: string;
 }
+
+/** The hub's RPC methods as a product calls them over the service binding. */
+export type HubBinding = import("@kit/billing").HubClient;
 
 export interface RunParams {
   orgId: string;

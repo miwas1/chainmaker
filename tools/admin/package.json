@@ -1,0 +1,15 @@
+{
+  "name": "@tools/admin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "CLI: manual plans, provider plan sync and undelivered billing events.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "vitest": "^5.1.2"
+  }
+}

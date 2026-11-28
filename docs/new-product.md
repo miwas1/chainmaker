@@ -127,6 +127,24 @@ Work in small steps and keep `pnpm --filter <slug> typecheck` green.
 - **Derived fields.** If an editable field feeds another (SKU → pack size → quantity),
   implement `result.revise` so an edit recomputes the derived values and flags.
 
+## 4c. Billing (on by default)
+
+The scaffold includes a placeholder plan under `billing` in `product.config.ts` and a
+`BILLING` service binding (with `props.product` set to the slug) plus a daily cron in
+`wrangler.jsonc`. Replace the plan names, limits and prices (integer minor units, one price
+per currency, each naming its provider) and keep the binding. After changing plans, run:
+
+```bash
+pnpm --filter billing-hub registry
+```
+
+Trials, entitlements, the Billing page, banners, pricing on the home page, notices and the
+daily job come from the kit; a product writes no billing code. Locally the hub's fake
+provider takes payments (`pnpm --filter billing-hub dev`, then `pnpm admin fake:event` to
+simulate renewals or failures). Product tests use `createFakeHub` and `createTestClock` from
+`@kit/testing` (see `products/statement-reconciler/test/worker/billing.test.ts`). Real
+provider keys live only in the hub and need the user's go-ahead.
+
 ## 5. Replay cases (the product's test set)
 
 The replay set is what proves the product works. Aim for at least 10 cases before calling the
@@ -214,8 +232,9 @@ Stop and ask before any of these:
   `pnpm replay --product <slug> --live` re-runs the set against real models and records the
   answers. This costs money.
 - Creating Cloudflare resources (D1, R2, AI Gateway, DNS) or deploying. See `docs/runbook.md`.
-- Payments: plans and prices go in `product.config.ts`; payment keys exist only in
-  `services/billing-hub`, in test mode until the user says otherwise.
+- Payments: real plans at Paystack or Stripe (`pnpm admin billing:sync --product <slug>
+  --env test`), webhook URLs and keys. Payment keys exist only in `services/billing-hub`, in
+  test mode until the user says otherwise.
 
 ## Kit reference
 

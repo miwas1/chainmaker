@@ -1,4 +1,4 @@
-import type { AnyPack } from "@kit/core";
+import type { AnyPack, Limits } from "@kit/core";
 import { sha256Hex } from "@kit/pipeline";
 import type { OrgData, OrgSettings, RunIntake, RunRecord } from "./data";
 import type { KitEnv } from "./env";
@@ -10,12 +10,22 @@ export function currentPeriod(now = new Date()): { from: string; to: string } {
   return { from: from.toISOString(), to: to.toISOString() };
 }
 
-/** Runs and pages used this period against the org's quotas. */
-export async function quotaStatus(data: OrgData, settings: OrgSettings | null) {
+/**
+ * Runs and pages used this period against the org's limits: the stricter of the plan's limits
+ * (products with billing) and the operator's quotas in org settings.
+ */
+export async function quotaStatus(
+  data: OrgData,
+  settings: OrgSettings | null,
+  planLimits?: Limits | null,
+) {
   const period = currentPeriod();
   const used = await data.runs.countSince(period.from, period.to);
-  const runsLimit = settings?.quotas?.runsPerPeriod ?? null;
-  const pagesLimit = settings?.quotas?.pagesPerPeriod ?? null;
+  // The stricter of the plan's limit and any operator quota (operators can still cap an org).
+  const stricter = (a: number | null | undefined, b: number | null | undefined) =>
+    a == null ? (b ?? null) : b == null ? a : Math.min(a, b);
+  const runsLimit = stricter(planLimits?.runsPerPeriod, settings?.quotas?.runsPerPeriod);
+  const pagesLimit = stricter(planLimits?.pagesPerPeriod, settings?.quotas?.pagesPerPeriod);
   const near = (u: number, l: number | null) => l !== null && l > 0 && u / l >= 0.8;
   const over = (u: number, l: number | null) => l !== null && u >= l;
   return {

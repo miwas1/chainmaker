@@ -1,3 +1,4 @@
+import { minorDigits, moneyToDecimal } from "@kit/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, type ReactNode, useState } from "react";
@@ -10,13 +11,16 @@ export interface PublicInfo {
   branding: { name: string; accent: string; logo?: string; tagline?: string };
   signup: "open" | "invite";
   marketing: { pitch: string; benefits: string[] } | null;
-  plans?: {
-    key: string;
-    name: string;
-    interval: string;
-    prices: { currency: string; amountMinor: number }[];
-    limits: Record<string, number>;
-  }[];
+  pricing: {
+    trialDays: number;
+    plans: {
+      key: string;
+      name: string;
+      interval: string;
+      prices: { currency: string; amountMinor: number }[];
+      limits: Record<string, number | null>;
+    }[];
+  } | null;
 }
 
 export const usePublicInfo = () =>
@@ -75,12 +79,15 @@ export function PublicShell({ children }: { children: ReactNode }) {
   );
 }
 
-function formatPrice(amountMinor: number, currency: string): string {
+/** Display only: integer minor units to a localised price, using the currency's own decimals. */
+export function formatPrice(amountMinor: number, currency: string): string {
+  const digits = minorDigits(currency);
   return new Intl.NumberFormat("en", {
     style: "currency",
     currency,
-    maximumFractionDigits: amountMinor % 100 === 0 ? 0 : 2,
-  }).format(amountMinor / 100);
+    minimumFractionDigits: amountMinor % 10 ** digits === 0 ? 0 : digits,
+    maximumFractionDigits: digits,
+  }).format(moneyToDecimal({ amountMinor, currency }) as `${number}`);
 }
 
 export function HomePage() {
@@ -92,7 +99,8 @@ export function HomePage() {
       </div>
     );
   if (!info.data) return null;
-  const { branding, marketing, signup, plans } = info.data;
+  const { branding, marketing, signup, pricing } = info.data;
+  const plans = pricing?.plans ?? [];
   return (
     <div className="mx-auto max-w-5xl px-6 py-16">
       <h1 className="max-w-3xl text-4xl font-semibold tracking-tight">{branding.name}</h1>
@@ -115,7 +123,11 @@ export function HomePage() {
       <div className="mt-10 flex gap-3">
         {signup === "open" ? (
           <Link to="/sign-up">
-            <Button variant="primary">Start free trial</Button>
+            <Button variant="primary">
+              {pricing?.trialDays
+                ? `Start ${pricing.trialDays}-day free trial`
+                : "Start free trial"}
+            </Button>
           </Link>
         ) : (
           <p className="text-sm text-[var(--muted)]">Access is by invitation.</p>
@@ -142,15 +154,17 @@ export function HomePage() {
                   </span>
                 </p>
                 <ul className="mt-3 text-sm text-[var(--muted)]">
-                  {Object.entries(p.limits).map(([k, v]) => (
-                    <li key={k}>
-                      {v.toLocaleString()}{" "}
-                      {k
-                        .replace(/PerPeriod$/, "")
-                        .replace(/([A-Z])/g, " $1")
-                        .toLowerCase()}
-                    </li>
-                  ))}
+                  {Object.entries(p.limits)
+                    .flatMap(([k, v]) => (v == null ? [] : [[k, v] as const]))
+                    .map(([k, v]) => (
+                      <li key={k}>
+                        {v.toLocaleString()}{" "}
+                        {k
+                          .replace(/PerPeriod$/, "")
+                          .replace(/([A-Z])/g, " $1")
+                          .toLowerCase()}
+                      </li>
+                    ))}
                 </ul>
               </div>
             ))}

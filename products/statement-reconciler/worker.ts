@@ -9,5 +9,5 @@ const product = createProductWorker(pack, {
   recordings: import.meta.env.DEV ? import.meta.glob("./fixtures/llm-cache/*.json") : undefined,
 });
 
-export default { fetch: product.fetch, email: product.email };
+export default { fetch: product.fetch, email: product.email, scheduled: product.scheduled };
 export const RunWorkflow = product.Workflow;

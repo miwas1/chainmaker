@@ -29,6 +29,17 @@
     "LLM_TRANSPORT": "direct",
     "APP_URL": "http://localhost:5173"
   },
+  // The billing hub's internal API. `props.product` tells the hub which product is calling.
+  "services": [
+    {
+      "binding": "BILLING",
+      "service": "billing-hub",
+      "entrypoint": "BillingApi",
+      "props": { "product": "quote-comparison" }
+    }
+  ],
+  // Daily billing job: trial and grace transitions, notices, reconciliation (UTC).
+  "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": true },
   "upload_source_maps": true
 }
