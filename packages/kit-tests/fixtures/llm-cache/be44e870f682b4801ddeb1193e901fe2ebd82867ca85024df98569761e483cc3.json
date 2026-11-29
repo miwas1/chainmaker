@@ -1,0 +1,30 @@
+{
+  "object": {
+    "title": {
+      "value": "ORD-5",
+      "quote": "Order ORD-5",
+      "page": 1,
+      "row": null
+    },
+    "lines": [
+      {
+        "code": "SKU-100",
+        "description": "Widget small",
+        "quantity": "40",
+        "quote": "SKU-100 Widget small 4",
+        "page": 1,
+        "row": null
+      },
+      {
+        "code": "SKU-200",
+        "description": "Widget large",
+        "quantity": "9",
+        "quote": "SKU-200 Widget large 9",
+        "page": 1,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

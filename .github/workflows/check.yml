@@ -49,8 +49,8 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter statement-reconciler exec playwright install --with-deps chromium
-      - run: pnpm --filter statement-reconciler test:browser
+      - run: pnpm --filter kit-tests exec playwright install --with-deps chromium
+      - run: pnpm --filter kit-tests test:browser
 
   scaffold:
     name: new-product scaffold builds and passes its tests

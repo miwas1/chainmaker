@@ -1,0 +1,30 @@
+{
+  "object": {
+    "title": {
+      "value": "ORD-4",
+      "quote": "Order ORD-4",
+      "page": null,
+      "row": null
+    },
+    "lines": [
+      {
+        "code": "ZZ-1",
+        "description": "Fire alarm call point",
+        "quantity": "2",
+        "quote": "ZZ-1 Fire alarm call point 2",
+        "page": null,
+        "row": null
+      },
+      {
+        "code": "SKU-300",
+        "description": "Gadget blue",
+        "quantity": "6",
+        "quote": "SKU-300 Gadget blue 6",
+        "page": null,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

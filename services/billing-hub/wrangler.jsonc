@@ -15,20 +15,22 @@
   ],
   // Retry event deliveries that are due.
   "triggers": { "crons": ["*/5 * * * *"] },
-  // Local development only: the fake provider, local product URLs. Keys and event secrets go
-  // in .dev.vars locally and in Worker secrets when deployed (never in this file).
+  // Local development only: the fake provider, and local product URLs as JSON, for example
+  // {"my-product":"http://localhost:5173"}. Keys and event secrets go in .dev.vars locally and
+  // in Worker secrets when deployed (never in this file).
   "vars": {
     "HUB_ENV": "local",
     "HUB_URL": "http://localhost:8787",
     "FAKE_PROVIDER": "true",
-    "PRODUCT_URLS": "{\"statement-reconciler\":\"http://localhost:5173\",\"quote-comparison\":\"http://localhost:5174\",\"email-order-desk\":\"http://localhost:5175\"}"
+    "PRODUCT_URLS": "{}"
   },
   "observability": { "enabled": true },
   // Deployed environments (docs/runbook.md). Workers become "billing-hub-<env>"; products in
   // an environment bind to the hub of the same environment. Keys and event secrets are Worker
   // secrets per environment, never in this file.
   "env": {
-    // A sandbox on workers.dev with the fake provider.
+    // A sandbox on workers.dev with the fake provider. Add each product's dev URL to
+    // PRODUCT_URLS, e.g. {"my-product":"https://my-product-dev.<subdomain>.workers.dev"}.
     "dev": {
       "workers_dev": true,
       "d1_databases": [
@@ -43,7 +45,7 @@
         "HUB_ENV": "dev",
         "HUB_URL": "https://billing-hub-dev.REPLACE_WITH_WORKERS_SUBDOMAIN.workers.dev",
         "FAKE_PROVIDER": "true",
-        "PRODUCT_URLS": "{\"statement-reconciler\":\"https://statement-reconciler-dev.REPLACE_WITH_WORKERS_SUBDOMAIN.workers.dev\",\"quote-comparison\":\"https://quote-comparison-dev.REPLACE_WITH_WORKERS_SUBDOMAIN.workers.dev\",\"email-order-desk\":\"https://email-order-desk-dev.REPLACE_WITH_WORKERS_SUBDOMAIN.workers.dev\"}"
+        "PRODUCT_URLS": "{}"
       }
     },
     "staging": {

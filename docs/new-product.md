@@ -5,9 +5,21 @@ set and is ready for review. It is written for a fresh Claude Code session. Foll
 order and stop at each checkpoint until it passes.
 
 Read first: `CLAUDE.md` (the rules), `docs/BUILD_SPEC.md` sections 5–11 (how packs, sources,
-checks and the UI manifest work) and `products/quote-comparison` (the cleanest reference product).
-`products/statement-reconciler` shows a custom panel and a browser test;
-`products/email-order-desk` shows email intake, `ctx.match`, learning and `revise`.
+checks and the UI manifest work) and `packages/kit-tests`, the kit's own test product: a small
+order desk that uses every kit feature (PDF and email intake, two reference sets, `ctx.match`,
+learning, `revise`, billing, replay sets) with tests for each.
+
+Three full products were built on the kit and then removed so this repository stays the
+framework (statement reconciler, quote comparison, email-to-order desk). They are complete
+worked examples and can be read from git history:
+
+```bash
+git show 6239272:products/quote-comparison/checks.ts
+```
+
+```bash
+git ls-tree -r --name-only 6239272 products/
+```
 
 ## 0. What you need
 
@@ -46,7 +58,7 @@ Rules that shape the design:
 pnpm new-product <slug> --domain <domain> --name "Display Name"
 ```
 
-- `<slug>`: lowercase, dashes, 3–40 characters, e.g. `email-order-desk`. It names the Worker, D1
+- `<slug>`: lowercase, dashes, 3–40 characters, e.g. `order-desk`. It names the Worker, D1
   database and R2 bucket.
 - `<domain>`: the production hostname, e.g. `orders.example.com`. Used in `product.config.ts`
   and the production route in `wrangler.jsonc`. Nothing is created in Cloudflare.
@@ -115,9 +127,9 @@ Work in small steps and keep `pnpm --filter <slug> typecheck` green.
 - **Email intake.** Add `intake: { email: { body: "<input>", attachments: "<input>" } }` to
   the pack. The worker already exports `email`. Owners set the sender allowlist in Settings;
   checks see the verified sender in `ctx.run.email`. Test it with `buildRawEmail` and
-  `inboundEmail` from `@kit/testing` (see `products/email-order-desk/test/worker/e2e.test.ts`)
+  `inboundEmail` from `@kit/testing` (see `packages/kit-tests/test/worker/flows.test.ts`)
   and locally with `POST http://localhost:5173/cdn-cgi/local/email?from=…&to=…` (see
-  `products/email-order-desk/scripts/send-test-email.ts`).
+  `products/email-order-desk/scripts/send-test-email.ts` at commit 6239272).
 - **Matching.** When an exact lookup fails, offer candidates from
   `ctx.reference.<set>.search()` to `ctx.match()`. Only `matched` is a confident result;
   flag the rest. Script the answers for synthetic cases with `matches` in
@@ -142,7 +154,7 @@ Trials, entitlements, the Billing page, banners, pricing on the home page, notic
 daily job come from the kit; a product writes no billing code. Locally the hub's fake
 provider takes payments (`pnpm --filter billing-hub dev`, then `pnpm admin fake:event` to
 simulate renewals or failures). Product tests use `createFakeHub` and `createTestClock` from
-`@kit/testing` (see `products/statement-reconciler/test/worker/billing.test.ts`). Real
+`@kit/testing` (see `packages/kit-tests/test/worker/billing.test.ts`). Real
 provider keys live only in the hub and need the user's go-ahead.
 
 ## 5. Replay cases (the product's test set)
@@ -164,7 +176,8 @@ How:
    (text, PDF, scanned PDF, XLSX, CSV) and returns the expected answer plus what the model should
    answer for each file. `@kit/testing/node` provides `renderTextPdf`, `renderScannedPdf`,
    `renderScanPng`, `seededRandom` and `formatAmount`. See
-   `products/quote-comparison/scripts/documents.ts`.
+   `packages/kit-tests/scripts/generate-fixtures.ts`, or for a fuller generator
+   `products/quote-comparison/scripts/documents.ts` at commit 6239272.
 2. List the cases in `scripts/generate-fixtures.ts` and pass them to `recordSyntheticCases`. It
    writes `fixtures/cases/<id>/` and records the scripted answers into `fixtures/llm-cache/`
    through the real model-call path, so tests replay them exactly like real recordings.
@@ -189,7 +202,7 @@ Never put real customer documents in the repo. If the user provides real files, 
 
 - `test/unit/sample.test.ts`: replay set passes. Add assertions that each planted problem raises
   its flag and that clean cases have nothing to review (see
-  `products/quote-comparison/test/unit/replay.test.ts`).
+  `packages/kit-tests/test/unit/replay.test.ts`).
 - `test/worker/e2e.test.ts`: the whole flow in the Workers runtime with recorded answers. Point it
   at one of your real cases and check the export's contents.
 - Every wrong value found later that was not flagged gets its own replay case.

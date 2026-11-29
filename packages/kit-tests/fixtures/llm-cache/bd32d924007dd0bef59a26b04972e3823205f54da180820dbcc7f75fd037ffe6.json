@@ -1,0 +1,22 @@
+{
+  "object": {
+    "title": {
+      "value": "ORD-6",
+      "quote": "Subject: Order ORD-6",
+      "page": null,
+      "row": null
+    },
+    "lines": [
+      {
+        "code": "SKU-400",
+        "description": "Gadget red",
+        "quantity": "7",
+        "quote": "SKU-400 Gadget red 7",
+        "page": null,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

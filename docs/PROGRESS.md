@@ -14,6 +14,33 @@ Updated at the end of every phase. Phases are defined in `docs/BUILD_SPEC.md`, s
 | 7 | Email intake and product 3 (email-to-order desk) | Done (2026-11-28) |
 | 8 | Payments | Done (2026-11-28), real test-mode runs waiting for keys and go-ahead |
 | 9 | Ready to deploy | Done (2026-11-28), first deploy is yours to run |
+| — | Framework-only repository | Done (2026-11-29) |
+
+## Framework-only repository (2026-11-29)
+
+The three products built in Phases 2, 6 and 7 were removed so this repository is strictly the
+framework; each idea is now built on it with `pnpm new-product`. They remain complete worked
+examples in git history at commit `6239272` (`git show 6239272:products/<slug>/<file>`).
+
+What changed:
+
+- `packages/kit-tests`: a test-only product (a small order desk) that uses every kit feature:
+  PDF, text and email intake with attachments, two reference sets, `ctx.match`, learning,
+  `revise`, plans and billing, both export kinds, replay sets. Six synthetic cases recorded
+  through the real record path. Never deployed; not in the hub registry.
+- The kit tests that ran through the products now run through it: walking skeleton, sessions,
+  tenant isolation, roles, UI overrides, metering and quotas, billing lifecycle, hub-event
+  signatures, manual plans, email intake and rejections, DMARC, learning, export layouts,
+  replay sets, adding a field, and the browser test (CI's browser job runs it).
+- The hub's tests use their own two-product test registry; the generated registry is empty
+  until the first product. `pnpm replay --dir <path>` replays a product outside `products/`.
+- Deploy workflows for the removed products are gone; `pnpm new-product` creates one per new
+  product. The scaffolder takes its compatibility date from `packages/kit-tests` when
+  `products/` is empty.
+
+Verified: `pnpm check`, the browser test and the scaffold check pass. Not ported: the quote
+comparison's upload-to-workbook test (XLSX pivot rendering stays covered by
+`packages/exports` unit tests).
 
 ## Phase 9: Ready to deploy (done; nothing deployed)
 

@@ -56,11 +56,21 @@ export function titleCase(slug: string): string {
     .join(" ");
 }
 
-/** Reads the compatibility date an existing product uses, so new products start on the same one. */
+/**
+ * Reads the compatibility date the existing products use (or, before the first product, the
+ * kit's test product), so new products start on a date the installed runtime supports.
+ */
 export function currentCompatibilityDate(root: string): string {
   const productsDir = path.join(root, "products");
-  for (const dir of existsSync(productsDir) ? readdirSync(productsDir).sort() : []) {
-    const file = path.join(productsDir, dir, "wrangler.jsonc");
+  const candidates = [
+    ...(existsSync(productsDir)
+      ? readdirSync(productsDir)
+          .sort()
+          .map((d) => path.join(productsDir, d, "wrangler.jsonc"))
+      : []),
+    path.join(root, "packages", "kit-tests", "wrangler.jsonc"),
+  ];
+  for (const file of candidates) {
     if (!existsSync(file)) continue;
     const match = readFileSync(file, "utf8").match(/"compatibility_date":\s*"(\d{4}-\d{2}-\d{2})"/);
     if (match?.[1]) return match[1];

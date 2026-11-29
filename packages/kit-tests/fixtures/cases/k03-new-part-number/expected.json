@@ -1,0 +1,18 @@
+{
+  "summary": {
+    "lines": 2,
+    "unknownCodes": 0
+  },
+  "lines": [
+    {
+      "key": "line:XQ77:1",
+      "sku": "SKU-200",
+      "quantity": 3
+    },
+    {
+      "key": "line:SKU400:1",
+      "sku": "SKU-400",
+      "quantity": 1
+    }
+  ]
+}

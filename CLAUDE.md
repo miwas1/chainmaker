@@ -17,7 +17,8 @@ Deploying: docs/runbook.md. New products: docs/new-product.md.
 
 ## Layout
 - packages/*   shared kit (@kit/core, llm, pipeline, server, ui, exports, billing, evals, testing)
-- products/*   one folder per product: product.config.ts + pack + worker + client + wrangler config
+- packages/kit-tests   test-only product the kit is tested through (never deployed)
+- products/*   empty: one folder per product idea, created with pnpm new-product
 - services/billing-hub   the only Worker that talks to Paystack and Stripe
 - tools/*      CLIs
 

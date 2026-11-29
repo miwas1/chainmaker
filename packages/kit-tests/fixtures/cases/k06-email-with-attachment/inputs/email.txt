@@ -1,0 +1,8 @@
+From: Pat Buyer <buyer@customer.example>
+To: orders@in.kit.example
+Date: 2026-11-30T09:12:00.000Z
+Subject: Order ORD-6
+
+Hello, please send:
+SKU-400 Gadget red 7
+The rest is in the attached PO.

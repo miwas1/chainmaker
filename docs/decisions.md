@@ -678,3 +678,22 @@ choice, reason.
   HTML report is served with a restrictive Content-Security-Policy, to owners only.
 - Reason: no new bindings, real model behaviour on the customer's own history, and the same
   report format the team already reads.
+
+## 2026-11-29: The repository is the framework; products live elsewhere in time
+
+- Context: the owner wants a fixed foundation with each idea built on top of it, not a
+  repository that carries specific products.
+- Choice: the three products were removed (they remain in git history at `6239272` as worked
+  examples). The kit is tested through `packages/kit-tests`, a test-only product that
+  exercises every kit feature and is never deployed or registered with the hub. New products
+  are scaffolded into `products/` as before.
+- Reason: the kit stays fully tested end to end without depending on any product idea.
+
+## 2026-11-29: At most three Workers-runtime test files per package
+
+- Context: with a fourth runtime test file in `packages/kit-tests`, the Workers Vitest pool
+  crashed at start-up ("WebSocket protocol error ... Message is too large") whatever the file
+  contained; any three files passed, alone or in parallel.
+- Choice: runtime tests are grouped by area into at most three files (`accounts`, `billing`,
+  `flows`). Revisit when `@cloudflare/vitest-plugin` is upgraded.
+- Reason: a reliable suite now; the cause is in the test pool, not in the code under test.

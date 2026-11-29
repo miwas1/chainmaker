@@ -1,0 +1,30 @@
+{
+  "object": {
+    "title": {
+      "value": "ORD-2",
+      "quote": "Order ORD-2",
+      "page": null,
+      "row": null
+    },
+    "lines": [
+      {
+        "code": "ACME-W1",
+        "description": "Small widget",
+        "quantity": "5",
+        "quote": "ACME-W1 Small widget 5",
+        "page": null,
+        "row": null
+      },
+      {
+        "code": "SKU-300",
+        "description": "Gadget blue",
+        "quantity": "2",
+        "quote": "SKU-300 Gadget blue 2",
+        "page": null,
+        "row": null
+      }
+    ]
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

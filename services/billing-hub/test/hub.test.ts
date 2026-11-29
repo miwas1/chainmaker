@@ -6,11 +6,11 @@ import { hmacHex } from "../src/adapters/types";
 import { createHubApp } from "../src/app";
 import * as t from "../src/db/schema";
 import { createHub, MAX_ATTEMPTS } from "../src/hub";
-import { registry } from "../src/registry.generated";
+import { testRegistry as registry } from "./registry";
 
 const db = drizzle(env.HUB_DB, { schema: t });
-const A = "statement-reconciler";
-const B = "quote-comparison";
+const A = "alpha-desk";
+const B = "beta-desk";
 
 interface Delivery {
   url: string;

@@ -1,0 +1,9 @@
+{
+  "object": {
+    "choice": "SKU-100",
+    "confidence": "high",
+    "reason": "scripted"
+  },
+  "inputTokens": 1200,
+  "outputTokens": 300
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // The kit's test product: local development and tests only, never deployed.
+  "name": "kit-tests",
+  "main": "./worker.ts",
+  "compatibility_date": "2026-11-28",
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kit-tests",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../server/migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "kit-tests-files" }],
+  "workflows": [
+    { "name": "kit-tests-run", "binding": "RUN_WORKFLOW", "class_name": "RunWorkflow" }
+  ],
+  "vars": {
+    "DEV_CURRENCY": "NGN",
+    "LLM_MODE": "replay",
+    "LLM_TRANSPORT": "direct",
+    "APP_URL": "http://localhost:5173",
+    "EMAIL_REQUIRE_DMARC": "false"
+  },
+  "observability": { "enabled": true }
+}

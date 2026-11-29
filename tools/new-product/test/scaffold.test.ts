@@ -68,6 +68,6 @@ describe("scaffoldProduct", () => {
   });
 
   it("title-cases slugs", () => {
-    expect(titleCase("email-order-desk")).toBe("Email Order Desk");
+    expect(titleCase("order-desk")).toBe("Order Desk");
   });
 });

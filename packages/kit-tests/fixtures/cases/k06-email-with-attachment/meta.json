@@ -1,0 +1,14 @@
+{
+  "tags": [
+    "email"
+  ],
+  "settings": {
+    "currency": "NGN"
+  },
+  "intake": {
+    "from": "buyer@customer.example",
+    "fromName": "Pat Buyer",
+    "subject": "Order ORD-6"
+  },
+  "recordedWith": "scripted"
+}

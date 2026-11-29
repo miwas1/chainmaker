@@ -1,0 +1,45 @@
+{
+  "name": "kit-tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Test-only product the kit is tested through (never deployed).",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.client.json && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run && vitest run -c vitest.worker.config.ts",
+    "fixtures": "tsx scripts/generate-fixtures.ts",
+    "db:migrate": "wrangler d1 migrations apply kit-tests --local",
+    "test:browser": "vitest run -c vitest.browser.config.ts"
+  },
+  "dependencies": {
+    "@kit/core": "workspace:*",
+    "@kit/evals": "workspace:*",
+    "@kit/server": "workspace:*",
+    "@kit/ui": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.70.2",
+    "@cloudflare/vitest-plugin": "^1.10.0",
+    "@cloudflare/workers-types": "^5.20261128.1",
+    "@kit/exports": "workspace:*",
+    "@kit/llm": "workspace:*",
+    "@kit/pipeline": "workspace:*",
+    "@kit/testing": "workspace:*",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.19.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "playwright": "1.63.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.0"
+  }
+}

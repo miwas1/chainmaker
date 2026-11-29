@@ -4,9 +4,8 @@
 PAYSTACK_SECRET_KEY=
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
-# One event secret per product; each product's HUB_EVENT_SECRET must hold the same value.
-EVENT_SECRET_STATEMENT_RECONCILER=
-EVENT_SECRET_QUOTE_COMPARISON=
-EVENT_SECRET_EMAIL_ORDER_DESK=
+# One event secret per product, named EVENT_SECRET_<SLUG> (capitals, dashes as underscores);
+# each product's HUB_EVENT_SECRET must hold the same value. For example:
+# EVENT_SECRET_MY_PRODUCT=
 # Enables /admin/* for tools/admin while set.
 HUB_ADMIN_TOKEN=

@@ -16,14 +16,16 @@ export interface CliArgs {
   live: boolean;
   out?: string;
   includePrivate: boolean;
+  /** A product folder outside products/ (the kit's own test product). */
+  dir?: string;
 }
 
 const USAGE =
-  "Usage: pnpm replay --product <slug> [--case <id>] [--tag <t>] [--tier balanced=provider:model] [--live] [--out <dir>] [--include-private]";
+  "Usage: pnpm replay (--product <slug> | --dir <path>) [--case <id>] [--tag <t>] [--tier balanced=provider:model] [--live] [--out <dir>] [--include-private]";
 
 export function parseArgs(argv: string[]): CliArgs {
   const args: CliArgs = { product: "", tiers: {}, live: false, includePrivate: false };
-  const valueFlags = new Set(["--product", "--case", "--tag", "--tier", "--out"]);
+  const valueFlags = new Set(["--product", "--dir", "--case", "--tag", "--tier", "--out"]);
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i] ?? "";
     if (flag === "--") continue;
@@ -39,6 +41,7 @@ export function parseArgs(argv: string[]): CliArgs {
     const value = argv[++i];
     if (value === undefined) throw new Error(`${flag} needs a value`);
     if (flag === "--product") args.product = value;
+    else if (flag === "--dir") args.dir = value;
     else if (flag === "--case") args.caseId = value;
     else if (flag === "--tag") args.tag = value;
     else if (flag === "--out") args.out = value;
@@ -50,7 +53,8 @@ export function parseArgs(argv: string[]): CliArgs {
       (args.tiers as Record<string, string>)[tier] = model;
     }
   }
-  if (!args.product) throw new Error("--product <slug> is required");
+  if (!args.product && !args.dir) throw new Error("--product <slug> or --dir <path> is required");
+  if (!args.product && args.dir) args.product = path.basename(path.resolve(args.dir));
   return args;
 }
 
@@ -77,9 +81,11 @@ export async function runCli(
     }
     return { code: 2 };
   }
-  const productDir = path.join(repoRoot, "products", args.product);
+  const productDir = args.dir
+    ? path.resolve(repoRoot, args.dir)
+    : path.join(repoRoot, "products", args.product);
   if (!existsSync(path.join(productDir, "pack.ts"))) {
-    if (!overrides.quiet) console.error(`No product at products/${args.product}`);
+    if (!overrides.quiet) console.error(`No product at ${path.relative(repoRoot, productDir)}`);
     return { code: 2 };
   }
   const pack =

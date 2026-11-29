@@ -1,6 +1,6 @@
 # Runbook: from a clean Cloudflare account to a deployed product
 
-This takes one product (the example uses `email-order-desk`) and the billing hub from nothing
+This takes one product (scaffolded with `pnpm new-product`, here called `order-desk`) and the billing hub from nothing
 to staging and then production, on your own domain. You run every command; nothing here runs
 by itself. Commands are run from the repository root unless a step says otherwise.
 
@@ -11,7 +11,7 @@ Names used below:
 
 | Placeholder | Example | Meaning |
 | --- | --- | --- |
-| `<slug>` | `email-order-desk` | Product folder and Worker name |
+| `<slug>` | `order-desk` | Product folder and Worker name |
 | `<env>` | `staging` or `production` | Deployed environment |
 | `<domain>` | `orders.acme.ng` | Product hostname for production |
 | `<staging-domain>` | `orders-staging.acme.ng` | Product hostname for staging |
@@ -160,7 +160,7 @@ pnpm exec wrangler secret put HUB_EVENT_SECRET --env staging
 
 `HUB_EVENT_SECRET` is this product's event secret: the **same value** goes on the hub as
 `EVENT_SECRET_<SLUG>` (slug in capitals, dashes as underscores, for example
-`EVENT_SECRET_EMAIL_ORDER_DESK`). If you use `LLM_TRANSPORT=direct` or
+`EVENT_SECRET_ORDER_DESK`). If you use `LLM_TRANSPORT=direct` or
 `LLM_GATEWAY_KEYS=request` instead, also set `ANTHROPIC_API_KEY` and `GEMINI_API_KEY`.
 `ADMIN_TOKEN` is optional: set it only while you need `pnpm admin plan:set`.
 
@@ -175,7 +175,7 @@ pnpm exec wrangler secret put STRIPE_SECRET_KEY --env staging
 ```
 
 ```bash
-pnpm exec wrangler secret put EVENT_SECRET_EMAIL_ORDER_DESK --env staging
+pnpm exec wrangler secret put EVENT_SECRET_ORDER_DESK --env staging
 ```
 
 `STRIPE_WEBHOOK_SECRET` comes from step 6.
@@ -187,7 +187,7 @@ Email Sending → Onboard Domain → your product's domain. Cloudflare adds the 
 and SPF on the `cf-bounce` subdomain, DKIM, DMARC); allow up to 24 hours. The product sends
 from `MAIL_FROM` through its `send_email` binding `EMAIL`.
 
-**Inbound order intake (products with email intake, such as the order desk).**
+**Inbound intake (products whose pack declares `intake.email`).**
 
 1. Dashboard → Compute → Email Service → Email Routing → onboard your domain.
 2. Settings → Subdomains → add `in.<domain>` (this matches `EMAIL_INTAKE_DOMAIN`).
