@@ -30,7 +30,7 @@ Once per computer: install Node 22.12+ and pnpm 12 (`corepack enable pnpm`).
 Then, for each project (here `invoice-checker`):
 
 ```bash
-git clone -b claude/busy-goodall-ir6ngh https://github.com/miwas1/chainmaker.git invoice-checker
+git clone https://github.com/miwas1/chainmaker.git invoice-checker
 ```
 
 ```bash
@@ -67,7 +67,7 @@ Build it with [docs/new-product.md](docs/new-product.md) and deploy it with
 [docs/runbook.md](docs/runbook.md). To bring framework fixes into a project later:
 
 ```bash
-git pull framework claude/busy-goodall-ir6ngh
+git pull framework main
 ```
 
 Keep product code in `products/<slug>` and leave `packages/` alone, so those updates merge

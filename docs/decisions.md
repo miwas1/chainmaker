@@ -721,3 +721,12 @@ choice, reason.
 - Choice: `@tools/repo-checks#test` has `cache: false` in turbo.json; the checks also accept an
   empty `products/`. A full uncached run (`turbo run typecheck test build --force`) passed.
 - Reason: rules that span the repository must run against the repository as it is.
+
+## 2026-11-30: `main` is the framework branch projects clone
+
+- Context: projects clone the framework and pull its fixes later. Until now the only branch
+  was the working branch `claude/busy-goodall-ir6ngh`, so every command had to name it.
+- Choice: `main` holds the released framework and is the repository's default branch. Work
+  happens on a working branch and is merged into `main`. The README clones `main` and
+  updates with `git pull framework main`.
+- Reason: a stable, short branch name for every project's `framework` remote.
