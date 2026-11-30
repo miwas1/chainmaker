@@ -726,7 +726,7 @@ choice, reason.
 
 - Context: projects clone the framework and pull its fixes later. Until now the only branch
   was the working branch `claude/busy-goodall-ir6ngh`, so every command had to name it.
-- Choice: `main` holds the released framework and is the repository's default branch. Work
-  happens on a working branch and is merged into `main`. The README clones `main` and
-  updates with `git pull framework main`.
+- Choice: `main` holds the released framework. Work happens on a working branch and is
+  merged into `main`. The README clones `main` by name (`git clone -b main`, so it works
+  whatever GitHub's default branch is) and updates with `git pull framework main`.
 - Reason: a stable, short branch name for every project's `framework` remote.

@@ -30,7 +30,7 @@ Once per computer: install Node 22.12+ and pnpm 12 (`corepack enable pnpm`).
 Then, for each project (here `invoice-checker`):
 
 ```bash
-git clone https://github.com/miwas1/chainmaker.git invoice-checker
+git clone -b main https://github.com/miwas1/chainmaker.git invoice-checker
 ```
 
 ```bash
