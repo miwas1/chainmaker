@@ -94,6 +94,31 @@ export function createHubApp(deps: HubDeps) {
   app.post("/admin/events/:id/retry", async (c) =>
     c.json({ result: await hub(c.env).deliver(c.req.param("id")) }),
   );
+  // Products register themselves from their own repositories (pnpm admin hub:register).
+  app.get("/admin/products", async (c) => {
+    const registry = await hub(c.env).registry();
+    return c.json({
+      products: Object.values(registry).map((p) => ({
+        slug: p.slug,
+        name: p.name,
+        domains: p.domains,
+        plans: p.billing.plans.map((pl) => pl.key),
+      })),
+    });
+  });
+  app.put("/admin/products/:slug", async (c) => {
+    const body = (await c.req.json().catch(() => null)) as { slug?: string } | null;
+    if (!body || body.slug !== c.req.param("slug"))
+      return c.json({ error: "the body's slug must match the URL" }, 400);
+    const result = await hub(c.env).registerProduct(body);
+    return result.ok
+      ? c.json({ product: result.entry.slug })
+      : c.json({ error: "invalid product", problems: result.problems }, 400);
+  });
+  app.delete("/admin/products/:slug", async (c) => {
+    await hub(c.env).removeProduct(c.req.param("slug"));
+    return c.json({ ok: true });
+  });
   app.post("/admin/sync-plans", async (c) => {
     const body = (await c.req.json().catch(() => ({}))) as { product?: string; mode?: string };
     if (!body.product) return c.json({ error: "give product" }, 400);

@@ -4,6 +4,13 @@ This takes one product (scaffolded with `pnpm new-product`, here called `order-d
 to staging and then production, on your own domain. You run every command; nothing here runs
 by itself. Commands are run from the repository root unless a step says otherwise.
 
+**Where things live.** Each product lives in its own repository, cloned from the framework
+(README, "Start a new project"). One billing hub serves all of them, because they share one
+Paystack and one Stripe account (Paystack takes a single webhook URL). The hub is deployed from
+exactly one repository: the framework repository itself, or a clone kept for it. Steps marked
+**(hub, once)** run there, the first time only; everything else runs in the product's own
+repository.
+
 Facts about Cloudflare below were checked against Cloudflare's docs on 2026-11-28. If a
 dashboard path has moved, search the dashboard for the named feature.
 
@@ -47,20 +54,17 @@ Note your **account ID** from that output.
 2. In `products/<slug>/wrangler.jsonc`, under `env.staging` and `env.production`, replace
    every `example.com` hostname (route pattern, `APP_URL`, `MAIL_FROM`, `EMAIL_INTAKE_DOMAIN`)
    and `REPLACE_WITH_ACCOUNT_ID` with your account ID.
-3. In `services/billing-hub/wrangler.jsonc`, set the hub hostnames in `env.staging` and
-   `env.production` (route pattern and `HUB_URL`).
-4. Regenerate the hub's product registry and check everything agrees:
-
-```bash
-pnpm --filter billing-hub registry
-```
+3. **(hub, once)** In the hub's repository, set the hub hostnames in
+   `services/billing-hub/wrangler.jsonc` under `env.staging` and `env.production` (route
+   pattern and `HUB_URL`).
+4. Check everything agrees:
 
 ```bash
 pnpm check
 ```
 
-The repo checks fail if a product's domains and its wrangler routes disagree, if an
-environment is missing a binding, or if the registry is stale.
+The repo checks fail if a product's domains and its wrangler routes disagree, or if an
+environment is missing a binding.
 
 ## 2. Create the resources (once per environment)
 
@@ -79,7 +83,7 @@ Copy the printed `database_id` into `env.staging.d1_databases[0].database_id` in
 pnpm exec wrangler r2 bucket create <slug>-staging-files
 ```
 
-**Hub database.** From `services/billing-hub`:
+**Hub database (hub, once).** In the hub's repository, from `services/billing-hub`:
 
 ```bash
 pnpm exec wrangler d1 create billing-hub-staging
@@ -109,7 +113,8 @@ pnpm deploy-check --product <slug> --env staging
 
 ## 3. Deploy the hub, then the product
 
-The product binds to `billing-hub-<env>`, so the hub goes first. From `services/billing-hub`:
+The product binds to `billing-hub-<env>`, so the hub goes first. **(hub, once)** In the hub's
+repository, from `services/billing-hub`:
 
 ```bash
 pnpm exec wrangler d1 migrations apply billing-hub-staging --remote --env staging
@@ -217,15 +222,29 @@ with a reason and shows in the org's Recent activity.
 pnpm exec wrangler secret put STRIPE_WEBHOOK_SECRET --env staging
 ```
 
-**Plans at the providers.** Enable the hub's admin routes for a few minutes with a random
-token, sync, then remove it:
+**Register the product with the hub, then create its plans at the providers.** Enable the
+hub's admin routes for a few minutes with a random token (from `services/billing-hub` in any
+repository: it only sets a secret on the deployed hub):
 
 ```bash
 pnpm exec wrangler secret put HUB_ADMIN_TOKEN --env staging
 ```
 
+From the product's repository, register its domains and plans (run it again whenever you
+change them):
+
+```bash
+HUB_ADMIN_TOKEN=<the same value> pnpm admin hub:register --product <slug> --hub-url https://<hub-domain>
+```
+
 ```bash
 HUB_ADMIN_TOKEN=<the same value> pnpm admin billing:sync --product <slug> --env test --hub-url https://<hub-domain>
+```
+
+Check what the hub knows, then turn the admin routes off again:
+
+```bash
+HUB_ADMIN_TOKEN=<the same value> pnpm admin hub:products --hub-url https://<hub-domain>
 ```
 
 ```bash
@@ -265,30 +284,34 @@ live webhook URLs only after the go-ahead). Production has `workers_dev: false` 
 
 ## 9. Deploys from GitHub (optional)
 
-Each product has `.github/workflows/deploy-<slug>.yml` and the hub has
-`deploy-billing-hub.yml`. They do nothing until you enable them:
+Each product's repository has `.github/workflows/deploy-<slug>.yml`; every repository also
+carries the hub's `deploy-billing-hub.yml`. They do nothing until you enable them:
 
 1. Cloudflare dashboard → My Profile → API Tokens → Create Token → "Edit Cloudflare Workers"
    template, scoped to your account; add D1 Edit so migrations can run.
 2. GitHub → Settings → Environments: create `staging` and `production`; on `production` add
    required reviewers (that is the manual approval). Add secrets `CLOUDFLARE_API_TOKEN` and
    `CLOUDFLARE_ACCOUNT_ID` to both.
-3. GitHub → Settings → Variables: `DEPLOY_ENABLED` = `true`.
+3. GitHub → Settings → Variables: `DEPLOY_ENABLED` = `true` in each product's repository, and
+   `DEPLOY_HUB` = `true` in the hub's repository **only**. A second repository deploying the
+   hub would replace the live one.
 
 Pushes to `main` that touch a product (or the kit) deploy it to staging. Production deploys
 from Actions → the workflow → Run workflow → `production`, after the reviewers approve.
-Changing any `product.config.ts` (a new product, new plans) redeploys the hub. Every deploy
+Adding a product needs no hub deploy: products register themselves (step 6). Every deploy
 runs `pnpm check` and `pnpm deploy-check` first.
 
 ## 10. Adding another product
+
+Clone the framework into a new repository (README, "Start a new project"), then:
 
 ```bash
 pnpm new-product <slug> --domain <domain>
 ```
 
-It creates the product, its deploy workflow and the hub registry entry. Follow
-docs/new-product.md to build it, then steps 1–8 here. Deploy the hub after the product's
-`product.config.ts` lands so the hub knows it (the workflow does this on push).
+It creates the product and its deploy workflow. Follow docs/new-product.md to build it, then
+steps 1–8 here, skipping the **(hub, once)** parts: the hub is already running. Registering
+the product (step 6) is what makes the hub know it.
 
 ## 11. Rollback
 

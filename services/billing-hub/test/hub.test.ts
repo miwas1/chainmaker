@@ -413,3 +413,89 @@ describe("fake provider", () => {
     expect((await app.fetch(new Request("https://hub.test/anything"), e)).status).toBe(404);
   });
 });
+
+describe("registered products", () => {
+  const admin = { authorization: "Bearer admin-test-token", "content-type": "application/json" };
+  const entry = { ...registry["alpha-desk"], slug: "gamma-desk", name: "Gamma Desk" };
+
+  it("registers a product from its own repository, validates it, and lists it", async () => {
+    const app = createHubApp({});
+    const e = { ...env, FAKE_PROVIDER: "true" };
+    expect(
+      (
+        await app.fetch(
+          new Request("https://hub.test/admin/products/gamma-desk", {
+            method: "PUT",
+            body: JSON.stringify(entry),
+          }),
+          e,
+        )
+      ).status,
+    ).toBe(401);
+    const bad = await app.fetch(
+      new Request("https://hub.test/admin/products/gamma-desk", {
+        method: "PUT",
+        headers: admin,
+        body: JSON.stringify({ ...entry, billing: { ...entry.billing, plans: [] } }),
+      }),
+      e,
+    );
+    expect(bad.status).toBe(400);
+    expect(((await bad.json()) as { problems: string[] }).problems.join(" ")).toMatch(/plans/);
+    expect(
+      (
+        await app.fetch(
+          new Request("https://hub.test/admin/products/other", {
+            method: "PUT",
+            headers: admin,
+            body: JSON.stringify(entry),
+          }),
+          e,
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await app.fetch(
+          new Request("https://hub.test/admin/products/gamma-desk", {
+            method: "PUT",
+            headers: admin,
+            body: JSON.stringify(entry),
+          }),
+          e,
+        )
+      ).status,
+    ).toBe(200);
+    const list = (await (
+      await app.fetch(new Request("https://hub.test/admin/products", { headers: admin }), e)
+    ).json()) as { products: { slug: string; plans: string[] }[] };
+    expect(list.products).toContainEqual(
+      expect.objectContaining({ slug: "gamma-desk", plans: ["firm"] }),
+    );
+  });
+
+  it("serves only registered products, read from its database", async () => {
+    const e = { ...env, FAKE_PROVIDER: "true", HUB_URL: "https://hub.test" };
+    const hub = createHub(e, {});
+    await expect(
+      hub.createCheckout("unregistered-desk", {
+        orgId: "o",
+        planKey: "firm",
+        currency: "USD",
+        customerEmail: "a@example.com",
+        returnUrl: "https://x.test/r",
+      }),
+    ).rejects.toThrow(/unknown product/);
+    await hub.registerProduct(entry);
+    const checkout = await createHub(e, {}).createCheckout("gamma-desk", {
+      orgId: "o",
+      planKey: "firm",
+      currency: "USD",
+      customerEmail: "a@example.com",
+      returnUrl: "https://x.test/r",
+    });
+    expect(checkout.url).toContain("/fake/checkout/");
+    await hub.removeProduct("gamma-desk");
+    expect((await createHub(e, {}).registry())["gamma-desk"]).toBeUndefined();
+  });
+});

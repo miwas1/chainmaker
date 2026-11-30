@@ -3,9 +3,8 @@ import type { CheckoutRequest, HubClient } from "@kit/billing";
 import { createHubApp } from "./app";
 import type { HubEnv } from "./env";
 import { createHub } from "./hub";
-import { registry } from "./registry.generated";
 
-const app = createHubApp({ registry });
+const app = createHubApp({});
 
 /**
  * The internal API products call over a service binding. The calling product comes from the
@@ -14,26 +13,29 @@ const app = createHubApp({ registry });
  * another. Named entrypoints are not routed from the internet.
  */
 export class BillingApi extends WorkerEntrypoint<HubEnv> implements HubClient {
-  private product(): string {
+  /** The calling product, from the binding's props, if it is registered with this hub. */
+  private async caller() {
     const product = (this.ctx as unknown as { props?: { product?: unknown } }).props?.product;
-    if (typeof product !== "string" || !registry[product])
-      throw new Error("caller has no product identity");
-    return product;
+    const hub = createHub(this.env, {});
+    if (typeof product !== "string" || !(await hub.registry())[product])
+      throw new Error("caller has no registered product identity");
+    return { hub, product };
   }
-  private hub() {
-    return createHub(this.env, { registry });
+  async createCheckout(request: CheckoutRequest) {
+    const { hub, product } = await this.caller();
+    return hub.createCheckout(product, request);
   }
-  createCheckout(request: CheckoutRequest) {
-    return this.hub().createCheckout(this.product(), request);
+  async confirmCheckout(reference: string) {
+    const { hub, product } = await this.caller();
+    return hub.confirmCheckout(product, reference);
   }
-  confirmCheckout(reference: string) {
-    return this.hub().confirmCheckout(this.product(), reference);
+  async getManageLink(orgId: string) {
+    const { hub, product } = await this.caller();
+    return hub.getManageLink(product, orgId);
   }
-  getManageLink(orgId: string) {
-    return this.hub().getManageLink(this.product(), orgId);
-  }
-  getState(orgId: string) {
-    return this.hub().getState(this.product(), orgId);
+  async getState(orgId: string) {
+    const { hub, product } = await this.caller();
+    return hub.getState(product, orgId);
   }
 }
 
@@ -41,6 +43,6 @@ export default {
   fetch: app.fetch,
   /** Every few minutes: retry deliveries that are due. */
   async scheduled(_controller: ScheduledController, env: HubEnv, ctx: ExecutionContext) {
-    ctx.waitUntil(createHub(env, { registry }).retryDue());
+    ctx.waitUntil(createHub(env, {}).retryDue());
   },
 } satisfies ExportedHandler<HubEnv>;

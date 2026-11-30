@@ -697,3 +697,27 @@ choice, reason.
 - Choice: runtime tests are grouped by area into at most three files (`accounts`, `billing`,
   `flows`). Revisit when `@cloudflare/vitest-plugin` is upgraded.
 - Reason: a reliable suite now; the cause is in the test pool, not in the code under test.
+
+## 2026-11-30: One repository per project; products register with one shared hub
+
+- Context: the owner wants to clone the framework once per product idea, and all products
+  share one Paystack and one Stripe account (Paystack takes a single webhook URL per mode), so
+  exactly one hub can be live.
+- Choice: the hub's product list moved into its own D1 (`products`), filled by
+  `pnpm admin hub:register` from each product's repository through the token-gated admin
+  routes, validated with `ProductConfigSchema` and `BillingConfigSchema`. The hub is deployed
+  from one designated repository (`DEPLOY_HUB=true` there only); adding a product needs no hub
+  deploy. Each product's event secret is still a hub Worker secret
+  (`EVENT_SECRET_<SLUG>`), set with Wrangler from any clone.
+- Alternatives rejected: a hub per project (needs separate payment accounts and names), and
+  publishing the kit as packages (changes how products build and deploy).
+- Reason: projects stay independent clones while payments keep one webhook endpoint.
+
+## 2026-11-30: Repo checks are never cached
+
+- Context: Turborepo caches a task by its own package's inputs. The repo checks read the whole
+  repository (products, wrangler configs, imports), so after the products were removed a
+  cached pass hid two failing checks until the repo-checks package itself changed.
+- Choice: `@tools/repo-checks#test` has `cache: false` in turbo.json; the checks also accept an
+  empty `products/`. A full uncached run (`turbo run typecheck test build --force`) passed.
+- Reason: rules that span the repository must run against the repository as it is.

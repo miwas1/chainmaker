@@ -20,7 +20,13 @@ import {
 } from "./adapters/types";
 import * as t from "./db/schema";
 import { eventSecretName, type HubEnv } from "./env";
-import { findOffer, type ProductRegistry } from "./registry";
+import {
+  findOffer,
+  loadRegistry,
+  type ProductEntry,
+  type ProductRegistry,
+  RegistrationSchema,
+} from "./registry";
 
 const RETRY_MINUTES = [1, 5, 30, 120, 720];
 export const MAX_ATTEMPTS = RETRY_MINUTES.length + 1;
@@ -37,7 +43,8 @@ const log = (event: string, fields: Record<string, unknown>) =>
   );
 
 export interface HubDeps {
-  registry: ProductRegistry;
+  /** Replaces the registered products (tests). By default they come from the hub's database. */
+  registry?: ProductRegistry;
   /** Outbound delivery to products (tests capture it). */
   fetcher?: typeof fetch;
   now?: () => Date;
@@ -48,6 +55,12 @@ export interface HubDeps {
 /** Hub logic over its own database. Every product-facing call is scoped to the calling product. */
 export function createHub(env: HubEnv, deps: HubDeps) {
   const db = drizzle(env.HUB_DB, { schema: t });
+  let loaded: ProductRegistry | null = deps.registry ?? null;
+  /** The registered products, read once per hub instance. */
+  const registry = async (): Promise<ProductRegistry> => {
+    loaded ??= await loadRegistry(env.HUB_DB);
+    return loaded;
+  };
   const now = deps.now ?? (() => new Date());
   const fetcher = deps.fetcher ?? fetch;
   const envName = env.HUB_ENV ?? "local";
@@ -111,12 +124,12 @@ export function createHub(env: HubEnv, deps: HubDeps) {
   /** The provider that takes the money for a price: the fake one stands in locally. */
   const providerFor = (priceProvider: string) => (fake ? "fake" : priceProvider);
 
-  function productUrl(product: string): string | null {
+  async function productUrl(product: string): Promise<string | null> {
     try {
       const overrides = JSON.parse(env.PRODUCT_URLS ?? "{}") as Record<string, string>;
       if (overrides[product]) return overrides[product].replace(/\/+$/, "");
     } catch {}
-    const domain = deps.registry[product]?.domains[envName as "staging" | "production"];
+    const domain = (await registry())[product]?.domains[envName as "staging" | "production"];
     return domain ? `https://${domain}` : null;
   }
 
@@ -140,7 +153,7 @@ export function createHub(env: HubEnv, deps: HubDeps) {
   // ---------- internal API ----------
 
   async function createCheckout(product: string, req: CheckoutRequest) {
-    const entry = deps.registry[product];
+    const entry = (await registry())[product];
     const offer = findOffer(entry, req);
     if (!entry || !offer) throw new Error("unknown product, plan or currency");
     const provider = providerFor(offer.price.provider);
@@ -257,7 +270,7 @@ export function createHub(env: HubEnv, deps: HubDeps) {
     const c = await checkoutFor(product, reference);
     if (!c) return { status: "unknown", event: null };
     const interval = c.planKey
-      ? (deps.registry[product]?.billing?.plans.find((p) => p.key === c.planKey)?.interval ??
+      ? ((await registry())[product]?.billing?.plans.find((p) => p.key === c.planKey)?.interval ??
         "monthly")
       : null;
     const outcome = await adapter(c.provider).confirmCheckout({
@@ -299,7 +312,7 @@ export function createHub(env: HubEnv, deps: HubDeps) {
   async function getManageLink(product: string, orgId: string) {
     const s = await latestSubscription(product, orgId);
     if (!s) return { url: null };
-    const base = productUrl(product);
+    const base = await productUrl(product);
     return {
       url: await adapter(s.provider).manageLink({
         subscriptionRef: s.subscriptionRef,
@@ -386,8 +399,8 @@ export function createHub(env: HubEnv, deps: HubDeps) {
         .set({ status: "paid", customerRef: pe.customerRef ?? c.customerRef })
         .where(eq(t.checkouts.reference, c.reference));
       const interval = c.planKey
-        ? (deps.registry[c.product]?.billing?.plans.find((p) => p.key === c.planKey)?.interval ??
-          "monthly")
+        ? ((await registry())[c.product]?.billing?.plans.find((p) => p.key === c.planKey)
+            ?.interval ?? "monthly")
         : null;
       if (pe.subscriptionRef)
         await linkSubscription(c, pe.subscriptionRef, pe.customerRef, pe.periodEnd);
@@ -493,7 +506,7 @@ export function createHub(env: HubEnv, deps: HubDeps) {
       return "ignored";
     }
     const event = await translate(provider, pe, id);
-    if (!event || !deps.registry[event.product]) {
+    if (!event || !(await registry())[event.product]) {
       await db
         .update(t.events)
         .set({
@@ -518,7 +531,7 @@ export function createHub(env: HubEnv, deps: HubDeps) {
     const [row] = await db.select().from(t.events).where(eq(t.events.id, id)).limit(1);
     if (!row?.product || !row.payload) return "retrying";
     const attempts = row.attempts + 1;
-    const url = productUrl(row.product);
+    const url = await productUrl(row.product);
     const secret = env[eventSecretName(row.product)];
     let error: string | null = null;
     if (!url) error = "no product url";
@@ -620,7 +633,7 @@ export function createHub(env: HubEnv, deps: HubDeps) {
       return c.returnUrl;
     }
     const interval = c.planKey
-      ? (deps.registry[c.product]?.billing?.plans.find((p) => p.key === c.planKey)?.interval ??
+      ? ((await registry())[c.product]?.billing?.plans.find((p) => p.key === c.planKey)?.interval ??
         "monthly")
       : null;
     const customerRef = `fake_cus_${c.orgId}`;
@@ -661,7 +674,7 @@ export function createHub(env: HubEnv, deps: HubDeps) {
       )
       .limit(1);
     if (!s) return null;
-    const plan = deps.registry[s.product]?.billing?.plans.find((p) => p.key === s.planKey);
+    const plan = (await registry())[s.product]?.billing?.plans.find((p) => p.key === s.planKey);
     const nextEnd =
       kind === "renewed"
         ? (periodEnd ??
@@ -696,7 +709,7 @@ export function createHub(env: HubEnv, deps: HubDeps) {
   }
 
   async function syncPlans(product: string, mode: "test" | "live") {
-    const entry = deps.registry[product];
+    const entry = (await registry())[product];
     if (!entry?.billing) throw new Error("unknown product or no billing");
     if (mode === "live" && envName !== "production")
       throw new Error("live mode runs only in the production hub");
@@ -754,7 +767,44 @@ export function createHub(env: HubEnv, deps: HubDeps) {
     return out;
   }
 
+  // ---------- registered products ----------
+
+  async function registerProduct(
+    input: unknown,
+  ): Promise<{ ok: true; entry: ProductEntry } | { ok: false; problems: string[] }> {
+    const parsed = RegistrationSchema.safeParse(input);
+    if (!parsed.success)
+      return {
+        ok: false,
+        problems: parsed.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`),
+      };
+    const e = parsed.data;
+    const values = {
+      slug: e.slug,
+      name: e.name,
+      domains: e.domains,
+      billing: e.billing,
+      updatedAt: now().toISOString(),
+    };
+    await db
+      .insert(t.products)
+      .values(values)
+      .onConflictDoUpdate({ target: t.products.slug, set: values });
+    loaded = null;
+    log("product.registered", { product: e.slug, plans: e.billing.plans.length });
+    return { ok: true, entry: e };
+  }
+
+  async function removeProduct(slug: string) {
+    await db.delete(t.products).where(eq(t.products.slug, slug));
+    loaded = null;
+    log("product.removed", { product: slug });
+  }
+
   return {
+    registry,
+    registerProduct,
+    removeProduct,
     createCheckout,
     confirmCheckout,
     getManageLink,

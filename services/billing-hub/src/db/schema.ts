@@ -85,3 +85,16 @@ export const events = sqliteTable(
   },
   (t) => [index("events_status_next").on(t.status, t.nextAttemptAt)],
 );
+
+/**
+ * Products registered with this hub (pnpm admin hub:register from each project): slug, name,
+ * domains and plans. The hub serves products from many repositories, so its list lives here,
+ * not in code.
+ */
+export const products = sqliteTable("products", {
+  slug: text("slug").primaryKey(),
+  name: text("name").notNull(),
+  domains: text("domains", { mode: "json" }).notNull(),
+  billing: text("billing", { mode: "json" }).notNull(),
+  updatedAt: text("updated_at").notNull(),
+});

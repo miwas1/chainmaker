@@ -11,14 +11,14 @@ Deploying: docs/runbook.md. New products: docs/new-product.md.
 - pnpm --filter <product> dev       run one product locally
 - pnpm replay --product <slug>      run replay tests for a product
 - pnpm new-product <slug> --domain <domain>   scaffold a product (docs/new-product.md)
-- pnpm admin <command>              plan:set, billing:sync, undelivered events
+- pnpm admin <command>              hub:register, plan:set, billing:sync, undelivered events
 - pnpm deploy-check (--product <slug> | --hub) --env <env>   refuse placeholders before a deploy
 - pnpm smoke --product <slug> --url <base>   end-to-end smoke test (docs/runbook.md)
 
 ## Layout
 - packages/*   shared kit (@kit/core, llm, pipeline, server, ui, exports, billing, evals, testing)
 - packages/kit-tests   test-only product the kit is tested through (never deployed)
-- products/*   empty: one folder per product idea, created with pnpm new-product
+- products/*   empty: one folder per product idea, created with pnpm new-product (one idea per cloned repository)
 - services/billing-hub   the only Worker that talks to Paystack and Stripe
 - tools/*      CLIs
 

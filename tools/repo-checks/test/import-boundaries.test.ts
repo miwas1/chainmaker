@@ -62,19 +62,22 @@ describe("packages/* never import from products/*", () => {
   }
 });
 
-describe("products import only @kit/*, third-party packages and their own folder", () => {
-  for (const dir of products) {
-    it(path.basename(dir), () => {
-      const own = readPackageName(dir);
-      const others = new Set([...productNames].filter((name) => name !== own));
-      const problems = sourceFiles(dir).flatMap((file) =>
-        checkImports(file, readFileSync(file, "utf8"), {
-          ownerDir: dir,
-          allowedRelativeRoots: [dir],
-          forbiddenPackages: new Set([...others, ...toolAndServiceNames]),
-        }),
-      );
-      expect(problems).toEqual([]);
-    });
-  }
-});
+describe.runIf(products.length > 0)(
+  "products import only @kit/*, third-party packages and their own folder",
+  () => {
+    for (const dir of products) {
+      it(path.basename(dir), () => {
+        const own = readPackageName(dir);
+        const others = new Set([...productNames].filter((name) => name !== own));
+        const problems = sourceFiles(dir).flatMap((file) =>
+          checkImports(file, readFileSync(file, "utf8"), {
+            ownerDir: dir,
+            allowedRelativeRoots: [dir],
+            forbiddenPackages: new Set([...others, ...toolAndServiceNames]),
+          }),
+        );
+        expect(problems).toEqual([]);
+      });
+    }
+  },
+);

@@ -45,13 +45,56 @@ export function productBase(
 const hubBase = (args: Args) =>
   typeof args["hub-url"] === "string" ? args["hub-url"].replace(/\/+$/, "") : DEFAULT_LOCAL_HUB;
 
+/** The parts of a product.config.ts the CLI uses. */
+export interface ProductInfo {
+  slug: string;
+  name: string;
+  domains: { staging?: string; production?: string };
+  billing?: unknown;
+}
+
 export function buildRequest(
   command: string,
   args: Args,
   env: Record<string, string | undefined>,
-  domains?: { staging?: string; production?: string },
+  product?: ProductInfo,
 ): AdminRequest {
+  const domains = product?.domains;
   switch (command) {
+    case "hub:register": {
+      if (!product) throw new UsageError("--product is required");
+      if (!product.billing)
+        throw new UsageError(`${product.slug} has no billing in product.config.ts`);
+      const body = {
+        slug: product.slug,
+        name: product.name,
+        domains: product.domains,
+        billing: product.billing,
+      };
+      return {
+        url: `${hubBase(args)}/admin/products/${encodeURIComponent(product.slug)}`,
+        init: {
+          method: "PUT",
+          headers: bearer(env.HUB_ADMIN_TOKEN, "HUB_ADMIN_TOKEN"),
+          body: JSON.stringify(body),
+        },
+        describe: `register ${product.slug} (domains and plans) with the billing hub`,
+      };
+    }
+    case "hub:products":
+      return {
+        url: `${hubBase(args)}/admin/products`,
+        init: { headers: bearer(env.HUB_ADMIN_TOKEN, "HUB_ADMIN_TOKEN") },
+        describe: "list the products registered with the billing hub",
+      };
+    case "hub:remove": {
+      const slug = need(args, "product");
+      return {
+        url: `${hubBase(args)}/admin/products/${encodeURIComponent(slug)}`,
+        init: { method: "DELETE", headers: bearer(env.HUB_ADMIN_TOKEN, "HUB_ADMIN_TOKEN") },
+        describe: `remove ${slug} from the billing hub`,
+      };
+    }
     case "plan:set": {
       const body = {
         orgId: need(args, "org"),
@@ -134,6 +177,9 @@ export function buildRequest(
 
 export const USAGE = `pnpm admin <command> [options]
 
+  hub:register --product <slug> [--hub-url <url>]      register this product with the shared billing hub
+  hub:products [--hub-url <url>]                       list registered products
+  hub:remove --product <slug> [--hub-url <url>]
   plan:set --product <slug> --org <id> --plan <key> --until <YYYY-MM-DD> --note "<reference>" [--env local|staging|production] [--url <base>]
   plan:get --product <slug> --org <id> [--env ...] [--url <base>]
   billing:sync --product <slug> --env test|live [--confirm-live] [--hub-url <url>]

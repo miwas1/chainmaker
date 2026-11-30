@@ -147,8 +147,11 @@ The scaffold includes a placeholder plan under `billing` in `product.config.ts` 
 per currency, each naming its provider) and keep the binding. After changing plans, run:
 
 ```bash
-pnpm --filter billing-hub registry
+pnpm admin hub:register --product <slug>
 ```
+
+That registers the product's domains and plans with your shared billing hub (with
+`--hub-url` for a deployed hub and `HUB_ADMIN_TOKEN` set; see docs/runbook.md, step 6).
 
 Trials, entitlements, the Billing page, banners, pricing on the home page, notices and the
 daily job come from the kit; a product writes no billing code. Locally the hub's fake

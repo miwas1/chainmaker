@@ -8,7 +8,6 @@
     "dev": "vite dev --port 8787",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
-    "registry": "tsx scripts/gen-registry.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply billing-hub --local"
   },

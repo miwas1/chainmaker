@@ -62,8 +62,6 @@ function run(command: string, args: string[]) {
 if (!values["skip-install"]) {
   run("pnpm", ["install"]);
   run("pnpm", ["--filter", slug, "fixtures"]);
-  // The billing hub routes events by the products it knows; add this one.
-  run("pnpm", ["--filter", "billing-hub", "registry"]);
 }
 
 console.log(`
@@ -71,4 +69,6 @@ Next steps (see docs/new-product.md):
   pnpm --filter ${slug} test      sample replay case and worker smoke test
   pnpm --filter ${slug} dev       run it locally at http://localhost:5173
 Then replace the sample schemas, prompt, checks, UI manifest and fixtures in ${path.relative(root, productDir)},
-and the placeholder plan and prices under billing in product.config.ts.`);
+and the placeholder plan and prices under billing in product.config.ts. When the plans are set,
+register the product with your shared billing hub (docs/runbook.md):
+  pnpm admin hub:register --product ${slug} --hub-url <hub URL>`);

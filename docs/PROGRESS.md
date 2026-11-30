@@ -15,6 +15,26 @@ Updated at the end of every phase. Phases are defined in `docs/BUILD_SPEC.md`, s
 | 8 | Payments | Done (2026-11-28), real test-mode runs waiting for keys and go-ahead |
 | 9 | Ready to deploy | Done (2026-11-28), first deploy is yours to run |
 | — | Framework-only repository | Done (2026-11-29) |
+| — | One repository per project, shared billing hub | Done (2026-11-30) |
+
+## One repository per project, shared billing hub (2026-11-30)
+
+Each product idea now lives in its own repository cloned from the framework (README, "Start a
+new project"); framework fixes are pulled from the `framework` remote.
+
+- The billing hub keeps its product list in its own database (`products` table) instead of
+  a file generated from `products/*`, because it serves products from many repositories.
+  Products register themselves with `pnpm admin hub:register --product <slug>` (domains and
+  plans, validated with the kit's schemas); `hub:products` lists them and `hub:remove` takes
+  one out. Its internal API serves only registered products. The generated registry, its
+  script and its repo check are gone.
+- The hub's deploy workflow runs only where `DEPLOY_HUB=true`, so exactly one repository
+  deploys the hub; product repositories use `DEPLOY_ENABLED` for their own product.
+- `pnpm new-product` no longer touches the hub and prints the register command instead.
+- Runbook, new-product guide, README and the hub README describe the split.
+
+Verified: hub tests (registration validated and listed, admin token required, only registered
+products served, removal), admin CLI tests, `pnpm check`, and the scaffold check.
 
 ## Framework-only repository (2026-11-29)
 

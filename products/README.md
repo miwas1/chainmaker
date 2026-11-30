@@ -7,7 +7,8 @@ pnpm new-product <slug> --domain <domain>
 ```
 
 which creates `products/<slug>` (config, pack, worker, client, wrangler config, tests and
-fixtures), its deploy workflow and its billing hub registry entry. Follow
+fixtures) and its deploy workflow. Register it with your shared billing hub with
+`pnpm admin hub:register`. Follow
 `docs/new-product.md` to build it and `docs/runbook.md` to deploy it.
 
 The kit's own tests run through a test-only product in `packages/kit-tests`, which is never

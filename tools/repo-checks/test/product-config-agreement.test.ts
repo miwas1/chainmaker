@@ -1,7 +1,8 @@
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { defineProductConfig, type ProductConfig } from "@kit/core";
 import { describe, expect, it } from "vitest";
-import { productDirs, readPackageName } from "../src/repo";
+import { productDirs, readPackageName, repoRoot } from "../src/repo";
 import { readWranglerConfig, type WranglerConfig, wranglerDisagreements } from "../src/wrangler";
 
 const baseWrangler: WranglerConfig = {
@@ -110,12 +111,18 @@ describe("wranglerDisagreements", () => {
   });
 });
 
-describe("every product", () => {
-  const dirs = productDirs();
-
-  it("exists", () => {
-    expect(dirs.length).toBeGreaterThan(0);
+describe("products/", () => {
+  it("holds only product folders (empty until the first pnpm new-product)", () => {
+    const dir = path.join(repoRoot, "products");
+    const stray = readdirSync(dir, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && !existsSync(path.join(dir, e.name, "package.json")))
+      .map((e) => e.name);
+    expect(stray).toEqual([]);
   });
+});
+
+describe.runIf(productDirs().length > 0)("every product", () => {
+  const dirs = productDirs();
 
   for (const dir of dirs) {
     const folder = path.basename(dir);
